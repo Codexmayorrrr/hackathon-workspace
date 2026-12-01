@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   animate,
@@ -15,12 +15,14 @@ import { X } from 'lucide-react';
 interface AccessibleModalProps {
   isOpen: boolean;
   onClose: () => void;
-  titleId: string;
+  titleId?: string;
   descriptionId?: string;
   maxWidthClass?: string;
+  size?: 'sm' | 'md' | 'lg';
   /** Optional structured chrome props keeping header & actions pinned cleanly. */
   title?: React.ReactNode;
   description?: React.ReactNode;
+  subtitle?: React.ReactNode;
   icon?: React.ReactNode;
   iconToneClass?: string;
   headerRight?: React.ReactNode;
@@ -40,11 +42,13 @@ const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 export const AccessibleModal: React.FC<AccessibleModalProps> = ({
   isOpen,
   onClose,
-  titleId,
-  descriptionId,
-  maxWidthClass = 'max-w-2xl',
+  titleId: explicitTitleId,
+  descriptionId: explicitDescId,
+  maxWidthClass,
+  size = 'md',
   title,
   description,
+  subtitle,
   icon,
   iconToneClass = 'bg-[#F4F4F6] text-[#18181B]',
   headerRight,
@@ -52,6 +56,14 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
   closeLabel = 'Close dialog',
   children,
 }) => {
+  const autoId = useId();
+  const titleId = explicitTitleId || `${autoId}-title`;
+  const resolvedDesc = description ?? subtitle;
+  const descriptionId = resolvedDesc ? explicitDescId || `${autoId}-desc` : explicitDescId;
+  const resolvedMaxWidth =
+    maxWidthClass ||
+    (size === 'sm' ? 'max-w-md' : size === 'lg' ? 'max-w-3xl' : 'max-w-2xl');
+
   const panelRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -141,7 +153,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
   }, [isOpen, dragY]);
 
   const handleHeaderDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isMobileSheet) return;
+    if (!isMobileSheet || !e.isPrimary) return;
     if ((e.target as HTMLElement).closest('button, a, input, select, textarea')) {
       return;
     }
@@ -171,13 +183,13 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
   };
 
   const enterTransition = shouldReduceMotion
-    ? { duration: 0.01 }
+    ? { duration: 0.12, ease: EASE_OUT }
     : isMobileSheet
     ? { duration: 0.36, ease: SHEET_EASE }
     : { duration: 0.22, ease: EASE_OUT };
 
   const exitTransition = shouldReduceMotion
-    ? { duration: 0.01 }
+    ? { duration: 0.1, ease: EASE_OUT }
     : isMobileSheet
     ? { duration: 0.22, ease: EASE_OUT }
     : { duration: 0.15, ease: EASE_OUT };
@@ -187,8 +199,8 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
       {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: shouldReduceMotion ? 0.01 : 0.2, ease: EASE_OUT } }}
-          exit={{ opacity: 0, transition: { duration: shouldReduceMotion ? 0.01 : 0.14, ease: EASE_OUT } }}
+          animate={{ opacity: 1, transition: { duration: shouldReduceMotion ? 0.12 : 0.2, ease: EASE_OUT } }}
+          exit={{ opacity: 0, transition: { duration: shouldReduceMotion ? 0.1 : 0.14, ease: EASE_OUT } }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 overscroll-contain"
           onClick={() => onCloseRef.current()}
         >
@@ -209,7 +221,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
             dragMomentum={false}
             onDragEnd={handleSheetDragEnd}
             style={{ y: isMobileSheet ? dragY : 0 }}
-            className={`relative z-10 w-full ${maxWidthClass} pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-0`}
+            className={`relative z-10 w-full ${resolvedMaxWidth} pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-0`}
             onClick={(e) => e.stopPropagation()}
           >
             <motion.div
@@ -282,12 +294,12 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
                         >
                           {title}
                         </h2>
-                        {description && (
+                        {resolvedDesc && (
                           <p
                             id={descriptionId}
                             className="text-xs sm:text-[13px] text-[#52525B] leading-relaxed text-pretty mt-0.5 max-w-[60ch]"
                           >
-                            {description}
+                            {resolvedDesc}
                           </p>
                         )}
                       </div>

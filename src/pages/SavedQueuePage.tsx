@@ -1,321 +1,380 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  BookmarkCheck,
-  Calendar,
-  CheckCircle,
-  ArrowRight,
-  ChevronDown,
-  ChevronUp,
-  CalendarSync,
-  Compass,
-} from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { BookmarkCheck, Compass } from 'lucide-react';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 import { getRelativeDeadline } from '../utils/dateUtils';
-import { CATEGORY_THEMES } from '../utils/categoryTheme';
-import { CalendarSyncModal } from '../components/calendar/CalendarSyncModal';
+import { OpportunityCard } from '../components/discovery/OpportunityCard';
+import { AccessibleModal } from '../components/ui/AccessibleModal';
 import { toast } from 'sonner';
 
+type SavedFilterTab = 'all' | 'preparing' | 'not_started';
+
 export const SavedQueuePage: React.FC = () => {
-  const navigate = useNavigate();
   const allOpportunities = useAllOpportunities();
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
-  const setWorkspaceStage = useWorkspaceStore((state) => state.setWorkspaceStage);
+  const addCollection = useWorkspaceStore((state) => state.addCollection);
 
-  const [pastSectionOpen, setPastSectionOpen] = useState(false);
-  const [calendarModalOpen, setCalendarModalOpen] = useState(false);
-  const [selectedOppForCalendar, setSelectedOppForCalendar] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<SavedFilterTab>('all');
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null);
+  const [collectionModalOpen, setCollectionModalOpen] = useState(false);
+  const [newCollectionName, setNewCollectionName] = useState('');
+  const [selectedOppIds, setSelectedOppIds] = useState<string[]>([]);
 
-  const savedList = Object.values(savedWorkspaces)
-    .map((ws) => {
-      const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
-      return { workspace: ws, opportunity: opp };
-    })
-    .filter((item) => item.opportunity !== undefined);
+  const savedList = useMemo(() => {
+    return Object.values(savedWorkspaces)
+      .map((ws) => {
+        const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
+        return { workspace: ws, opportunity: opp };
+      })
+      .filter((item) => Boolean(item.opportunity))
+      .sort(
+        (a, b) =>
+          new Date(a.opportunity!.applicationDeadline).getTime() -
+          new Date(b.opportunity!.applicationDeadline).getTime()
+      );
+  }, [savedWorkspaces, allOpportunities]);
 
-  const activeItems = savedList.filter(
-    (item) => item.workspace.stage === 'saved' || item.workspace.stage === 'preparing'
+  const preparingItems = savedList.filter(
+    (item) => item.workspace.stage === 'preparing' || (item.workspace.tasks || []).some((t) => t.completed)
+  );
+  const notStartedItems = savedList.filter(
+    (item) => !preparingItems.some((p) => p.workspace.id === item.workspace.id)
   );
 
-  const submittedItems = savedList.filter(
-    (item) => item.workspace.stage === 'applied' || item.workspace.stage === 'results'
+  const closingThisWeekCount = savedList.filter((item) => {
+    const hrs = getRelativeDeadline(item.opportunity!.applicationDeadline).hoursRemaining;
+    return hrs > 0 && hrs <= 24 * 7;
+  }).length;
+
+  const filteredItems = useMemo(() => {
+    if (activeTab === 'preparing') return preparingItems;
+    if (activeTab === 'not_started') return notStartedItems;
+    return savedList;
+  }, [activeTab, savedList, preparingItems, notStartedItems]);
+
+  const featuredEntry = useMemo(() => {
+    if (selectedWorkspaceId) {
+      const explicit = filteredItems.find((i) => i.workspace.id === selectedWorkspaceId);
+      if (explicit) return explicit;
+    }
+    return filteredItems[0] || savedList[0] || null;
+  }, [filteredItems, selectedWorkspaceId, savedList]);
+
+  const shortlistRest = filteredItems.filter(
+    (entry) => entry.workspace.id !== featuredEntry?.workspace.id
   );
 
-  activeItems.sort((a, b) => {
-    const timeA = new Date(a.opportunity!.applicationDeadline).getTime();
-    const timeB = new Date(b.opportunity!.applicationDeadline).getTime();
-    return timeA - timeB;
-  });
-
-  const handleMarkApplied = (workspaceId: string, title: string, prevStage: any) => {
-    setWorkspaceStage(workspaceId, 'applied');
-    toast.success('Marked as applied', {
-      description: `Moved "${title}" to Submitted & Completed. Alerts paused.`,
-      action: {
-        label: 'Undo',
-        onClick: () => setWorkspaceStage(workspaceId, prevStage),
-      },
-    });
+  const handleCreateCollection = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newCollectionName.trim();
+    if (!trimmed) return;
+    addCollection(trimmed, selectedOppIds);
+    setNewCollectionName('');
+    setSelectedOppIds([]);
+    setCollectionModalOpen(false);
+    toast.success(`Collection "${trimmed}" created`);
   };
 
-  const handleOpenCalendarModal = (oppId: string) => {
-    setSelectedOppForCalendar(oppId);
-    setCalendarModalOpen(true);
+  const getShortMeta = (type: string, tags: string[]) => {
+    const typeLabel =
+      type === 'grant'
+        ? 'Grant'
+        : type === 'venture_hub'
+        ? 'Accelerator'
+        : type === 'event'
+        ? 'Conference'
+        : 'Hackathon';
+    const topic = tags[0] || 'Technology';
+    return `${typeLabel} · ${topic}`;
   };
 
   return (
-    <div className="space-y-8 sm:space-y-10 pb-16 min-w-0">
-      {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-2 min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight flex items-center gap-2.5 flex-wrap">
-            <span>Saved Queue</span>
-            <span className="text-sm font-medium text-[#63636B] font-mono tabular-nums">
-              ({activeItems.length})
-            </span>
-          </h1>
-          <p className="text-sm text-[#52525B] leading-relaxed max-w-[65ch]">
-            Sorted strictly by closest deadline so no mandatory submission cutoff is missed.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedOppForCalendar(null);
-            setCalendarModalOpen(true);
-          }}
-          className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs font-medium self-start sm:self-auto gap-2 min-h-[38px]"
-        >
-          <CalendarSync aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[1.75]" />
-          <span>Sync deadlines</span>
-        </button>
+    <div className="space-y-8 pb-16 min-w-0">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="font-display text-[30px] leading-[36px] font-normal text-[#18181B]">
+          Saved opportunities
+        </h1>
+        <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
+          Keep your next big opportunity close. Organize your shortlist and pick up where you left off.
+        </p>
       </div>
 
-      {/* Active Closest-Deadline Queue */}
-      {activeItems.length === 0 ? (
-        <div className="surface-card p-10 sm:p-16 rounded-2xl text-center space-y-4">
-          <div className="w-11 h-11 rounded-xl bg-[#F4F4F6] flex items-center justify-center text-[#52525B] mx-auto">
-            <BookmarkCheck aria-hidden="true" className="w-5 h-5 stroke-[1.75]" />
+      {/* 3 KPI Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="surface-panel p-5 space-y-0.5">
+          <div className="font-display text-[28px] leading-[42px] font-normal text-[#18181B] tabular-nums">
+            {savedList.length}
           </div>
-          <div className="space-y-1.5">
-            <h2 className="text-base font-semibold text-[#18181B]">Your queue is empty</h2>
-            <p className="text-sm text-[#52525B] max-w-sm mx-auto">
-              Save opportunities from Discover to track mandatory requirements, deadlines, and drafts.
-            </p>
+          <div className="text-[12px] font-medium text-[#52525B]">Saved opportunities</div>
+        </div>
+        <div className="surface-panel p-5 space-y-0.5">
+          <div className="font-display text-[28px] leading-[42px] font-normal text-[#18181B] tabular-nums">
+            {preparingItems.length}
           </div>
-          <Link
-            to="/discover"
-            className="btn-tactile-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold min-h-[40px]"
-          >
-            <Compass aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-            <span>Explore opportunities</span>
-          </Link>
+          <div className="text-[12px] font-medium text-[#52525B]">Workspace in progress</div>
         </div>
-      ) : (
-        <div className="space-y-4">
-          <AnimatePresence mode="popLayout">
-            {activeItems.map(({ workspace, opportunity }) => {
-              const opp = opportunity!;
-              const deadline = getRelativeDeadline(opp.applicationDeadline);
-              const theme = CATEGORY_THEMES[opp.type] || CATEGORY_THEMES.hackathon;
-              const mandatoryReqs = opp.requirements.filter((r) => r.mandatory);
-
-              const completedCount = opp.requirements.filter(
-                (r) => workspace.items[r.id]?.completed
-              ).length;
-              const totalCount = opp.requirements.length;
-              const progressPercent = Math.round((completedCount / totalCount) * 100);
-
-              const nextMissing = mandatoryReqs.find(
-                (r) => !workspace.items[r.id]?.completed
-              );
-
-              const urgencyDot = {
-                critical: 'bg-rose-600 motion-safe:animate-pulse',
-                warning: 'bg-amber-600',
-                normal: 'bg-[#63636B]',
-                past: 'bg-neutral-400',
-              }[deadline.urgency];
-
-              return (
-                <motion.div
-                  key={workspace.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                  className="surface-card surface-card-interactive p-5 sm:p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-5 min-w-0"
-                >
-                  {/* Left Column: Info & Progress */}
-                  <div className="flex-1 space-y-3 min-w-0">
-                    {/* Meta */}
-                    <div className="flex items-center gap-2.5 flex-wrap text-xs">
-                      <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${theme.badgeClasses}`}>
-                        {theme.label}
-                      </span>
-
-                      <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[#52525B] font-medium text-xs">
-                        <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
-                        <span>{deadline.label}</span>
-                      </span>
-
-                      <span aria-hidden="true" className="text-[#63636B]">·</span>
-
-                      <span className="text-xs capitalize font-medium text-[#63636B]">
-                        {workspace.stage}
-                      </span>
-                    </div>
-
-                    {/* Title */}
-                    <div className="min-w-0">
-                      <Link
-                        to={`/workspaces/${opp.id}`}
-                        className="text-base sm:text-lg font-semibold text-[#18181B] hover:text-[#52525B] transition-colors tracking-tight block"
-                      >
-                        {opp.title}
-                      </Link>
-                    </div>
-
-                    {/* Progress Bar & Status */}
-                    <div className="flex items-center gap-3 max-w-md pt-0.5">
-                      <div
-                        role="progressbar"
-                        aria-valuenow={progressPercent}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`${opp.title} completion progress`}
-                        className="flex-1 h-2 bg-[#F4F4F6] rounded-full overflow-hidden"
-                      >
-                        <motion.div
-                          className="h-full bg-[#18181B] rounded-full"
-                          initial={false}
-                          animate={{ width: `${progressPercent}%` }}
-                          transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                        />
-                      </div>
-                      <span className="text-xs font-mono font-medium text-[#52525B] tabular-nums whitespace-nowrap">
-                        {completedCount}/{totalCount} ({progressPercent}%)
-                      </span>
-                    </div>
-
-                    {/* Next Missing Deliverable */}
-                    {nextMissing ? (
-                      <p className="text-[13px] text-[#52525B] truncate" title={nextMissing.title}>
-                        Next deliverable: <span className="text-[#18181B] font-medium">{nextMissing.title}</span>
-                      </p>
-                    ) : (
-                      <p className="text-[13px] text-emerald-700 pt-0.5 flex items-center gap-1.5 font-medium">
-                        <CheckCircle aria-hidden="true" className="w-4 h-4 stroke-[2] flex-shrink-0" />
-                        <span>All deliverables checked. Ready to submit.</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Right Column: Actions (wraps cleanly down to 320px) */}
-                  <div className="flex items-center gap-2.5 flex-wrap flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenCalendarModal(opp.id)}
-                      title={`Sync ${opp.title} to calendar`}
-                      aria-label={`Sync ${opp.title} to calendar`}
-                      className={`w-10 h-10 rounded-xl text-xs flex items-center justify-center flex-shrink-0 active:scale-[0.96] transition-[transform,background-color,color] duration-150 ${
-                        workspace.googleCalendarSynced || workspace.appleCalendarSynced
-                          ? 'bg-[#18181B] text-white font-medium'
-                          : 'btn-tactile-secondary'
-                      }`}
-                    >
-                      <Calendar aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleMarkApplied(workspace.id, opp.title, workspace.stage)}
-                      className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs font-medium min-h-[40px]"
-                    >
-                      Mark applied
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/workspaces/${opp.id}`)}
-                      className="btn-tactile-primary ps-4 pe-3.5 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 min-h-[40px] group/btn"
-                    >
-                      <span>Open Workspace</span>
-                      <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-                    </button>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+        <div className="surface-panel p-5 space-y-0.5">
+          <div className="font-display text-[28px] leading-[42px] font-normal text-[#18181B] tabular-nums">
+            {closingThisWeekCount}
+          </div>
+          <div className="text-[12px] font-medium text-[#52525B]">Closing this week</div>
         </div>
-      )}
+      </div>
 
-      {/* Collapsible Completed Section */}
-      {submittedItems.length > 0 && (
-        <div className="pt-4 space-y-4">
+      {/* Your Shortlist + Filter Row matching Figma 03-saved.png */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+            Your shortlist
+          </h2>
+
           <button
             type="button"
-            onClick={() => setPastSectionOpen(!pastSectionOpen)}
-            aria-expanded={pastSectionOpen}
-            className="surface-card surface-card-interactive flex items-center justify-between w-full p-4 sm:p-5 rounded-2xl text-start active:scale-[0.99]"
+            onClick={() => setCollectionModalOpen(true)}
+            className="inline-flex items-center px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium flex-shrink-0"
           >
-            <div className="flex items-center gap-3">
-              <CheckCircle aria-hidden="true" className="w-4 h-4 text-emerald-700 stroke-[2]" />
-              <span className="text-[13px] font-semibold text-[#18181B]">
-                Submitted & Completed ({submittedItems.length})
-              </span>
-            </div>
-            {pastSectionOpen ? (
-              <ChevronUp aria-hidden="true" className="w-4 h-4 text-[#52525B]" />
-            ) : (
-              <ChevronDown aria-hidden="true" className="w-4 h-4 text-[#52525B]" />
-            )}
+            + New collection
           </button>
+        </div>
 
-          {pastSectionOpen && (
-            <div className="space-y-3">
-              {submittedItems.map(({ workspace, opportunity }) => {
-                const opp = opportunity!;
+        <div className="flex items-center gap-2 flex-wrap">
+          {(
+            [
+              { id: 'all', label: 'All saved', count: savedList.length },
+              { id: 'preparing', label: 'Preparing', count: preparingItems.length },
+              { id: 'not_started', label: 'Not started', count: notStartedItems.length },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#18181B] text-white'
+                    : 'bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B] hover:bg-[#E5E5EA]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="tabular-nums">{tab.count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Main Split Layout (309px Card Left + 611px Right) */}
+        {filteredItems.length === 0 ? (
+          <div className="surface-panel p-10 sm:p-14 text-center space-y-4">
+            <div className="w-11 h-11 rounded-[8px] bg-white flex items-center justify-center text-[#52525B] mx-auto">
+              <BookmarkCheck aria-hidden="true" className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-display text-[18px] text-[#18181B]">
+                No saved opportunities in this view
+              </h3>
+              <p className="text-[13px] text-[#52525B] max-w-sm mx-auto">
+                Save opportunities from Discover to build your shortlist.
+              </p>
+            </div>
+            <Link
+              to="/discover"
+              className="btn-tactile-primary inline-flex items-center gap-2 px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
+            >
+              <Compass aria-hidden="true" className="w-4 h-4" />
+              <span>Explore opportunities</span>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-[309px_minmax(0,1fr)] gap-6 items-start">
+            {/* Direct OpportunityCard matching 03-saved.png */}
+            <div className="min-w-0">
+              {featuredEntry?.opportunity && (
+                <OpportunityCard opportunity={featuredEntry.opportunity} />
+              )}
+            </div>
+
+            {/* Right Column: IN PREPARATION + Also in your shortlist */}
+            <div className="space-y-4 min-w-0">
+              {featuredEntry?.opportunity && (() => {
+                const tasks = featuredEntry.workspace.tasks || [];
+                const totalTasks = tasks.length || 5;
+                const doneTasks = tasks.length
+                  ? tasks.filter((t) => t.completed).length
+                  : Object.values(featuredEntry.workspace.items).filter((i) => i.completed).length;
+                const pct = Math.round((doneTasks / totalTasks) * 100);
+                const shortName = featuredEntry.opportunity.title.split(' ').slice(0, 2).join(' ');
+
                 return (
-                  <div
-                    key={workspace.id}
-                    className="surface-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
-                  >
-                    <div className="space-y-1">
-                      <h3 className="text-sm font-semibold text-[#18181B]">{opp.title}</h3>
-                      <p className="text-[#52525B] font-mono text-[11px] tabular-nums">
-                        Submitted · Stage: <span className="capitalize">{workspace.stage}</span>
+                  <section className="surface-panel p-6 space-y-4">
+                    <div>
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[11px] font-semibold uppercase tracking-[0.04em]">
+                        IN PREPARATION
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h3 className="font-display text-[20px] leading-[28px] font-normal text-[#18181B]">
+                        Make your next submission count
+                      </h3>
+                      <p className="text-[13px] leading-[20px] text-[#52525B]">
+                        Your {shortName} workspace is {pct}% ready. Start with your project summary, then review the judging criteria.
                       </p>
                     </div>
 
-                    <Link
-                      to={`/workspaces/${opp.id}`}
-                      className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium self-start sm:self-auto min-h-[36px]"
-                    >
-                      Open Workspace
-                    </Link>
-                  </div>
+                    <div className="space-y-2 pt-1">
+                      <div className="h-[5px] w-full rounded-full bg-[#E4E4E7] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#18181B] transition-[width] duration-300"
+                          style={{ width: `${Math.max(pct, 6)}%` }}
+                        />
+                      </div>
+                      <div className="text-[12px] text-[#52525B] tabular-nums">
+                        {doneTasks} of {totalTasks} preparation tasks complete
+                      </div>
+                    </div>
+
+                    <div className="pt-1">
+                      <Link
+                        to={`/workspaces/${featuredEntry.opportunity.id}`}
+                        className="btn-tactile-primary inline-flex items-center gap-1.5 px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
+                      >
+                        <span>Continue preparation</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </section>
                 );
-              })}
+              })()}
+
+              {/* Also in your shortlist */}
+              <div className="space-y-4 pt-1">
+                <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
+                  Also in your shortlist
+                </h3>
+
+                <div className="space-y-4">
+                  {shortlistRest.map(({ workspace, opportunity }) => {
+                    const opp = opportunity!;
+                    const hasProgress =
+                      workspace.stage === 'preparing' ||
+                      (workspace.tasks || []).some((t) => t.completed);
+                    return (
+                      <div
+                        key={workspace.id}
+                        className="surface-panel p-5 flex items-center justify-between gap-4"
+                      >
+                        <button
+                          type="button"
+                          data-no-press
+                          onClick={() => setSelectedWorkspaceId(workspace.id)}
+                          className="text-start min-w-0 flex-1 space-y-1 group"
+                        >
+                          <div className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] group-hover:underline truncate">
+                            {opp.title}
+                          </div>
+                          <div className="text-[12px] text-[#71717A]">
+                            {getShortMeta(opp.type, opp.tags)}
+                          </div>
+                        </button>
+
+                        <Link
+                          to={`/workspaces/${opp.id}`}
+                          className="px-3 h-[34px] rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B] text-[12px] font-medium inline-flex items-center flex-shrink-0 transition-colors"
+                        >
+                          {hasProgress ? 'In progress' : 'Not started'}
+                        </Link>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Divider & Note matching 03-saved.png */}
+      <div className="pt-4 space-y-4">
+        <div className="h-px w-full bg-[#E8E8ED]" />
+        <p className="text-[12px] text-[#52525B]">
+          Saved opportunities stay here until you remove them. Open a workspace when you are ready to prepare.
+        </p>
+      </div>
+
+      {/* New Collection Modal */}
+      <AccessibleModal
+        isOpen={collectionModalOpen}
+        onClose={() => setCollectionModalOpen(false)}
+        title="Create Saved Collection"
+        subtitle="Group related hackathons, grants, or accelerators under a shared theme."
+        size="sm"
+      >
+        <form onSubmit={handleCreateCollection} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="collection-name" className="text-[13px] font-medium text-[#18181B] block">
+              Collection name
+            </label>
+            <input
+              id="collection-name"
+              type="text"
+              required
+              value={newCollectionName}
+              onChange={(e) => setNewCollectionName(e.target.value)}
+              placeholder="e.g., Lagos Q4 Builds"
+              className="field-surface w-full rounded-[6px] px-3.5 py-2 text-base sm:text-[13px]"
+            />
+          </div>
+
+          {savedList.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-[13px] font-medium text-[#18181B]">Include opportunities</div>
+              <div className="space-y-1.5 max-h-44 overflow-y-auto">
+                {savedList.map(({ opportunity }) => {
+                  const opp = opportunity!;
+                  const checked = selectedOppIds.includes(opp.id);
+                  return (
+                    <label
+                      key={opp.id}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-[6px] bg-[#F7F7F9] cursor-pointer text-[13px]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setSelectedOppIds((prev) =>
+                            checked ? prev.filter((id) => id !== opp.id) : [...prev, opp.id]
+                          )
+                        }
+                        className="rounded accent-[#18181B]"
+                      />
+                      <span className="truncate text-[#18181B]">{opp.title}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           )}
-        </div>
-      )}
 
-      {/* Calendar Sync Modal */}
-      <CalendarSyncModal
-        isOpen={calendarModalOpen}
-        onClose={() => setCalendarModalOpen(false)}
-        opportunityTitle={
-          selectedOppForCalendar
-            ? allOpportunities.find((o) => o.id === selectedOppForCalendar)?.title
-            : undefined
-        }
-      />
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setCollectionModalOpen(false)}
+              className="px-4 h-[34px] rounded-[6px] bg-[#F3F3F6] text-[#18181B] text-[12px] font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
+            >
+              Save collection
+            </button>
+          </div>
+        </form>
+      </AccessibleModal>
     </div>
   );
 };

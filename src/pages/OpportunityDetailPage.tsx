@@ -106,8 +106,8 @@ export const OpportunityDetailPage: React.FC = () => {
         </Link>
       </div>
 
-      {/* Hero Overview Card */}
-      <div className="surface-card rounded-2xl overflow-hidden">
+      {/* Hero Overview Card (aligned to Figma 8px flat surface & 12px/6px action tokens) */}
+      <div className="surface-panel rounded-[8px] overflow-hidden">
         <EventBanner
           title={opportunity.title}
           type={opportunity.type}
@@ -121,19 +121,41 @@ export const OpportunityDetailPage: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="space-y-3 min-w-0">
             <div className="flex items-center gap-2 text-xs text-[#52525B] font-medium flex-wrap">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${theme.badgeClasses}`}>
+              <span className={`inline-flex items-center gap-1.5 px-2.5 h-6 rounded-[8px] text-[11px] font-semibold ${theme.badgeClasses}`}>
                 <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
                 <span>{theme.label}</span>
               </span>
-              <span className="capitalize">{opportunity.format}</span>
+              <span
+                className={`inline-flex items-center px-2.5 h-6 rounded-[8px] text-[11px] font-semibold ${
+                  opportunity.format === 'Online'
+                    ? 'bg-[#ECFDF5] text-[#065F46]'
+                    : opportunity.format === 'In-Person'
+                    ? 'bg-[#FFBF00] text-[#543F00]'
+                    : 'bg-[#EFE6FF] text-[#3B0764]'
+                }`}
+              >
+                {opportunity.format === 'In-Person' ? 'In Person' : opportunity.format}
+              </span>
               <span aria-hidden="true" className="text-[#63636B]">·</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[#18181B] font-medium tabular-nums">
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#52525B] font-medium tabular-nums">
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    deadline.urgency === 'critical'
+                      ? 'bg-[#FF0D00]'
+                      : deadline.urgency === 'warning'
+                      ? 'bg-[#D97706]'
+                      : deadline.urgency === 'normal'
+                      ? 'bg-[#04AA0F]'
+                      : 'bg-[#71717A]'
+                  }`}
+                />
                 <Clock aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75] text-[#63636B]" />
                 <span>{deadline.label}</span>
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight leading-snug">
+            <h1 className="font-display text-[26px] sm:text-[30px] leading-[36px] font-normal text-[#18181B]">
               {opportunity.title}
             </h1>
           </div>
@@ -143,7 +165,7 @@ export const OpportunityDetailPage: React.FC = () => {
             {isSaved ? (
               <Link
                 to={`/workspaces/${opportunity.id}`}
-                className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 min-h-[42px]"
+                className="btn-tactile-primary px-5 py-2.5 rounded-[12px] text-xs font-medium inline-flex items-center gap-2 min-h-[36px]"
               >
                 <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-emerald-300 stroke-[2]" />
                 <span>Open Workspace</span>
@@ -152,7 +174,7 @@ export const OpportunityDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveToggle}
-                className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 min-h-[42px]"
+                className="btn-tactile-primary px-5 py-2.5 rounded-[12px] text-xs font-medium inline-flex items-center gap-2 min-h-[36px]"
               >
                 <Bookmark aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 <span>Save to Workspace</span>
@@ -163,7 +185,7 @@ export const OpportunityDetailPage: React.FC = () => {
               href={opportunity.externalPortalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 min-h-[42px]"
+              className="btn-tactile-secondary px-4 py-2.5 rounded-[12px] text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px]"
             >
               <span>Portal</span>
               <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
@@ -177,19 +199,19 @@ export const OpportunityDetailPage: React.FC = () => {
 
         {/* Metadata stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-          <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
+          <div className="p-4 rounded-[8px] bg-[#FFFFFF] space-y-1">
             <p className="text-xs font-medium text-[#63636B]">Prize Pool</p>
-            <p className="text-base font-semibold text-[#18181B] font-mono tabular-nums">{opportunity.prizePool}</p>
+            <p className="text-base font-semibold text-[#18181B] tabular-nums">{opportunity.prizePool}</p>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
+          <div className="p-4 rounded-[8px] bg-[#FFFFFF] space-y-1">
             <p className="text-xs font-medium text-[#63636B]">Deadline</p>
-            <p className="text-[13px] font-semibold text-[#18181B] font-mono tabular-nums">
+            <p className="text-[13px] font-semibold text-[#18181B] tabular-nums">
               {formatEventDate(opportunity.applicationDeadline)}
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
+          <div className="p-4 rounded-[8px] bg-[#FFFFFF] space-y-1">
             <p className="text-xs font-medium text-[#63636B]">Format & Location</p>
             <p className="text-[13px] font-semibold text-[#18181B] truncate" title={opportunity.location || opportunity.format}>
               {opportunity.location || opportunity.format}
@@ -237,10 +259,10 @@ export const OpportunityDetailPage: React.FC = () => {
                 {reqs.map((req) => (
                   <div
                     key={req.id}
-                    className="surface-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                    className="surface-panel p-5 rounded-[8px] flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="p-2.5 rounded-xl bg-[#F4F4F6] mt-0.5 flex-shrink-0">
+                      <div className="p-2.5 rounded-[6px] bg-[#FFFFFF] mt-0.5 flex-shrink-0">
                         {getRequirementIcon(req.type)}
                       </div>
                       <div className="space-y-1.5 min-w-0">
@@ -249,10 +271,10 @@ export const OpportunityDetailPage: React.FC = () => {
                             {req.title}
                           </h4>
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded-[6px] ${
                               req.mandatory
                                 ? 'bg-[#18181B] text-white'
-                                : 'bg-[#F4F4F6] text-[#52525B]'
+                                : 'bg-[#FFFFFF] text-[#52525B]'
                             }`}
                           >
                             {req.mandatory ? 'Required' : 'Optional'}
@@ -278,9 +300,9 @@ export const OpportunityDetailPage: React.FC = () => {
         </div>
 
         {/* Conversion Footer */}
-        <div className="surface-card p-6 sm:p-8 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="callout-lavender p-6 sm:p-8 rounded-[8px] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-[#18181B]">
+            <h3 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               {isSaved ? 'Workspace active' : 'Start preparing now'}
             </h3>
             <p className="text-[13px] text-[#52525B] max-w-[60ch]">
@@ -294,7 +316,7 @@ export const OpportunityDetailPage: React.FC = () => {
             {isSaved ? (
               <Link
                 to={`/workspaces/${opportunity.id}`}
-                className="btn-tactile-primary ps-5 pe-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[42px] group/btn"
+                className="btn-tactile-primary ps-5 pe-4 py-2.5 rounded-[12px] text-xs font-medium w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[36px] group/btn"
               >
                 <span>Open Workspace</span>
                 <ArrowRight aria-hidden="true" className="w-4 h-4 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
@@ -303,7 +325,7 @@ export const OpportunityDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleSaveToggle}
-                className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[42px]"
+                className="btn-tactile-primary px-5 py-2.5 rounded-[12px] text-xs font-medium inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[36px]"
               >
                 <Bookmark aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 <span>Save to Workspace</span>

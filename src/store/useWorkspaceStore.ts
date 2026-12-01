@@ -15,6 +15,13 @@ import {
   Opportunity,
   OrganizerSubmission,
   SubmissionReviewStatus,
+  ProfileSettings,
+  WorkspacePreferences,
+  NotificationPreferences,
+  CalendarIntegrationsState,
+  WorkspaceTemplate,
+  CustomReminder,
+  SavedCollection,
 } from '../types';
 import { MOCK_OPPORTUNITIES, MOCK_ORGANIZER_SUBMISSIONS } from '../data/mockOpportunities';
 import { generateAdaptiveWorkspaceConfig } from '../utils/workspaceConfig';
@@ -43,6 +50,13 @@ interface WorkspaceStore {
   customOpportunities: Opportunity[];
   opportunityBannerOverrides: Record<string, { bannerUrl?: string; bannerTheme?: BannerThemeId }>;
   organizerSubmissions: OrganizerSubmission[];
+  profile: ProfileSettings;
+  workspacePrefs: WorkspacePreferences;
+  notificationPrefs: NotificationPreferences;
+  calendarIntegrations: CalendarIntegrationsState;
+  customTemplates: WorkspaceTemplate[];
+  reminders: CustomReminder[];
+  collections: SavedCollection[];
   
   // Dual-Role & Organizer Actions
   setRole: (role: PlatformRole) => void;
@@ -111,40 +125,166 @@ interface WorkspaceStore {
   // Interest Filter Actions
   toggleInterest: (tag: string) => void;
   clearInterests: () => void;
+
+  // Settings, Templates, Reminders, Collections & Calendar Page Actions
+  updateProfile: (updates: Partial<ProfileSettings>) => void;
+  updateWorkspacePrefs: (updates: Partial<WorkspacePreferences>) => void;
+  updateNotificationPrefs: (updates: Partial<NotificationPreferences>) => void;
+  setCalendarIntegration: (provider: 'google' | 'outlook', connected: boolean) => void;
+  addCustomTemplate: (tpl: Omit<WorkspaceTemplate, 'id' | 'code' | 'isCustom' | 'createdAt'>) => WorkspaceTemplate;
+  deleteCustomTemplate: (id: string) => void;
+  addReminder: (rem: Omit<CustomReminder, 'id' | 'completed'>) => CustomReminder;
+  toggleReminderCompleted: (id: string) => void;
+  deleteReminder: (id: string) => void;
+  restoreReminder: (rem: CustomReminder) => void;
+  addCollection: (name: string, opportunityIds?: string[]) => SavedCollection;
+  deleteCollection: (id: string) => void;
 }
 
 const DEFAULT_VAULT_ITEMS: VaultItem[] = [
   {
     id: 'vault-bio-1',
-    title: 'Founder bio (33 words)',
+    title: 'Team introduction',
     category: 'bio',
-    content: 'Full-stack software engineer with 4+ years of experience building high-throughput payment infrastructure and distributed Web3 systems across Sub-Saharan Africa. Passionate about developer tooling, instant low-latency settlement, and offline-first mobile applications.',
-    wordCount: 33,
+    kind: 'answer',
+    content: 'We are a Lagos-based team combining product design, engineering, and a shared interest in accessible financial tools.',
+    wordCount: 18,
+    usedInWorkspaces: 1,
     updatedAt: new Date().toISOString(),
   },
   {
     id: 'vault-story-1',
-    title: 'Origin story: Cross-border payments',
+    title: 'Why we are building',
     category: 'personal_story',
-    content: 'Living in Lagos, I regularly experienced cross-border payment failures where remittances were stuck for 72 hours with arbitrary 12% FX fees. After losing a contract deposit due to a delayed banking clearing cycle, I committed to building transparent, real-time micro-settlement rails.',
-    wordCount: 42,
-    updatedAt: new Date().toISOString(),
+    kind: 'answer',
+    content: 'Moving money should be simple. We want to reduce the friction that keeps everyday users from participating.',
+    wordCount: 18,
+    usedInWorkspaces: 1,
+    updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'vault-tam-1',
-    title: 'Market size & TAM breakdown',
-    category: 'tam_model',
-    content: 'Our Total Addressable Market (TAM) encompasses $115B in annual informal SME B2B transactions across West Africa. The Serviceable Addressable Market (SAM) is $18B in tech-enabled merchant trade, with our Year 1 Serviceable Obtainable Market (SOM) targeting $240M across 14,000 active cross-border merchants.',
-    wordCount: 42,
-    updatedAt: new Date().toISOString(),
+    title: 'Our approach',
+    category: 'problem_statement',
+    kind: 'answer',
+    content: 'Start with one essential flow. Validate the need with users, build a working prototype, then measure the outcome.',
+    wordCount: 19,
+    usedInWorkspaces: 0,
+    updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'vault-arch-1',
-    title: 'Architecture & tech stack',
-    category: 'tech_architecture',
-    content: 'Built on a Rust transaction engine coupled with Node.js microservices, Postgres, and Redis cache. State verification is handled via optimistic rollups with cryptographic proof generation in under 400ms.',
-    wordCount: 29,
-    updatedAt: new Date().toISOString(),
+    title: 'Pitch deck outline',
+    category: 'document',
+    kind: 'document',
+    content: 'Problem, solution, product demo, market, traction, team, and the ask. Keep the story clear and the evidence concrete.',
+    wordCount: 19,
+    usedInWorkspaces: 1,
+    updatedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'vault-doc-1',
+    title: 'Submission checklist',
+    category: 'document',
+    kind: 'document',
+    content: 'Project summary, working demo, repository link, team information, and a short walkthrough video.',
+    wordCount: 14,
+    usedInWorkspaces: 1,
+    updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'vault-link-1',
+    title: 'Project repository',
+    category: 'link',
+    kind: 'link',
+    content: 'github.com/your-team/your-project — Replace with your project’s repository before submitting.',
+    wordCount: 9,
+    usedInWorkspaces: 1,
+    updatedAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+];
+
+const DEFAULT_REMINDERS: CustomReminder[] = [
+  {
+    id: 'rem-1',
+    title: 'Review the application questions',
+    opportunityId: 'lagos-fintech-buildathon',
+    opportunityTitle: 'Lagos Fintech & Stablecoin Buildathon 2026',
+    dueDate: new Date().toISOString(),
+    timeLabel: '10:00',
+    tag: 'Task',
+    completed: false,
+  },
+  {
+    id: 'rem-2',
+    title: 'Finish your project summary',
+    opportunityId: 'lagos-fintech-buildathon',
+    opportunityTitle: 'Lagos Fintech & Stablecoin Buildathon 2026',
+    dueDate: new Date().toISOString(),
+    timeLabel: '16:00',
+    tag: 'Task',
+    completed: false,
+  },
+  {
+    id: 'rem-3',
+    title: 'Ask the team to review your pitch',
+    opportunityId: 'lagos-fintech-buildathon',
+    opportunityTitle: 'Lagos Fintech & Stablecoin Buildathon 2026',
+    dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    timeLabel: '14:00',
+    tag: 'Event',
+    completed: false,
+  },
+  {
+    id: 'rem-4',
+    title: 'Submit your buildathon application',
+    opportunityId: 'lagos-fintech-buildathon',
+    opportunityTitle: 'Lagos Fintech & Stablecoin Buildathon 2026',
+    dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+    timeLabel: '18:00',
+    tag: 'Deadline',
+    completed: false,
+  },
+  {
+    id: 'rem-5',
+    title: 'Review grant eligibility',
+    opportunityId: 'ethereum-climate-energy-grants',
+    opportunityTitle: 'Ethereum Climate & Energy Micro-Grants',
+    dueDate: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString(),
+    timeLabel: '11:00',
+    tag: 'Event',
+    completed: false,
+  },
+  {
+    id: 'rem-done-1',
+    title: 'Read the Lagos Buildathon brief',
+    opportunityId: 'lagos-fintech-buildathon',
+    opportunityTitle: 'Lagos Fintech & Stablecoin Buildathon 2026',
+    dueDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    timeLabel: 'Completed Nov 29',
+    tag: 'Task',
+    completed: true,
+    completedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'rem-done-2',
+    title: 'Save your team introduction to the Vault',
+    opportunityId: 'lagos-fintech-buildathon',
+    opportunityTitle: 'Lagos Fintech & Stablecoin Buildathon 2026',
+    dueDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    timeLabel: 'Completed Nov 29',
+    tag: 'Task',
+    completed: true,
+    completedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+];
+
+const DEFAULT_COLLECTIONS: SavedCollection[] = [
+  {
+    id: 'col-priorities',
+    name: 'Q4 Priorities',
+    opportunityIds: ['lagos-fintech-buildathon', 'ethereum-climate-energy-grants'],
+    createdAt: new Date().toISOString(),
   },
 ];
 
@@ -507,6 +647,29 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
       customOpportunities: [],
       opportunityBannerOverrides: {},
       organizerSubmissions: MOCK_ORGANIZER_SUBMISSIONS,
+      profile: {
+        displayName: 'Diya',
+        workspaceName: "Diya's Space",
+        location: 'Lagos, Nigeria',
+        timezone: 'Africa/Lagos',
+      },
+      workspacePrefs: {
+        defaultPage: 'home',
+        appearance: 'light',
+        showPinned: true,
+      },
+      notificationPrefs: {
+        deadlineReminders: true,
+        workspaceActivity: true,
+        weeklyDigest: false,
+      },
+      calendarIntegrations: {
+        googleConnected: false,
+        outlookConnected: false,
+      },
+      customTemplates: [],
+      reminders: DEFAULT_REMINDERS,
+      collections: DEFAULT_COLLECTIONS,
 
       setRole: (role: PlatformRole) => {
         set({ activeRole: role });
@@ -1165,6 +1328,114 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
 
       clearInterests: () => {
         set({ selectedInterests: [] });
+      },
+
+      updateProfile: (updates) => {
+        set((state) => ({
+          profile: { ...state.profile, ...updates },
+        }));
+      },
+
+      updateWorkspacePrefs: (updates) => {
+        set((state) => ({
+          workspacePrefs: { ...state.workspacePrefs, ...updates },
+        }));
+      },
+
+      updateNotificationPrefs: (updates) => {
+        set((state) => ({
+          notificationPrefs: { ...state.notificationPrefs, ...updates },
+        }));
+      },
+
+      setCalendarIntegration: (provider, connected) => {
+        set((state) => ({
+          calendarIntegrations: {
+            ...state.calendarIntegrations,
+            ...(provider === 'google'
+              ? { googleConnected: connected }
+              : { outlookConnected: connected }),
+          },
+        }));
+      },
+
+      addCustomTemplate: (tpl) => {
+        const created: WorkspaceTemplate = {
+          ...tpl,
+          id: 'tpl-' + Math.random().toString(36).slice(2, 9),
+          code: `TEMPLATE / ${String(7 + (get().customTemplates?.length || 0)).padStart(2, '0')}`,
+          isCustom: true,
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          customTemplates: [created, ...(state.customTemplates || [])],
+        }));
+        return created;
+      },
+
+      deleteCustomTemplate: (id) => {
+        set((state) => ({
+          customTemplates: (state.customTemplates || []).filter((t) => t.id !== id),
+        }));
+      },
+
+      addReminder: (rem) => {
+        const created: CustomReminder = {
+          ...rem,
+          id: 'rem-' + Math.random().toString(36).slice(2, 9),
+          completed: false,
+        };
+        set((state) => ({
+          reminders: [created, ...(state.reminders || [])],
+        }));
+        return created;
+      },
+
+      toggleReminderCompleted: (id) => {
+        set((state) => ({
+          reminders: (state.reminders || []).map((r) =>
+            r.id === id
+              ? {
+                  ...r,
+                  completed: !r.completed,
+                  completedAt: !r.completed ? new Date().toISOString() : undefined,
+                }
+              : r
+          ),
+        }));
+      },
+
+      deleteReminder: (id) => {
+        set((state) => ({
+          reminders: (state.reminders || []).filter((r) => r.id !== id),
+        }));
+      },
+
+      restoreReminder: (rem) => {
+        set((state) => {
+          const existing = state.reminders || [];
+          if (existing.some((r) => r.id === rem.id)) return state;
+          return { reminders: [rem, ...existing] };
+        });
+      },
+
+      addCollection: (name, opportunityIds = []) => {
+        const created: SavedCollection = {
+          id: 'col-' + Math.random().toString(36).slice(2, 9),
+          name,
+          opportunityIds,
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          collections: [...(state.collections || []), created],
+        }));
+        return created;
+      },
+
+      deleteCollection: (id) => {
+        set((state) => ({
+          collections: (state.collections || []).filter((c) => c.id !== id),
+        }));
       },
     }),
     {

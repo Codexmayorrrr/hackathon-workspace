@@ -1,173 +1,439 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Bell,
-  AlertTriangle,
-  CheckCircle2,
-  ArrowRight,
-  Compass,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
-import { getRelativeDeadline } from '../utils/dateUtils';
+import { AccessibleModal } from '../components/ui/AccessibleModal';
+import { toast } from 'sonner';
+
+type ReminderFilterTab = 'all' | 'today' | 'week';
 
 export const NotificationsPage: React.FC = () => {
   const allOpportunities = useAllOpportunities();
-  const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
+  const reminders = useWorkspaceStore((state) => state.reminders || []);
+  const addReminder = useWorkspaceStore((state) => state.addReminder);
+  const toggleReminderCompleted = useWorkspaceStore((state) => state.toggleReminderCompleted);
 
-  const notifications = Object.values(savedWorkspaces)
-    .map((ws) => {
-      const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
-      if (!opp) return null;
+  const [filterTab, setFilterTab] = useState<ReminderFilterTab>('all');
+  const [addOpen, setAddOpen] = useState(false);
 
-      const deadline = getRelativeDeadline(opp.applicationDeadline);
-      const mandatoryReqs = opp.requirements.filter((r) => r.mandatory);
-      const incompleteMandatory = mandatoryReqs.filter((r) => !ws.items[r.id]?.completed);
+  const [titleInput, setTitleInput] = useState('');
+  const [oppIdInput, setOppIdInput] = useState('lagos-fintech-buildathon');
+  const [dateInput, setDateInput] = useState(() => new Date().toISOString().slice(0, 10));
+  const [timeInput, setTimeInput] = useState('10:00');
+  const [tagInput, setTagInput] = useState<'Deadline' | 'Task' | 'Event'>('Task');
 
-      const isApplied = ws.stage === 'applied' || ws.stage === 'results';
+  const isSameCalendarDay = (iso: string) => {
+    const d = new Date(iso);
+    const now = new Date();
+    return (
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate()
+    );
+  };
 
-      return {
-        workspace: ws,
-        opportunity: opp,
-        deadline,
-        mandatoryReqs,
-        incompleteMandatory,
-        isApplied,
-      };
-    })
-    .filter(Boolean);
+  const isTomorrow = (iso: string) => {
+    const d = new Date(iso);
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    return (
+      d.getFullYear() === tomorrow.getFullYear() &&
+      d.getMonth() === tomorrow.getMonth() &&
+      d.getDate() === tomorrow.getDate()
+    );
+  };
+
+  const activeReminders = useMemo(
+    () =>
+      reminders
+        .filter((r) => !r.completed)
+        .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()),
+    [reminders]
+  );
+
+  const completedReminders = useMemo(
+    () =>
+      reminders
+        .filter((r) => r.completed)
+        .sort(
+          (a, b) =>
+            new Date(b.completedAt || b.dueDate).getTime() -
+            new Date(a.completedAt || a.dueDate).getTime()
+        ),
+    [reminders]
+  );
+
+  const dueTodayCount = activeReminders.filter((r) => isSameCalendarDay(r.dueDate)).length;
+  const comingUpCount = Math.max(0, activeReminders.length - dueTodayCount);
+
+  const visibleActive = useMemo(() => {
+    if (filterTab === 'today') {
+      return activeReminders.filter((r) => isSameCalendarDay(r.dueDate));
+    }
+    if (filterTab === 'week') {
+      const nextWeek = Date.now() + 7 * 24 * 60 * 60 * 1000;
+      return activeReminders.filter((r) => new Date(r.dueDate).getTime() <= nextWeek);
+    }
+    return activeReminders;
+  }, [activeReminders, filterTab]);
+
+  const handleToggleDone = (id: string, title: string, wasCompleted: boolean) => {
+    toggleReminderCompleted(id);
+    if (!wasCompleted) {
+      toast.success('Reminder completed', {
+        description: title,
+        action: {
+          label: 'Undo',
+          onClick: () => toggleReminderCompleted(id),
+        },
+      });
+    } else {
+      toast('Restored to upcoming');
+    }
+  };
+
+  const handleCreateReminder = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = titleInput.trim();
+    if (!trimmed) return;
+    const opp = allOpportunities.find((o) => o.id === oppIdInput);
+    const isoDate = new Date(`${dateInput}T${timeInput || '12:00'}:00`).toISOString();
+
+    addReminder({
+      title: trimmed,
+      opportunityId: opp?.id,
+      opportunityTitle: opp?.title,
+      dueDate: isoDate,
+      timeLabel: timeInput || '12:00',
+      tag: tagInput,
+    });
+
+    setTitleInput('');
+    setAddOpen(false);
+    toast.success('Reminder scheduled', { description: trimmed });
+  };
+
+  const getDayTagLabel = (iso: string) => {
+    const d = new Date(iso);
+    const monthDay = d
+      .toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      .toUpperCase();
+    if (isSameCalendarDay(iso)) return { text: `TODAY · ${monthDay}`, isToday: true };
+    if (isTomorrow(iso)) return { text: `TOMORROW · ${monthDay}`, isToday: false };
+    const weekday = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+    return { text: `${weekday} · ${monthDay}`, isToday: false };
+  };
+
+  const getStatusBadge = (tag: 'Deadline' | 'Task' | 'Event') => {
+    if (tag === 'Deadline') {
+      return { label: 'Deadline', classes: 'bg-[#FEF3C7] text-[#92400E]' };
+    }
+    if (tag === 'Event') {
+      return { label: 'Upcoming', classes: 'bg-[#FFFFFF] text-[#52525B]' };
+    }
+    return { label: 'To do', classes: 'bg-[#FFFFFF] text-[#52525B]' };
+  };
 
   return (
-    <div className="space-y-8 sm:space-y-10 pb-16 min-w-0">
-      {/* Header */}
+    <div className="space-y-8 pb-16 min-w-0">
+      {/* Header matching 05-reminders.png */}
       <div className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight flex items-center gap-2.5 flex-wrap">
-          <span>Reminders</span>
-          <span className="text-sm font-medium text-[#63636B] font-mono tabular-nums">
-            ({notifications.length})
-          </span>
+        <h1 className="font-display text-[30px] leading-[36px] font-normal text-[#18181B]">
+          Reminders
         </h1>
-        <p className="text-sm text-[#52525B] leading-relaxed max-w-[65ch]">
-          Checklist-aware reminders that highlight incomplete mandatory deliverables ahead of each cutoff.
+        <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
+          Stay ahead of deadlines, milestones, and the small things that matter.
         </p>
       </div>
 
-      {notifications.length === 0 ? (
-        <div className="surface-card p-10 sm:p-16 rounded-2xl text-center space-y-4">
-          <div className="w-11 h-11 rounded-xl bg-[#F4F4F6] flex items-center justify-center text-[#52525B] mx-auto">
-            <Bell aria-hidden="true" className="w-5 h-5 stroke-[1.75]" />
+      {/* KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="surface-panel p-5 space-y-0.5">
+          <div className="font-display text-[28px] leading-[42px] font-normal text-[#18181B] tabular-nums">
+            {dueTodayCount}
           </div>
-          <div className="space-y-1.5">
-            <h2 className="text-base font-semibold text-[#18181B]">No active reminders</h2>
-            <p className="text-sm text-[#52525B] max-w-sm mx-auto">
-              Save opportunities from Discover to activate escalating reminders and checklist tracking.
-            </p>
-          </div>
-          <Link
-            to="/discover"
-            className="btn-tactile-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold min-h-[40px]"
-          >
-            <Compass aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-            <span>Explore opportunities</span>
-          </Link>
+          <div className="text-[12px] font-medium text-[#52525B]">Due today</div>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {notifications.map((item) => {
-            if (!item) return null;
-            const { workspace, opportunity: opp, deadline, incompleteMandatory, isApplied } = item;
+        <div className="surface-panel p-5 space-y-0.5">
+          <div className="font-display text-[28px] leading-[42px] font-normal text-[#18181B] tabular-nums">
+            {comingUpCount}
+          </div>
+          <div className="text-[12px] font-medium text-[#52525B]">Coming up</div>
+        </div>
+        <div className="surface-panel p-5 space-y-0.5">
+          <div className="font-display text-[28px] leading-[42px] font-normal text-[#18181B] tabular-nums">
+            {completedReminders.length}
+          </div>
+          <div className="text-[12px] font-medium text-[#52525B]">Completed</div>
+        </div>
+      </div>
 
-            if (isApplied) {
-              return (
-                <div
-                  key={workspace.id}
-                  className="surface-card p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="flex items-start gap-3.5">
-                    <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-emerald-700 flex-shrink-0 stroke-[2] mt-0.5" />
-                    <div className="space-y-1">
-                      <h2 className="text-sm font-semibold text-[#18181B]">
-                        {opp.title} — Application Submitted
-                      </h2>
-                      <p className="text-[13px] text-[#52525B]">
-                        All remaining deadline alerts have been cancelled.
-                      </p>
-                    </div>
-                  </div>
+      {/* Upcoming Header + Filter Row */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+            Upcoming
+          </h2>
 
-                  <Link
-                    to={`/workspaces/${opp.id}`}
-                    className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium self-start sm:self-auto min-h-[36px]"
-                  >
-                    Open Workspace
-                  </Link>
-                </div>
-              );
-            }
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium"
+          >
+            + Add reminder
+          </button>
+        </div>
 
-            const isUrgent = deadline.urgency === 'critical' || deadline.urgency === 'warning';
-
+        <div className="flex items-center gap-2 flex-wrap">
+          {(
+            [
+              { id: 'all', label: 'All', count: activeReminders.length },
+              { id: 'today', label: 'Today', count: dueTodayCount },
+              { id: 'week', label: 'This week', count: activeReminders.length },
+            ] as const
+          ).map((pill) => {
+            const active = filterTab === pill.id;
             return (
-              <div
-                key={workspace.id}
-                className="surface-card surface-card-interactive p-5 sm:p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4"
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => setFilterTab(pill.id)}
+                className={`inline-flex items-center gap-1.5 px-3 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#18181B] text-white'
+                    : 'bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B] hover:bg-[#E5E5EA]'
+                }`}
               >
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <div
-                    aria-hidden="true"
-                    className={`p-2.5 rounded-xl mt-0.5 flex-shrink-0 ${
-                      isUrgent ? 'bg-amber-100 text-amber-900' : 'bg-[#F4F4F6] text-[#18181B]'
-                    }`}
-                  >
-                    {isUrgent ? (
-                      <AlertTriangle className="w-4 h-4 stroke-[2]" />
-                    ) : (
-                      <Bell className="w-4 h-4 stroke-[1.75]" />
-                    )}
-                  </div>
-
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-sm sm:text-base font-semibold text-[#18181B]">
-                        {opp.title}
-                      </h2>
-                      <span className="text-xs font-mono font-medium tabular-nums text-[#52525B]">
-                        · {deadline.label}
-                      </span>
-                    </div>
-
-                    <p className="text-[13px] text-[#52525B]">
-                      {incompleteMandatory.length > 0 ? (
-                        <span>
-                          <strong className="font-semibold text-[#18181B] font-mono tabular-nums">
-                            {incompleteMandatory.length}
-                          </strong>{' '}
-                          mandatory deliverable{incompleteMandatory.length > 1 ? 's' : ''} remaining:{' '}
-                          <span className="text-[#18181B] font-medium">
-                            {incompleteMandatory.map((r) => r.title).slice(0, 2).join(', ')}
-                            {incompleteMandatory.length > 2 ? '…' : ''}
-                          </span>
-                        </span>
-                      ) : (
-                        <span className="text-emerald-700 font-medium">
-                          All mandatory checklist items complete. Ready to submit.
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  to={`/workspaces/${opp.id}?tab=application`}
-                  className="btn-tactile-primary inline-flex items-center justify-center gap-1.5 ps-4 pe-3.5 py-2.5 rounded-xl text-xs font-semibold self-start md:self-center flex-shrink-0 min-h-[38px] group/btn"
-                >
-                  <span>Open checklist</span>
-                  <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-                </Link>
-              </div>
+                <span>{pill.label}</span>
+                <span className="tabular-nums">{pill.count}</span>
+              </button>
             );
           })}
         </div>
+
+        {/* Single Unified Reminder List Card (exact 05-reminders.png layout) */}
+        {visibleActive.length === 0 ? (
+          <div className="surface-panel p-8 text-center space-y-2">
+            <p className="text-[14px] font-semibold text-[#18181B]">All caught up</p>
+            <p className="text-[13px] text-[#52525B]">
+              No pending reminders match this view.
+            </p>
+          </div>
+        ) : (
+          <div className="surface-panel px-5 divide-y divide-[#E8E8ED]">
+            {visibleActive.map((rem) => {
+              const dayInfo = getDayTagLabel(rem.dueDate);
+              const badge = getStatusBadge(rem.tag);
+
+              return (
+                <div
+                  key={rem.id}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="flex items-start sm:items-center gap-5 min-w-0 flex-1">
+                    {/* Left Date/Time Column (130px) */}
+                    <div className="w-[130px] flex-shrink-0 space-y-0.5">
+                      <div
+                        className={`text-[10px] font-semibold uppercase tracking-[0.04em] ${
+                          dayInfo.isToday ? 'text-[#5B21B6]' : 'text-[#71717A]'
+                        }`}
+                      >
+                        {dayInfo.text}
+                      </div>
+                      <div className="text-[14px] font-normal text-[#18181B] tabular-nums">
+                        {rem.timeLabel || '10:00'}
+                      </div>
+                    </div>
+
+                    {/* Title + Opportunity Subtitle */}
+                    <div className="space-y-0.5 min-w-0 flex-1">
+                      <div className="text-[14px] font-normal text-[#18181B]">
+                        {rem.title}
+                      </div>
+                      {rem.opportunityTitle && (
+                        <Link
+                          to={rem.opportunityId ? `/workspaces/${rem.opportunityId}` : '/saved'}
+                          className="text-[12px] text-[#71717A] hover:text-[#18181B] inline-block"
+                        >
+                          {rem.opportunityTitle}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right Status Pill & Done Button */}
+                  <div className="flex items-center gap-2 self-start sm:self-center flex-shrink-0">
+                    <span
+                      className={`inline-flex items-center justify-center px-3 h-[34px] rounded-[6px] text-[12px] font-medium ${badge.classes}`}
+                    >
+                      {badge.label}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleDone(rem.id, rem.title, rem.completed)}
+                      className="px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Recently Completed (exact white rows with green check boxes matching 05-reminders.png) */}
+      {completedReminders.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+            Recently completed
+          </h2>
+
+          <div className="space-y-3">
+            {completedReminders.map((rem) => {
+              const completedDateText = rem.completedAt
+                ? `Completed ${new Date(rem.completedAt).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}`
+                : 'Completed';
+              return (
+                <div
+                  key={rem.id}
+                  className="flex items-center justify-between gap-4 py-0.5"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleDone(rem.id, rem.title, true)}
+                      aria-label={`Restore "${rem.title}"`}
+                      title="Restore to upcoming"
+                      className="w-[34px] h-[34px] rounded-[6px] bg-[#D1FAE5] text-[#065F46] flex items-center justify-center flex-shrink-0 hover:bg-[#A7F3D0] transition-colors"
+                    >
+                      <Check className="w-4 h-4 stroke-[2]" />
+                    </button>
+                    <span className="text-[13px] font-normal text-[#52525B] truncate">
+                      {rem.title}
+                    </span>
+                  </div>
+
+                  <span className="text-[11px] text-[#71717A] flex-shrink-0 tabular-nums">
+                    {rem.timeLabel?.startsWith('Completed') ? rem.timeLabel : completedDateText}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
+
+      {/* Add Reminder Modal */}
+      <AccessibleModal
+        isOpen={addOpen}
+        onClose={() => setAddOpen(false)}
+        title="Add Reminder"
+        subtitle="Create a custom submission checkpoint or rehearsal reminder."
+        size="sm"
+      >
+        <form onSubmit={handleCreateReminder} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="rem-title" className="text-[13px] font-medium text-[#18181B] block">
+              Reminder title
+            </label>
+            <input
+              id="rem-title"
+              type="text"
+              required
+              value={titleInput}
+              onChange={(e) => setTitleInput(e.target.value)}
+              placeholder="e.g., Export Loom demo with subtitles"
+              className="field-surface w-full rounded-[6px] px-3.5 py-2 text-base sm:text-[13px]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="rem-opp" className="text-[13px] font-medium text-[#18181B] block">
+              Opportunity
+            </label>
+            <select
+              id="rem-opp"
+              value={oppIdInput}
+              onChange={(e) => setOppIdInput(e.target.value)}
+              className="field-surface w-full rounded-[6px] px-3.5 py-2 text-base sm:text-[13px]"
+            >
+              {allOpportunities.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label htmlFor="rem-date" className="text-[13px] font-medium text-[#18181B] block">
+                Date
+              </label>
+              <input
+                id="rem-date"
+                type="date"
+                required
+                value={dateInput}
+                onChange={(e) => setDateInput(e.target.value)}
+                className="field-surface w-full rounded-[6px] px-3 py-2 text-base sm:text-[13px]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="rem-time" className="text-[13px] font-medium text-[#18181B] block">
+                Time
+              </label>
+              <input
+                id="rem-time"
+                type="time"
+                value={timeInput}
+                onChange={(e) => setTimeInput(e.target.value)}
+                className="field-surface w-full rounded-[6px] px-3 py-2 text-base sm:text-[13px]"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="text-[13px] font-medium text-[#18181B] block">Type</span>
+            <div className="flex items-center gap-2">
+              {(['Deadline', 'Task', 'Event'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTagInput(t)}
+                  className={`px-3 h-[32px] rounded-[6px] text-[12px] font-medium ${
+                    tagInput === t
+                      ? 'bg-[#18181B] text-white'
+                      : 'bg-[#F3F3F6] text-[#52525B]'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setAddOpen(false)}
+              className="px-4 h-[34px] rounded-[6px] bg-[#F3F3F6] text-[#18181B] text-[12px] font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
+            >
+              Save reminder
+            </button>
+          </div>
+        </form>
+      </AccessibleModal>
     </div>
   );
 };

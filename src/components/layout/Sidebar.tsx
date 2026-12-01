@@ -2,57 +2,57 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
-  Compass,
-  BookmarkCheck,
-  Bell,
-  Trophy,
-  FolderArchive,
-  Calendar,
   ChevronDown,
   ChevronRight,
-  PanelLeftClose,
   PanelLeftOpen,
-  Clock,
-  Sparkles,
   LayoutDashboard,
   CalendarDays,
   Inbox,
+  Compass,
   Plus,
-  Code2,
-  Megaphone,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { getUserTimezone, getTimezoneAbbreviation } from '../../utils/dateUtils';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
-import { PlatformRole } from '../../types';
+import {
+  NavHomeIcon,
+  NavSavedIcon,
+  NavTemplatesIcon,
+  NavRemindersIcon,
+  NavWinnersIcon,
+  NavSettingsIcon,
+  ToolVaultIcon,
+  ToolCalendarIcon,
+  SidebarCollapseIcon,
+  TimezoneClockIcon,
+} from '../ui/FigmaIcons';
 
 interface SidebarProps {
-  onOpenVault: () => void;
-  onOpenCalendar: () => void;
-  onOpenCreateEvent: () => void;
+  onOpenCreateEvent?: () => void;
 }
 
 interface SidebarNavItem {
   label: string;
   path: string;
-  icon: typeof Compass;
+  matchPaths?: string[];
+  icon: React.FC<{ className?: string }>;
   exact: boolean;
   badge?: number;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
-  onOpenVault,
-  onOpenCalendar,
-  onOpenCreateEvent,
-}) => {
+export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const allOpportunities = useAllOpportunities();
-  const activeRole = useWorkspaceStore((state) => state.activeRole);
-  const setRole = useWorkspaceStore((state) => state.setRole);
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
   const organizerSubmissions = useWorkspaceStore((state) => state.organizerSubmissions);
+  const profile = useWorkspaceStore((state) => state.profile);
+  const workspacePrefs = useWorkspaceStore((state) => state.workspacePrefs);
+  const setRole = useWorkspaceStore((state) => state.setRole);
   const shouldReduceMotion = useReducedMotion();
+
+  const isOrganizerRoute = location.pathname.startsWith('/organizer');
 
   const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
     try {
@@ -72,170 +72,160 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   }, [isCollapsed]);
 
-  const activeSavedCount = Object.values(savedWorkspaces).filter(
-    (w) => w.stage === 'saved' || w.stage === 'preparing'
-  ).length;
-
   const pendingSubmissionsCount = organizerSubmissions.filter(
     (s) => s.status === 'pending'
   ).length;
 
-  const handleRoleSwitch = (nextRole: PlatformRole) => {
-    setRole(nextRole);
-    if (nextRole === 'organizer' && !location.pathname.startsWith('/organizer')) {
-      navigate('/organizer');
-    } else if (nextRole === 'developer' && location.pathname.startsWith('/organizer')) {
-      navigate('/discover');
-    }
-  };
+  const workspaceLabel = profile?.workspaceName || "Diya's Space";
 
-  const primaryNavItems: SidebarNavItem[] =
-    activeRole === 'organizer'
-      ? [
-          {
-            label: 'Overview',
-            path: '/organizer',
-            icon: LayoutDashboard,
-            exact: true,
-          },
-          {
-            label: 'Hosted Events',
-            path: '/organizer/events',
-            icon: CalendarDays,
-            badge: allOpportunities.length,
-            exact: true,
-          },
-          {
-            label: 'Submissions',
-            path: '/organizer/submissions',
-            icon: Inbox,
-            badge: pendingSubmissionsCount > 0 ? pendingSubmissionsCount : undefined,
-            exact: true,
-          },
-          {
-            label: 'Public Feed',
-            path: '/discover',
-            icon: Compass,
-            exact: true,
-          },
-        ]
-      : [
-          {
-            label: 'Home',
-            path: '/discover',
-            icon: Compass,
-            exact: false,
-          },
-          {
-            label: 'Saved Queue',
-            path: '/saved',
-            icon: BookmarkCheck,
-            badge: activeSavedCount > 0 ? activeSavedCount : undefined,
-            exact: true,
-          },
-          {
-            label: 'Reminders',
-            path: '/notifications',
-            icon: Bell,
-            exact: true,
-          },
-          {
-            label: 'Winners',
-            path: '/winners',
-            icon: Trophy,
-            exact: true,
-          },
-        ];
+  const builderNavItems: SidebarNavItem[] = [
+    {
+      label: 'Home',
+      path: '/discover',
+      matchPaths: ['/discover', '/opportunities'],
+      icon: NavHomeIcon,
+      exact: false,
+    },
+    {
+      label: 'Saved',
+      path: '/saved',
+      icon: NavSavedIcon,
+      exact: true,
+    },
+    {
+      label: 'Templates',
+      path: '/templates',
+      icon: NavTemplatesIcon,
+      exact: true,
+    },
+    {
+      label: 'Reminders',
+      path: '/reminders',
+      matchPaths: ['/reminders', '/notifications'],
+      icon: NavRemindersIcon,
+      exact: true,
+    },
+    {
+      label: 'Winners',
+      path: '/winners',
+      icon: NavWinnersIcon,
+      exact: true,
+    },
+    {
+      label: 'Settings',
+      path: '/settings',
+      icon: NavSettingsIcon,
+      exact: true,
+    },
+  ];
 
-  const toolItems =
-    activeRole === 'organizer'
-      ? [
-          {
-            label: 'Publish Event',
-            icon: Plus,
-            action: onOpenCreateEvent,
-          },
-          {
-            label: 'Calendar Sync',
-            icon: Calendar,
-            action: onOpenCalendar,
-          },
-        ]
-      : [
-          {
-            label: 'Reusable Vault',
-            icon: FolderArchive,
-            action: onOpenVault,
-          },
-          {
-            label: 'Calendar Sync',
-            icon: Calendar,
-            action: onOpenCalendar,
-          },
-        ];
+  const organizerNavItems: SidebarNavItem[] = [
+    {
+      label: 'Overview',
+      path: '/organizer',
+      icon: LayoutDashboard,
+      exact: true,
+    },
+    {
+      label: 'Hosted Events',
+      path: '/organizer/events',
+      icon: CalendarDays,
+      badge: allOpportunities.length,
+      exact: true,
+    },
+    {
+      label: 'Submissions',
+      path: '/organizer/submissions',
+      icon: Inbox,
+      badge: pendingSubmissionsCount > 0 ? pendingSubmissionsCount : undefined,
+      exact: true,
+    },
+    {
+      label: 'Public Feed',
+      path: '/discover',
+      icon: Compass,
+      exact: true,
+    },
+  ];
 
-  const pinnedList =
-    activeRole === 'organizer'
-      ? allOpportunities.slice(0, 6).map((opp) => ({
-          id: opp.id,
-          to: `/opportunities/${opp.slug}`,
-          title: opp.title,
-          type: opp.type,
-          initial: opp.title.charAt(0).toUpperCase(),
-        }))
-      : Object.values(savedWorkspaces)
-          .map((ws) => {
-            const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
-            return {
-              id: ws.opportunityId,
-              to: `/workspaces/${ws.opportunityId}`,
-              title: opp?.title || ws.opportunityId,
-              type: opp?.type || 'hackathon',
-              initial: (opp?.title || ws.opportunityId).charAt(0).toUpperCase(),
-              savedAt: ws.savedAt,
-            };
-          })
-          .sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime())
-          .slice(0, 6);
+  const primaryNavItems = isOrganizerRoute ? organizerNavItems : builderNavItems;
+
+  const pinnedList = isOrganizerRoute
+    ? allOpportunities.slice(0, 6).map((opp) => ({
+        id: opp.id,
+        to: `/opportunities/${opp.slug}`,
+        title: opp.title,
+        type: opp.type,
+        initial: opp.title.charAt(0).toUpperCase(),
+      }))
+    : Object.values(savedWorkspaces)
+        .map((ws) => {
+          const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
+          return {
+            id: ws.opportunityId,
+            to: `/workspaces/${ws.opportunityId}`,
+            title: opp?.title || ws.opportunityId,
+            type: opp?.type || 'hackathon',
+            initial: (opp?.title || ws.opportunityId).charAt(0).toUpperCase(),
+            savedAt: ws.savedAt,
+          };
+        })
+        .sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime())
+        .slice(0, 6);
 
   const tzAbbr = getTimezoneAbbreviation();
-  const tzName = getUserTimezone();
+  const tzName = profile?.timezone || getUserTimezone();
+  const showPinned = workspacePrefs?.showPinned ?? true;
+
+  const isNavItemActive = (item: SidebarNavItem) => {
+    if (item.matchPaths) {
+      return item.matchPaths.some((p) =>
+        item.exact ? location.pathname === p : location.pathname.startsWith(p)
+      );
+    }
+    return item.exact
+      ? location.pathname === item.path
+      : location.pathname.startsWith(item.path);
+  };
 
   return (
     <aside
       aria-label="Primary Sidebar Navigation"
       className={`hidden md:flex flex-col flex-shrink-0 min-h-[100dvh] bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
-        isCollapsed ? 'w-16' : 'w-60'
+        isCollapsed ? 'w-16' : 'w-[240px]'
       }`}
     >
-      {/* 1. Brand Header */}
+      {/* 1. Brand Header (64px matching Figma 51:1014) */}
       <div className="h-16 px-3.5 flex items-center justify-between">
         {!isCollapsed ? (
           <div className="flex items-center justify-between w-full gap-2">
             <NavLink
-              to={activeRole === 'organizer' ? '/organizer' : '/discover'}
-              className="flex items-center gap-2.5 rounded-lg py-1 group active:scale-[0.96] transition-transform duration-150"
+              to={isOrganizerRoute ? '/organizer' : '/discover'}
+              onClick={() => {
+                if (isOrganizerRoute) setRole('organizer');
+              }}
+              className="flex items-center gap-2.5 rounded-[8px] py-1 min-w-0 group"
             >
               <div
                 aria-hidden="true"
-                className="w-6 h-6 rounded-[5px] bg-[#DECAFF] flex items-center justify-center flex-shrink-0 text-[#18181B] font-bold text-xs leading-none"
+                className="w-6 h-6 rounded-[5px] bg-[#DECAFF] flex items-center justify-center flex-shrink-0 text-[#18181B] font-semibold text-[12px] leading-none"
               >
                 H
               </div>
-              <span className="text-[13px] font-semibold text-[#18181B] tracking-tight">
-                HackWorkspace
+              <span className="font-display text-[13px] font-normal text-[#18181B] truncate">
+                {isOrganizerRoute ? 'Organizer Studio' : workspaceLabel}
               </span>
             </NavLink>
 
             <button
               type="button"
               onClick={() => setIsCollapsed(true)}
-              className="w-8 h-8 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#E7E7EB] active:scale-[0.96] transition-[transform,background-color,color] duration-150 flex items-center justify-center"
+              className="w-8 h-8 rounded-[8px] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] flex items-center justify-center flex-shrink-0 transition-[background-color,color,transform] duration-150"
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
               aria-expanded={true}
             >
-              <PanelLeftClose aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+              <SidebarCollapseIcon className="w-4 h-4" />
             </button>
           </div>
         ) : (
@@ -243,8 +233,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setIsCollapsed(false)}
-              className="w-8 h-8 rounded-lg bg-[#DECAFF] hover:opacity-90 flex items-center justify-center text-[#18181B] font-bold text-xs active:scale-[0.96] transition-[transform,opacity] duration-150"
-              title="Expand sidebar (HackWorkspace)"
+              className="w-8 h-8 rounded-[8px] bg-[#DECAFF] hover:opacity-90 flex items-center justify-center text-[#18181B] font-semibold text-xs"
+              title={`Expand sidebar (${workspaceLabel})`}
               aria-label="Expand sidebar"
               aria-expanded={false}
             >
@@ -254,92 +244,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* Role Switcher (Developer <-> Organizer) */}
-      <div className="px-2.5 pb-2">
-        {!isCollapsed ? (
-          <div
-            role="group"
-            aria-label="Platform role workspace switcher"
-            className="bg-[#DFDFE6] p-1 rounded-xl grid grid-cols-2 gap-1"
-          >
-            <button
-              type="button"
-              onClick={() => handleRoleSwitch('developer')}
-              aria-pressed={activeRole === 'developer'}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${
-                activeRole === 'developer'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] font-medium hover:text-[#18181B]'
-              }`}
-            >
-              <Code2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
-              <span>Developer</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleRoleSwitch('organizer')}
-              aria-pressed={activeRole === 'organizer'}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${
-                activeRole === 'organizer'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] font-medium hover:text-[#18181B]'
-              }`}
-            >
-              <Megaphone aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
-              <span>Organizer</span>
-            </button>
-          </div>
-        ) : (
+      {/* Organizer Mode Return Strip */}
+      {isOrganizerRoute && !isCollapsed && (
+        <div className="px-2.5 pb-2">
           <button
             type="button"
-            onClick={() =>
-              handleRoleSwitch(activeRole === 'developer' ? 'organizer' : 'developer')
-            }
-            title={`Role: ${activeRole === 'developer' ? 'Developer (click for Organizer)' : 'Organizer (click for Developer)'}`}
-            aria-label={`Switch to ${activeRole === 'developer' ? 'Organizer' : 'Developer'} role`}
-            className="w-10 h-10 mx-auto rounded-xl bg-white text-[#18181B] flex items-center justify-center active:scale-[0.96] transition-transform"
+            onClick={() => {
+              setRole('developer');
+              navigate('/discover');
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-white/80 text-[12px] font-medium text-[#18181B] hover:bg-white"
           >
-            {activeRole === 'developer' ? (
-              <Code2 aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-            ) : (
-              <Megaphone aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-            )}
+            <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5" />
+            <span>Back to {workspaceLabel}</span>
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* 2. Primary Navigation */}
-      <nav aria-label="Primary pages" className="px-2.5 py-2 flex flex-col gap-1">
+      {/* 2. Primary Navigation (240px/10px pad, 10px row gap, 29px row height, 8px inner left pad, 12px icon + OGARANYA 12px/17px matching 51:1014) */}
+      <nav aria-label="Primary pages" className="px-[10px] py-0 flex flex-col gap-[10px]">
         {primaryNavItems.map((item) => {
           const Icon = item.icon;
-          const isActive = item.exact
-            ? location.pathname === item.path
-            : location.pathname.startsWith(item.path);
+          const isActive = isNavItemActive(item);
 
           if (isCollapsed) {
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
-                title={`${item.label}${item.badge ? ` (${item.badge})` : ''}`}
-                aria-label={`${item.label}${item.badge ? `, ${item.badge} active` : ''}`}
+                title={item.label}
+                aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
+                className={`relative flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-[transform,background-color,color] duration-150 ${
                   isActive
-                    ? 'bg-white text-[#18181B] font-semibold'
-                    : 'text-[#52525B] hover:bg-[#EBECEF] hover:text-[#18181B]'
+                    ? 'bg-[#FFFFFF] text-[#18181B]'
+                    : 'text-[#52525B] hover:bg-[#EBEBEB] hover:text-[#18181B]'
                 }`}
               >
-                <Icon
-                  aria-hidden="true"
-                  className={`w-4 h-4 ${isActive ? 'stroke-[2]' : 'stroke-[1.75]'}`}
-                />
-                {item.badge !== undefined && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-2 end-2 w-2 h-2 rounded-full bg-[#18181B]"
-                  />
-                )}
+                <Icon className="w-3.5 h-3.5" />
               </NavLink>
             );
           }
@@ -349,26 +291,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
               key={item.path}
               to={item.path}
               aria-current={isActive ? 'page' : undefined}
-              className={`group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
+              className={`group flex items-center justify-between px-2 h-[29px] rounded-[6px] font-display text-[12px] leading-[17px] font-normal transition-[transform,background-color,color] duration-150 ${
                 isActive
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#EBECEF]/80'
+                  ? 'bg-[#FFFFFF] text-[#18181B]'
+                  : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6]'
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 <Icon
-                  aria-hidden="true"
-                  className={`w-4 h-4 flex-shrink-0 ${
+                  className={`w-3 h-3 flex-shrink-0 transition-colors duration-150 ${
                     isActive
-                      ? 'text-[#18181B] stroke-[2]'
-                      : 'text-[#52525B] stroke-[1.75] group-hover:text-[#18181B]'
+                      ? 'text-[#18181B]'
+                      : 'text-[#52525B] group-hover:text-[#18181B]'
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
               </div>
 
               {item.badge !== undefined && (
-                <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#DECAFF] text-[#18181B] tabular-nums">
+                <span className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-sans font-semibold bg-[#DECAFF] text-[#18181B] tabular-nums">
                   {item.badge}
                 </span>
               )}
@@ -377,57 +318,110 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* 3. Action Tools Section */}
-      <div className="px-2.5 py-2 flex flex-col gap-1">
+      {/* 3. Tools Navigation Section (8px 10px 7px padding, 4px gap, active 6px white pill vs 12px resting/hover matching 19:638 + 28:1497) */}
+      <div className="px-[10px] pt-2 pb-[7px] flex flex-col gap-1">
         {!isCollapsed && (
-          <div className="px-3 pt-3.5 pb-1 text-xs font-semibold text-[#63636B]">
+          <div className="px-3 pt-2.5 pb-1 font-sans text-[12px] leading-[16px] font-semibold text-[#63636B]">
             Tools
           </div>
         )}
 
-        {toolItems.map((tool) => {
-          const Icon = tool.icon;
-
-          if (isCollapsed) {
-            return (
+        {isOrganizerRoute ? (
+          <>
+            {onOpenCreateEvent && (
               <button
                 type="button"
-                key={tool.label}
-                onClick={tool.action}
-                title={tool.label}
-                aria-label={tool.label}
-                className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl text-[#52525B] hover:text-[#18181B] hover:bg-[#EBECEF] transition-[transform,background-color,color] duration-150 active:scale-[0.96]"
+                onClick={onOpenCreateEvent}
+                className={
+                  isCollapsed
+                    ? 'flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] transition-colors duration-150'
+                    : 'flex items-center gap-2.5 px-3 h-9 rounded-[12px] font-display text-[13px] leading-[20px] font-normal text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] text-start transition-colors duration-150'
+                }
+                title="Publish Event"
               >
-                <Icon aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+                <Plus aria-hidden="true" className="w-4 h-4" />
+                {!isCollapsed && <span className="truncate">Publish Event</span>}
               </button>
-            );
-          }
-
-          return (
-            <button
-              type="button"
-              key={tool.label}
-              onClick={tool.action}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#52525B] hover:text-[#18181B] hover:bg-[#EBECEF]/80 transition-[transform,background-color,color] duration-150 text-start active:scale-[0.96]"
+            )}
+            <NavLink
+              to="/calendar"
+              className={({ isActive }) =>
+                isCollapsed
+                  ? `flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-colors duration-150 ${
+                      isActive ? 'bg-[#FFFFFF] text-[#18181B]' : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
+                    }`
+                  : `flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
+                      isActive
+                        ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                        : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] rounded-[12px]'
+                    }`
+              }
             >
-              <Icon aria-hidden="true" className="w-4 h-4 stroke-[1.75] text-[#52525B]" />
-              <span className="truncate">{tool.label}</span>
-            </button>
-          );
-        })}
+              <ToolCalendarIcon className="w-4 h-4 flex-shrink-0" />
+              {!isCollapsed && <span className="truncate">Calendar Sync</span>}
+            </NavLink>
+          </>
+        ) : (
+          <>
+            <NavLink
+              to="/vault"
+              aria-current={location.pathname === '/vault' ? 'page' : undefined}
+              title="Reusable Vault"
+              className={({ isActive }) =>
+                isCollapsed
+                  ? `flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-colors duration-150 ${
+                      isActive
+                        ? 'bg-[#FFFFFF] text-[#18181B]'
+                        : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
+                    }`
+                  : `flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
+                      isActive
+                        ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                        : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6] rounded-[12px]'
+                    }`
+              }
+            >
+              <ToolVaultIcon className="w-4 h-4 flex-shrink-0" />
+              {!isCollapsed && <span className="truncate">Reusable Vault</span>}
+            </NavLink>
+
+            <NavLink
+              to="/calendar"
+              aria-current={location.pathname === '/calendar' ? 'page' : undefined}
+              title="Calendar Sync"
+              className={({ isActive }) =>
+                isCollapsed
+                  ? `flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-colors duration-150 ${
+                      isActive
+                        ? 'bg-[#FFFFFF] text-[#18181B]'
+                        : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
+                    }`
+                  : `flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
+                      isActive
+                        ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                        : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6] rounded-[12px]'
+                    }`
+              }
+            >
+              <ToolCalendarIcon className="w-4 h-4 flex-shrink-0" />
+              {!isCollapsed && <span className="truncate">Calendar Sync</span>}
+            </NavLink>
+          </>
+        )}
       </div>
 
-      {/* 4. Collapsible Pinned Workspaces / Hosted Programs */}
-      <div className="flex-1 px-2.5 py-2 overflow-y-auto no-scrollbar">
-        {!isCollapsed ? (
+      {/* 4. Collapsible Pinned Workspaces (OGARANYA 12px/16px section label, 8px radius trigger, 2px list gap, centered Variant2 empty text matching 51:1014) */}
+      <div className="flex-1 px-[10px] py-2 overflow-y-auto no-scrollbar">
+        {showPinned && !isCollapsed ? (
           <div className="flex flex-col gap-1">
             <button
               type="button"
+              data-no-press
               onClick={() => setPinnedExpanded(!pinnedExpanded)}
               aria-expanded={pinnedExpanded}
-              className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-xs font-semibold text-[#63636B] hover:text-[#18181B] transition-colors"
+              className="flex items-center justify-between w-full h-[28px] px-3 rounded-[8px] font-display text-[12px] leading-[16px] font-normal text-[#63636B] hover:text-[#18181B] hover:bg-[#EBEBEB] transition-colors duration-150"
             >
-              <span>{activeRole === 'organizer' ? 'Live Listings' : 'Pinned'}</span>
+              <span>{isOrganizerRoute ? 'Live Listings' : 'Pinned'}</span>
               {pinnedExpanded ? (
                 <ChevronDown aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               ) : (
@@ -438,31 +432,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <AnimatePresence initial={false}>
               {pinnedExpanded && (
                 <motion.div
-                  initial={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  animate={shouldReduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-                  exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.23, 1, 0.32, 1] }}
-                  className="flex flex-col gap-0.5 overflow-hidden"
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }
+                  }
+                  animate={
+                    shouldReduceMotion
+                      ? { opacity: 1, transition: { duration: 0.12 } }
+                      : {
+                          opacity: 1,
+                          clipPath: 'inset(0% 0% 0% 0%)',
+                          transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] },
+                        }
+                  }
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0, transition: { duration: 0.1 } }
+                      : {
+                          opacity: 0,
+                          clipPath: 'inset(0% 0% 100% 0%)',
+                          transition: { duration: 0.13, ease: [0.23, 1, 0.32, 1] },
+                        }
+                  }
+                  className="flex flex-col gap-[2px]"
                 >
                   {pinnedList.length > 0 ? (
                     pinnedList.map((pin) => {
                       const isPinActive = location.pathname === pin.to;
-                      const badgeStyle = CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
+                      const badgeStyle =
+                        CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
                       return (
                         <NavLink
                           key={pin.id}
                           to={pin.to}
                           title={pin.title}
                           aria-current={isPinActive ? 'page' : undefined}
-                          className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
+                          className={`group flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
                             isPinActive
-                              ? 'bg-white text-[#18181B] font-semibold'
-                              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#EBECEF]/80'
+                              ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                              : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6] rounded-[12px]'
                           }`}
                         >
                           <div
                             aria-hidden="true"
-                            className={`w-5 h-5 rounded-md ${badgeStyle} font-bold text-[10px] flex items-center justify-center flex-shrink-0`}
+                            className={`w-5 h-5 rounded-[6px] ${badgeStyle} font-sans font-bold text-[10px] flex items-center justify-center flex-shrink-0`}
                           >
                             {pin.initial}
                           </div>
@@ -473,21 +487,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   ) : (
                     <NavLink
                       to="/discover"
-                      className="px-3 py-2 text-[13px] text-[#52525B] hover:text-[#18181B] transition-colors flex items-center gap-1.5"
+                      className="px-3 py-1 font-display text-[13px] leading-[20px] font-normal text-[#52525B] hover:text-[#18181B] text-center transition-colors"
                     >
-                      <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
-                      <span>Pin a workspace</span>
+                      No pinned hackathons yet
                     </NavLink>
                   )}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        ) : (
+        ) : showPinned ? (
           <div className="flex flex-col items-center gap-2 pt-2">
             {pinnedList.slice(0, 4).map((pin) => {
               const isPinActive = location.pathname === pin.to;
-              const badgeStyle = CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
+              const badgeStyle =
+                CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
               return (
                 <NavLink
                   key={pin.id}
@@ -495,7 +509,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   title={pin.title}
                   aria-label={pin.title}
                   aria-current={isPinActive ? 'page' : undefined}
-                  className={`w-8 h-8 rounded-lg hover:opacity-90 active:scale-[0.96] font-bold text-xs flex items-center justify-center transition-[transform,opacity,background-color] duration-150 ${
+                  className={`w-8 h-8 rounded-[6px] font-semibold text-xs flex items-center justify-center ${
                     isPinActive ? 'bg-[#18181B] text-white' : badgeStyle
                   }`}
                 >
@@ -504,26 +518,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
               );
             })}
           </div>
-        )}
+        ) : null}
       </div>
 
-      {/* 5. Footer Utility */}
-      <div className="p-3 flex flex-col gap-2">
+      {/* 5. Footer Utility Timezone Card (#FFFFFF, 12px radius, 33px height) */}
+      <div className="p-3">
         {!isCollapsed ? (
-          <div
+          <NavLink
+            to="/settings"
             title={`Timezone: ${tzName} (${tzAbbr})`}
-            className="px-3 py-2 rounded-xl bg-white text-[11px] text-[#52525B] flex items-center gap-2 min-w-0"
+            className="px-3 h-[33px] rounded-[12px] bg-[#FFFFFF] text-[11px] text-[#52525B] flex items-center gap-2 min-w-0 hover:bg-[#FDFDFD] transition-colors duration-150"
           >
-            <Clock aria-hidden="true" className="w-3.5 h-3.5 text-[#63636B] flex-shrink-0" />
-            <span className="font-mono font-semibold text-[#18181B] flex-shrink-0">{tzAbbr}</span>
+            <TimezoneClockIcon className="w-3.5 h-3.5 text-[#63636B] flex-shrink-0" />
+            <span className="font-semibold text-[#18181B] flex-shrink-0">{tzAbbr}</span>
             <span aria-hidden="true" className="text-[#63636B]">·</span>
-            <span className="truncate text-[#52525B] font-mono">{tzName}</span>
-          </div>
+            <span className="truncate text-[#52525B]">{tzName}</span>
+          </NavLink>
         ) : (
           <button
             type="button"
             onClick={() => setIsCollapsed(false)}
-            className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl text-[#52525B] hover:text-[#18181B] hover:bg-[#EBECEF] active:scale-[0.96] transition-[transform,background-color,color] duration-150"
+            className="flex items-center justify-center w-10 h-10 mx-auto rounded-[8px] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] transition-colors duration-150"
             title="Expand sidebar"
             aria-label="Expand sidebar"
             aria-expanded={false}

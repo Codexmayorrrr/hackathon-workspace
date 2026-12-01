@@ -142,15 +142,78 @@ export type VaultCategory =
   | 'tam_model' 
   | 'personal_story' 
   | 'tech_architecture' 
-  | 'general';
+  | 'general'
+  | 'document'
+  | 'link';
+
+export type VaultKind = 'answer' | 'document' | 'link';
 
 export interface VaultItem {
   id: string;
   title: string;
   category: VaultCategory;
+  kind?: VaultKind;
   content: string;
   wordCount: number;
+  usedInWorkspaces?: number;
   updatedAt: string;
+}
+
+export type TemplateCategory = 'applications' | 'pitch_decks' | 'build_planning';
+
+export interface WorkspaceTemplate {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  category: TemplateCategory;
+  previewSections: { label: string; lines: string }[];
+  body: string;
+  isCustom?: boolean;
+  createdAt: string;
+}
+
+export interface CustomReminder {
+  id: string;
+  title: string;
+  opportunityId?: string;
+  opportunityTitle?: string;
+  dueDate: string; // ISO string
+  timeLabel?: string;
+  tag: 'Deadline' | 'Task' | 'Event';
+  completed: boolean;
+  completedAt?: string;
+}
+
+export interface SavedCollection {
+  id: string;
+  name: string;
+  opportunityIds: string[];
+  createdAt: string;
+}
+
+export interface ProfileSettings {
+  displayName: string;
+  workspaceName: string;
+  location: string;
+  timezone: string;
+}
+
+export interface WorkspacePreferences {
+  defaultPage: 'home' | 'saved' | 'templates' | 'reminders';
+  appearance: 'light' | 'system';
+  showPinned: boolean;
+}
+
+export interface NotificationPreferences {
+  deadlineReminders: boolean;
+  workspaceActivity: boolean;
+  weeklyDigest: boolean;
+}
+
+export interface CalendarIntegrationsState {
+  googleConnected: boolean;
+  outlookConnected: boolean;
 }
 
 // Slide Deck & Presentation Coach Models (PRD §3.F & §3.I)

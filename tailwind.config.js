@@ -11,10 +11,19 @@ export default {
     extend: {
       colors: {
         canvas: 'var(--bg-canvas)',
+        shell: 'var(--bg-shell)',
+        sidebar: 'var(--bg-sidebar)',
         surface: {
           DEFAULT: 'var(--bg-card)',
+          elevated: 'var(--bg-card-elevated)',
           subtle: 'var(--bg-subtle)',
+          control: 'var(--bg-control)',
           hover: 'var(--bg-hover)',
+          callout: 'var(--bg-callout)',
+        },
+        divider: {
+          DEFAULT: 'var(--border-divider)',
+          grid: 'var(--border-grid)',
         },
         ink: {
           DEFAULT: 'var(--text-primary)',
@@ -24,10 +33,16 @@ export default {
         lavender: {
           DEFAULT: '#DECAFF',
           soft: '#EFE6FF',
+          tint: '#F3E8FF',
           ink: '#3B0764',
         },
       },
       fontFamily: {
+        display: [
+          '"OGARANYA"',
+          '"Instrument Sans"',
+          'sans-serif',
+        ],
         sans: [
           '"Instrument Sans"',
           '-apple-system',

@@ -96,7 +96,6 @@ export const OrganizerEventsPage: React.FC = () => {
         onSelectGroup={setFilterType}
         counts={groupCounts}
         idPrefix="org-events"
-        layoutId="org-events-active-pill"
       />
 
       {/* Events Grid */}

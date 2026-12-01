@@ -1,142 +1,105 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Compass,
-  BookmarkCheck,
-  Bell,
-  Calendar,
-  Trophy,
-  FolderArchive,
-  LayoutDashboard,
-  CalendarDays,
-  Inbox,
-  Plus,
-} from 'lucide-react';
-import { TimezoneIndicator } from './TimezoneIndicator';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Menu, Plus, X } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
 import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
+import { AccessibleModal } from '../ui/AccessibleModal';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
-import { PlatformRole } from '../../types';
+import {
+  NavHomeIcon,
+  NavSavedIcon,
+  NavTemplatesIcon,
+  NavRemindersIcon,
+  NavWinnersIcon,
+  NavSettingsIcon,
+  ToolVaultIcon,
+  ToolCalendarIcon,
+} from '../ui/FigmaIcons';
 
 export const AppShell: React.FC = () => {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [createEventModalOpen, setCreateEventModalOpen] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
+  const location = useLocation();
   const allOpportunities = useAllOpportunities();
-  const activeRole = useWorkspaceStore((state) => state.activeRole);
-  const setRole = useWorkspaceStore((state) => state.setRole);
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
-  const organizerSubmissions = useWorkspaceStore((state) => state.organizerSubmissions);
+  const profile = useWorkspaceStore((state) => state.profile);
 
   const activeSavedCount = Object.values(savedWorkspaces).filter(
     (w) => w.stage === 'saved' || w.stage === 'preparing'
   ).length;
 
-  const pendingSubmissionsCount = organizerSubmissions.filter(
-    (s) => s.status === 'pending'
-  ).length;
-
-  const handleMobileRoleSwitch = (nextRole: PlatformRole) => {
-    setRole(nextRole);
-    if (nextRole === 'organizer' && !location.pathname.startsWith('/organizer')) {
-      navigate('/organizer');
-    } else if (nextRole === 'developer' && location.pathname.startsWith('/organizer')) {
-      navigate('/discover');
-    }
-  };
+  const isOrganizerRoute = location.pathname.startsWith('/organizer');
+  const workspaceLabel = profile?.workspaceName || "Diya's Space";
 
   useEffect(() => {
     const path = location.pathname;
-    let pageTitle = 'HackWorkspace · Opportunity Discovery & Preparation';
+    let pageTitle = "Diya's Space · HackWorkspace";
     if (path === '/discover') {
-      pageTitle = 'Discover Opportunities · HackWorkspace';
+      pageTitle = "Discover Opportunities · HackWorkspace";
     } else if (path.startsWith('/discover/')) {
-      pageTitle = 'Explore Category · HackWorkspace';
+      pageTitle = 'Explore Track · HackWorkspace';
     } else if (path.startsWith('/opportunities/')) {
       const slug = path.replace('/opportunities/', '');
       const opp = allOpportunities.find((o) => o.slug === slug);
       pageTitle = opp ? `${opp.title} · HackWorkspace` : 'Opportunity Details · HackWorkspace';
     } else if (path === '/saved') {
-      pageTitle = 'Saved Queue · HackWorkspace';
+      pageTitle = 'Saved Opportunities · HackWorkspace';
+    } else if (path === '/templates') {
+      pageTitle = 'Templates · HackWorkspace';
+    } else if (path === '/reminders' || path === '/notifications') {
+      pageTitle = 'Reminders · HackWorkspace';
+    } else if (path === '/winners') {
+      pageTitle = 'Winners · HackWorkspace';
+    } else if (path === '/settings') {
+      pageTitle = 'Settings · HackWorkspace';
+    } else if (path === '/vault') {
+      pageTitle = 'Reusable Vault · HackWorkspace';
+    } else if (path === '/calendar') {
+      pageTitle = 'Calendar Sync · HackWorkspace';
     } else if (path.startsWith('/workspaces/')) {
       const id = path.replace('/workspaces/', '');
       const opp = allOpportunities.find((o) => o.id === id);
       pageTitle = opp ? `${opp.title} · Workspace · HackWorkspace` : 'Workspace · HackWorkspace';
-    } else if (path === '/notifications') {
-      pageTitle = 'Reminders · HackWorkspace';
-    } else if (path === '/winners') {
-      pageTitle = 'Winners & Talent · HackWorkspace';
-    } else if (path === '/organizer') {
+    } else if (path.startsWith('/organizer')) {
       pageTitle = 'Organizer Studio · HackWorkspace';
-    } else if (path === '/organizer/events') {
-      pageTitle = 'Hosted Events & Banners · Organizer · HackWorkspace';
-    } else if (path === '/organizer/submissions') {
-      pageTitle = 'Submissions Inbox · Organizer · HackWorkspace';
     }
     document.title = pageTitle;
   }, [location.pathname, allOpportunities]);
 
-  const mobileNavLinks =
-    activeRole === 'organizer'
-      ? [
-          {
-            label: 'Overview',
-            path: '/organizer',
-            icon: LayoutDashboard,
-            exact: true,
-          },
-          {
-            label: 'Events',
-            path: '/organizer/events',
-            icon: CalendarDays,
-            exact: true,
-          },
-          {
-            label: 'Inbox',
-            path: '/organizer/submissions',
-            icon: Inbox,
-            badge: pendingSubmissionsCount > 0 ? pendingSubmissionsCount : undefined,
-            exact: true,
-          },
-          {
-            label: 'Feed',
-            path: '/discover',
-            icon: Compass,
-            exact: true,
-          },
-        ]
-      : [
-          {
-            label: 'Discover',
-            path: '/discover',
-            icon: Compass,
-            exact: false,
-          },
-          {
-            label: 'Saved',
-            path: '/saved',
-            icon: BookmarkCheck,
-            badge: activeSavedCount > 0 ? activeSavedCount : undefined,
-            exact: true,
-          },
-          {
-            label: 'Reminders',
-            path: '/notifications',
-            icon: Bell,
-            exact: true,
-          },
-          {
-            label: 'Winners',
-            path: '/winners',
-            icon: Trophy,
-            exact: true,
-          },
-        ];
+  const mobileNavLinks = [
+    {
+      label: 'Home',
+      path: '/discover',
+      icon: NavHomeIcon,
+      exact: false,
+    },
+    {
+      label: 'Saved',
+      path: '/saved',
+      icon: NavSavedIcon,
+      badge: activeSavedCount > 0 ? activeSavedCount : undefined,
+      exact: true,
+    },
+    {
+      label: 'Reminders',
+      path: '/reminders',
+      icon: NavRemindersIcon,
+      exact: true,
+    },
+  ];
+
+  const mobileDrawerLinks = [
+    { label: 'Templates', path: '/templates', icon: NavTemplatesIcon },
+    { label: 'Winners & Playbooks', path: '/winners', icon: NavWinnersIcon },
+    { label: 'Reusable Vault', path: '/vault', icon: ToolVaultIcon },
+    { label: 'Calendar Sync', path: '/calendar', icon: ToolCalendarIcon },
+    { label: 'Settings', path: '/settings', icon: NavSettingsIcon },
+  ];
 
   return (
     <>
@@ -146,141 +109,95 @@ export const AppShell: React.FC = () => {
 
       <div
         id="app-shell-root"
-        className="min-h-[100dvh] bg-[#F3F3F6] text-[#18181B] flex flex-col md:flex-row antialiased"
+        className="min-h-[100dvh] text-[#18181B] flex flex-col md:flex-row antialiased bg-[#FFFFFF]"
       >
-        {/* Desktop & Tablet Sidebar (>= 768px) */}
-        <Sidebar
-          onOpenVault={() => setVaultModalOpen(true)}
-          onOpenCalendar={() => setCalendarModalOpen(true)}
-          onOpenCreateEvent={() => setCreateEventModalOpen(true)}
-        />
+        <Sidebar onOpenCreateEvent={() => setCreateEventModalOpen(true)} />
 
-        {/* Main Content Area */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#F3F3F6]">
-          {/* Mobile Top Header (< 768px) - Reflows safely down to 320px and clears safe-area notch */}
-          <header className="md:hidden flex items-center justify-between gap-1.5 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(0.625rem,env(safe-area-inset-left))] pe-[max(0.625rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30">
+        <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#FFFFFF]">
+          {/* Mobile Header (< 768px) */}
+          <header className="md:hidden flex items-center justify-between gap-2 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30 border-b border-[#E8E8ED]">
             <NavLink
-              to={activeRole === 'organizer' ? '/organizer' : '/discover'}
-              className="flex items-center gap-1.5 min-w-0 rounded-lg py-1 active:scale-[0.96] transition-transform duration-150"
+              to="/discover"
+              className="flex items-center gap-2 min-w-0 rounded-[8px] py-1 active:scale-[0.96] transition-transform duration-150"
             >
               <div
                 aria-hidden="true"
-                className="w-6 h-6 rounded-[4px] bg-[#DECAFF] flex items-center justify-center text-[#18181B] font-bold text-xs flex-shrink-0"
+                className="w-6 h-6 rounded-[5px] bg-[#DECAFF] flex items-center justify-center text-[#18181B] font-bold text-xs flex-shrink-0"
               >
                 H
               </div>
               <span className="text-[13px] font-semibold tracking-tight text-[#18181B] truncate">
-                HackWorkspace
+                {workspaceLabel}
               </span>
             </NavLink>
 
-            <div className="flex items-center gap-1 flex-shrink-0">
-              <div className="hidden min-[420px]:block">
-                <TimezoneIndicator compact />
-              </div>
-
-              {/* Dual-role Segmented Pill */}
-              <div
-                role="group"
-                aria-label="Switch platform role"
-                className="flex items-center bg-[#F4F4F6] p-0.5 rounded-xl gap-0.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleMobileRoleSwitch('developer')}
-                  aria-pressed={activeRole === 'developer'}
-                  aria-label="Developer role"
-                  className={`px-1.5 py-1 rounded-[10px] text-[11px] leading-none min-h-[30px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${
-                    activeRole === 'developer'
-                      ? 'bg-white text-[#18181B] font-semibold'
-                      : 'text-[#52525B] font-medium'
-                  }`}
-                >
-                  Dev
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleMobileRoleSwitch('organizer')}
-                  aria-pressed={activeRole === 'organizer'}
-                  aria-label="Organizer role"
-                  className={`px-1.5 py-1 rounded-[10px] text-[11px] leading-none min-h-[30px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${
-                    activeRole === 'organizer'
-                      ? 'bg-[#18181B] text-white font-semibold'
-                      : 'text-[#52525B] font-medium'
-                  }`}
-                >
-                  Org
-                </button>
-              </div>
-
-              {activeRole === 'organizer' ? (
+            <div className="flex items-center gap-1.5 flex-shrink-0">
+              {isOrganizerRoute && (
                 <button
                   type="button"
                   onClick={() => setCreateEventModalOpen(true)}
                   aria-label="Publish new event"
-                  className="relative w-9 h-9 rounded-xl btn-tactile-primary flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
+                  className="w-9 h-9 rounded-[10px] btn-tactile-primary flex items-center justify-center"
                 >
-                  <Plus aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setVaultModalOpen(true)}
-                  aria-label="Open Reusable Vault"
-                  className="relative w-9 h-9 rounded-xl btn-tactile-secondary text-[#18181B] flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
-                >
-                  <FolderArchive aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+                  <Plus aria-hidden="true" className="w-4 h-4" />
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => setCalendarModalOpen(true)}
-                aria-label="Open Calendar Sync"
-                className="relative w-9 h-9 rounded-xl btn-tactile-secondary text-[#18181B] flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
+              <NavLink
+                to="/vault"
+                aria-label="Reusable Vault"
+                className="w-9 h-9 rounded-[10px] bg-[#F7F7F9] text-[#18181B] flex items-center justify-center hover:bg-[#EFEFF2] transition-colors"
               >
-                <Calendar aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-              </button>
+                <ToolVaultIcon className="w-4 h-4" />
+              </NavLink>
+              <NavLink
+                to="/calendar"
+                aria-label="Calendar Sync"
+                className="w-9 h-9 rounded-[10px] bg-[#F7F7F9] text-[#18181B] flex items-center justify-center hover:bg-[#EFEFF2] transition-colors"
+              >
+                <ToolCalendarIcon className="w-4 h-4" />
+              </NavLink>
             </div>
           </header>
 
-          {/* Primary Page Canvas */}
+          {/* Main Content Container matched to 1040px Figma canvas (944px content measure at 48px padding) */}
           <main
             id="main"
             tabIndex={-1}
-            className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none"
+            className="flex-1 w-full min-w-0 max-w-[1040px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none"
           >
             <Outlet />
           </main>
         </div>
 
-        {/* Mobile Fixed Bottom Nav (< 768px) - 4 even flex slots fit cleanly at 320px */}
+        {/* Mobile Bottom Nav (< 768px) */}
         <nav
           aria-label="Primary mobile navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl ps-[max(0.375rem,env(safe-area-inset-left))] pe-[max(0.375rem,env(safe-area-inset-right))] pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-[#E8E8ED] ps-[max(0.5rem,env(safe-area-inset-left))] pe-[max(0.5rem,env(safe-area-inset-right))] pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
         >
           {mobileNavLinks.map((item) => {
             const Icon = item.icon;
-            const isActive = item.exact
-              ? location.pathname === item.path
-              : location.pathname.startsWith(item.path);
+            const isActive =
+              item.path === '/reminders'
+                ? location.pathname === '/reminders' || location.pathname === '/notifications'
+                : item.exact
+                ? location.pathname === item.path
+                : location.pathname.startsWith(item.path);
 
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
+                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[10px] transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
                   isActive
-                    ? 'text-[#18181B] font-semibold bg-[#F4F4F6]'
+                    ? 'text-[#18181B] font-semibold bg-[#F7F7F9]'
                     : 'text-[#52525B] hover:text-[#18181B]'
                 }`}
               >
                 <div className="relative">
                   <Icon
-                    aria-hidden="true"
                     className={`w-[18px] h-[18px] ${
-                      isActive ? 'text-[#18181B] stroke-[2.1]' : 'text-[#52525B] stroke-[1.75]'
+                      isActive ? 'text-[#18181B]' : 'text-[#52525B]'
                     }`}
                   />
                   {item.badge !== undefined && (
@@ -295,8 +212,65 @@ export const AppShell: React.FC = () => {
               </NavLink>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => setMobileMoreOpen(true)}
+            aria-label="Open full workspace menu"
+            className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[10px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
+              ['/templates', '/winners', '/vault', '/calendar', '/settings'].includes(
+                location.pathname
+              )
+                ? 'text-[#18181B] font-semibold bg-[#F7F7F9]'
+                : 'text-[#52525B]'
+            }`}
+          >
+            <Menu aria-hidden="true" className="w-[18px] h-[18px]" />
+            <span className="text-[11px] leading-tight tracking-tight">More</span>
+          </button>
         </nav>
       </div>
+
+      {/* Mobile Full Navigation Drawer */}
+      <AccessibleModal
+        isOpen={mobileMoreOpen}
+        onClose={() => setMobileMoreOpen(false)}
+        title="Workspace Menu"
+        size="sm"
+      >
+        <div className="flex flex-col gap-1.5">
+          {mobileDrawerLinks.map((entry) => {
+            const Icon = entry.icon;
+            const active = location.pathname === entry.path;
+            return (
+              <NavLink
+                key={entry.path}
+                to={entry.path}
+                onClick={() => setMobileMoreOpen(false)}
+                className={`flex items-center gap-3 px-3.5 py-3 rounded-[10px] text-[14px] ${
+                  active
+                    ? 'bg-[#EFE6FF] text-[#3B0764] font-semibold'
+                    : 'bg-[#F7F7F9] text-[#18181B] font-medium hover:bg-[#EFEFF2]'
+                }`}
+              >
+                <Icon className="w-4 h-4 flex-shrink-0" />
+                <span>{entry.label}</span>
+              </NavLink>
+            );
+          })}
+
+          <div className="pt-2 mt-2 border-t border-[#E8E8ED]">
+            <NavLink
+              to="/organizer"
+              onClick={() => setMobileMoreOpen(false)}
+              className="flex items-center justify-between px-3.5 py-3 rounded-[10px] bg-[#F7F7F9] text-[13px] font-medium text-[#52525B] hover:text-[#18181B]"
+            >
+              <span>Switch to Organizer Studio</span>
+              <X aria-hidden="true" className="hidden" />
+            </NavLink>
+          </div>
+        </div>
+      </AccessibleModal>
 
       <CalendarSyncModal
         isOpen={calendarModalOpen}

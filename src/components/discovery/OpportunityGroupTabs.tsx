@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { Layers } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../../types';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
@@ -54,10 +53,8 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   onSelectGroup,
   counts,
   idPrefix = 'group',
-  layoutId = 'opportunity-group-active-pill',
 }) => {
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const shouldReduceMotion = useReducedMotion();
 
   const handleKeyDown = (e: React.KeyboardEvent, idx: number) => {
     const isRtl =
@@ -85,7 +82,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   };
 
   return (
-    <div className="bg-[#EAEAEF] p-1.5 rounded-2xl max-w-full min-w-0">
+    <div className="bg-[#F7F7F9] p-1.5 rounded-[8px] max-w-full min-w-0">
       <div
         role="tablist"
         aria-label="Opportunity groups"
@@ -110,28 +107,16 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
               tabIndex={isActive ? 0 : -1}
               onKeyDown={(e) => handleKeyDown(e, idx)}
               onClick={() => onSelectGroup(tab.id)}
-              className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] whitespace-nowrap snap-start min-h-[38px] flex-shrink-0 transition-colors duration-150 active:scale-[0.96] ${
+              className={`relative inline-flex items-center gap-2 px-3 h-[34px] rounded-[6px] text-[12px] font-medium whitespace-nowrap snap-start flex-shrink-0 transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] ${
                 isActive
-                  ? 'text-[#18181B] font-semibold'
-                  : 'text-[#52525B] font-medium hover:text-[#18181B]'
+                  ? 'bg-[#18181B] text-[#FFFFFF]'
+                  : 'bg-transparent text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
               }`}
             >
-              {isActive && (
-                <motion.span
-                  layoutId={layoutId}
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0 }
-                      : { type: 'spring', stiffness: 460, damping: 34 }
-                  }
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-[#FFFFFF] rounded-xl"
-                />
-              )}
               <Icon
                 aria-hidden="true"
                 className={`relative z-10 w-3.5 h-3.5 flex-shrink-0 ${
-                  isActive ? 'text-[#18181B] stroke-[2]' : 'text-[#52525B] stroke-[1.75]'
+                  isActive ? 'text-[#FFFFFF] stroke-[2]' : 'text-[#52525B] stroke-[1.75]'
                 }`}
               />
               <span className="relative z-10">{tab.label}</span>

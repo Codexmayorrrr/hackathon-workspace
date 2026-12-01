@@ -1,33 +1,43 @@
 {
-  "version": "1.1.0",
+  "version": "2.0.0",
   "name": "HackWorkspace Design Tokens",
   "author": "Mayowa (Product Designer & UX Engineer)",
   "color": {
     "canvas": {
-      "default": { "value": "#F3F3F6", "type": "color", "description": "Flat borderless & shadowless paper canvas" }
+      "default": { "value": "#FFFFFF", "type": "color", "description": "Primary crisp white content canvas" },
+      "shell": { "value": "#F3F3F6", "type": "color", "description": "Outer application shell tint" }
     },
     "surface": {
-      "primary": { "value": "#FFFFFF", "type": "color", "description": "Primary flat card and workspace surface" },
-      "secondary": { "value": "#EFEFF2", "type": "color", "description": "Nested wells, inputs, and secondary controls" },
-      "sidebar": { "value": "#EAEAEF", "type": "color", "description": "Persistent sidebar navigation surface" },
-      "hover": { "value": "#E5E5EA", "type": "color", "description": "Hover state for secondary surfaces" },
-      "active": { "value": "#DCDCE2", "type": "color", "description": "Active press state for secondary surfaces" }
+      "panel": { "value": "#F7F7F9", "type": "color", "description": "KPI cards, forms, checklists, template containers" },
+      "article": { "value": "#FDFDFD", "type": "color", "description": "Discovery article cards and spotlight heroes" },
+      "secondary": { "value": "#EFEFF2", "type": "color", "description": "Buttons and track filter pills" },
+      "sidebar": { "value": "#EAEAEF", "type": "color", "description": "Persistent 240px navigation sidebar" },
+      "callout": { "value": "#F5F0FB", "type": "color", "description": "Soft lavender guidance and action strips" },
+      "hover": { "value": "#E5E5EA", "type": "color", "description": "Hover state for secondary controls" },
+      "active": { "value": "#DCDCE2", "type": "color", "description": "Active press state" }
+    },
+    "border": {
+      "divider": { "value": "#E8E8ED", "type": "color", "description": "Hairline horizontal row dividers" },
+      "grid": { "value": "#E4E4E7", "type": "color", "description": "Monthly calendar grid and subtle preview dividers" }
     },
     "text": {
       "primary": { "value": "#18181B", "type": "color", "description": "Obsidian primary text and CTA fill" },
-      "secondary": { "value": "#52525B", "type": "color", "description": "High-contrast secondary descriptive copy" },
+      "secondary": { "value": "#52525B", "type": "color", "description": "Secondary descriptive copy and default nav labels" },
       "muted": { "value": "#63636B", "type": "color", "description": "Accessible WCAG AA muted metadata and timestamps" },
-      "inverse": { "value": "#FFFFFF", "type": "color", "description": "White text on primary dark CTAs" }
+      "inverse": { "value": "#FFFFFF", "type": "color", "description": "White text on dark controls and frosted badges" }
     },
     "accent": {
-      "lavender": { "value": "#DECAFF", "type": "color", "description": "Brand mark and active saved action highlight" },
-      "lavender-soft": { "value": "#EFE6FF", "type": "color", "description": "Hackathon category pill fill" },
-      "emerald-soft": { "value": "#ECFDF5", "type": "color", "description": "Grant category and verified readiness fill" },
-      "amber-soft": { "value": "#FEF3C7", "type": "color", "description": "Event category and deadline attention fill" },
-      "indigo-soft": { "value": "#EEF2FF", "type": "color", "description": "Accelerator / Venture Hub category fill" }
+      "lavender": { "value": "#DECAFF", "type": "color", "description": "Brand mark and active Save action fill" },
+      "lavender-soft": { "value": "#EFE6FF", "type": "color", "description": "Hybrid format badge and light lavender chips" },
+      "lavender-tint": { "value": "#F3E8FF", "type": "color", "description": "Numbered rubric pills and spotlight badges" },
+      "emerald-soft": { "value": "#ECFDF5", "type": "color", "description": "Online format pill fill" },
+      "emerald-check": { "value": "#D1FAE5", "type": "color", "description": "Completed reminder and checklist badge" },
+      "amber-solid": { "value": "#FFBF00", "type": "color", "description": "In Person format badge fill" },
+      "amber-soft": { "value": "#FEF3C7", "type": "color", "description": "Deadline reminder badge fill" }
     }
   },
   "typography": {
+    "fontDisplay": { "value": "OGARANYA, Instrument Sans, sans-serif", "type": "fontFamilies" },
     "fontFamily": { "value": "Instrument Sans, system-ui, sans-serif", "type": "fontFamilies" }
   }
 }

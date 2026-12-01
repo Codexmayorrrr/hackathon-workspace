@@ -1,21 +1,15 @@
 import React, { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { motion, LayoutGroup } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Opportunity, OpportunityType } from '../types';
-import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { InterestBoostBar } from '../components/discovery/InterestBoostBar';
-import {
-  computeOpportunityGroupCounts,
-  OpportunityGroupTab,
-  OpportunityGroupTabs,
-} from '../components/discovery/OpportunityGroupTabs';
 import { OpportunityCard } from '../components/discovery/OpportunityCard';
+import { CardArrowRightIcon } from '../components/ui/FigmaIcons';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
 interface SectionConfig {
   type: OpportunityType;
   title: string;
+  viewAllLabel: string;
   description: string;
 }
 
@@ -23,44 +17,33 @@ const SECTIONS: SectionConfig[] = [
   {
     type: 'hackathon',
     title: 'Tech Hackathons',
+    viewAllLabel: 'View all Hackathons',
     description: 'Sprint-based engineering competitions, prototype buildathons, and protocol bounties.',
   },
   {
     type: 'event',
     title: 'Tech Events & Conferences',
-    description: 'Demo days, open source summits, and developer conferences with pitch competitions.',
+    viewAllLabel: 'View all Events',
+    description: 'Demo days, summits and developer conference with pitch competition',
   },
   {
     type: 'grant',
     title: 'Tech Grants & Ecosystem Funds',
+    viewAllLabel: 'View all Grants',
     description: 'Non-dilutive micro-grants, public goods funding, and open-source project bounties.',
   },
   {
     type: 'venture_hub',
     title: 'Venture Hub Applications',
+    viewAllLabel: 'View all Venture Hubs',
     description: 'Tier-1 accelerator cohorts, venture studios, and early-stage startup fellowships.',
   },
 ];
 
-const VALID_GROUPS = new Set<OpportunityGroupTab>(['all', 'hackathon', 'event', 'grant', 'venture_hub']);
-
 export const DiscoverPage: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
-
-  const rawGroup = searchParams.get('group') as OpportunityGroupTab | null;
-  const activeGroup: OpportunityGroupTab =
-    rawGroup && VALID_GROUPS.has(rawGroup) ? rawGroup : 'all';
-
-  const handleSelectGroup = (group: OpportunityGroupTab) => {
-    if (group === 'all') {
-      setSearchParams({});
-    } else {
-      setSearchParams({ group });
-    }
-  };
 
   const customIds = useMemo(
     () => new Set(customOpportunities.map((c) => c.id)),
@@ -103,123 +86,71 @@ export const DiscoverPage: React.FC = () => {
     return grouped;
   }, [allOpportunities]);
 
-  const groupCounts = useMemo(
-    () => computeOpportunityGroupCounts(allOpportunities),
-    [allOpportunities]
-  );
-
-  const visibleSections =
-    activeGroup === 'all' ? SECTIONS : SECTIONS.filter((s) => s.type === activeGroup);
-
   return (
-    <div className="space-y-8 sm:space-y-10 min-w-0">
-      {/* Page Header & Controls */}
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
-            Discover Opportunities
-          </h1>
-          <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
-            Inspect application questions upfront, verify sponsor judging criteria, and organize your preparation inside a persistent workspace.
-          </p>
-        </div>
+    <div className="space-y-8 min-w-0">
+      {/* Page Header & Track Strip (exact Figma 25:1066) */}
+      <div className="space-y-2">
+        <h1 className="font-display text-[30px] leading-[36px] font-normal text-[#18181B]">
+          Discover Opportunities
+        </h1>
+        <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[607px]">
+          Inspect application questions upfront, verify sponsor judging criteria, and organize your preparation inside a persistent workspace.
+        </p>
 
-        {/* Group Tab Selector */}
-        <OpportunityGroupTabs
-          activeGroup={activeGroup}
-          onSelectGroup={handleSelectGroup}
-          counts={groupCounts}
-          idPrefix="discover-groups"
-          layoutId="discover-group-active-pill"
-        />
-
-        {/* Domain Filter Strip */}
         <InterestBoostBar />
       </div>
 
-      {/* Active Tab Panel */}
-      <div
-        id="discover-groups-panel"
-        role="tabpanel"
-        aria-labelledby={`discover-groups-tab-${activeGroup}`}
-        className="space-y-10 sm:space-y-12"
-      >
-        <LayoutGroup>
-          {visibleSections.map((section) => {
-            const rawItems = opportunitiesByType[section.type] || [];
-            const sortedItems = sortSectionOpportunities(rawItems);
-            const displayItems =
-              activeGroup === 'all' ? sortedItems.slice(0, 3) : sortedItems;
-            const theme = CATEGORY_THEMES[section.type];
-            const SectionIcon = theme.icon;
+      {/* Category Rails */}
+      <div className="space-y-10 pt-2">
+        {SECTIONS.map((section) => {
+          const rawItems = opportunitiesByType[section.type] || [];
+          const sortedItems = sortSectionOpportunities(rawItems);
+          const displayItems = sortedItems.slice(0, 3);
 
-            return (
-              <section key={section.type} className="space-y-5 min-w-0">
-                {/* Rail Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3 min-w-0">
-                    <div
-                      aria-hidden="true"
-                      className={`w-9 h-9 rounded-xl ${theme.badgeClasses} flex items-center justify-center flex-shrink-0 mt-0.5`}
-                    >
-                      <SectionIcon className="w-4 h-4 stroke-[2]" />
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="text-lg font-semibold tracking-tight text-[#18181B] flex items-center gap-2 flex-wrap">
-                        <span>{section.title}</span>
-                        <span className="text-xs font-medium text-[#63636B] font-mono tabular-nums">
-                          ({rawItems.length})
-                        </span>
-                      </h2>
-                      <p className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
-                        {section.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {activeGroup === 'all' ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectGroup(section.type)}
-                      className="btn-tactile-secondary inline-flex items-center gap-1.5 ps-3.5 pe-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px] group/rail"
-                    >
-                      <span>View all {section.title.split(' ')[1] || ''}</span>
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/rail:translate-x-0.5"
-                      />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectGroup('all')}
-                      className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px]"
-                    >
-                      <span>Show all groups</span>
-                    </button>
-                  )}
+          return (
+            <section key={section.type} className="space-y-5 min-w-0">
+              {/* Rail Header */}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B] flex items-center gap-2 flex-wrap">
+                    <span>{section.title}</span>
+                    <span className="font-sans text-[12px] font-medium text-[#63636B] tabular-nums">
+                      ({rawItems.length})
+                    </span>
+                  </h2>
+                  <p className="text-[13px] leading-[20px] text-[#52525B] max-w-[65ch]">
+                    {section.description}
+                  </p>
                 </div>
 
-                {/* Grid Cards */}
-                <motion.div layout className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
-                  {displayItems.map((opportunity) => {
-                    const isMatched =
-                      selectedInterests.length > 0 &&
-                      opportunity.tags.some((tag) => selectedInterests.includes(tag));
+                <Link
+                  to={`/discover/${section.type}`}
+                  className="bg-[#EFEFF2] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center gap-1.5 ps-3.5 pe-3 h-9 rounded-[12px] text-[12px] font-medium whitespace-nowrap self-start sm:self-auto active:scale-[0.97] transition-[transform,background-color] duration-150 group/rail"
+                >
+                  <span>{section.viewAllLabel}</span>
+                  <CardArrowRightIcon className="w-3.5 h-3.5 text-[#52525B] rtl:-scale-x-100 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/rail:translate-x-0.5" />
+                </Link>
+              </div>
 
-                    return (
-                      <OpportunityCard
-                        key={opportunity.id}
-                        opportunity={opportunity}
-                        isMatched={isMatched}
-                      />
-                    );
-                  })}
-                </motion.div>
-              </section>
-            );
-          })}
-        </LayoutGroup>
+              {/* 3-Column Card Grid (~309px inside 944px measure) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                {displayItems.map((opportunity) => {
+                  const isMatched =
+                    selectedInterests.length > 0 &&
+                    opportunity.tags.some((tag) => selectedInterests.includes(tag));
+
+                  return (
+                    <OpportunityCard
+                      key={opportunity.id}
+                      opportunity={opportunity}
+                      isMatched={isMatched}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

@@ -7,7 +7,8 @@ interface EventBannerProps {
   bannerUrl?: string;
   bannerTheme?: BannerThemeId;
   organizerName?: string;
-  variant?: 'card' | 'hero' | 'preview';
+  variant?: 'card' | 'hero' | 'preview' | 'workspace';
+  showHostOverlay?: boolean;
   className?: string;
   badgeSlot?: React.ReactNode;
 }
@@ -76,6 +77,7 @@ export const EventBanner: React.FC<EventBannerProps> = ({
   bannerTheme,
   organizerName,
   variant = 'card',
+  showHostOverlay = true,
   className = '',
   badgeSlot,
 }) => {
@@ -92,10 +94,12 @@ export const EventBanner: React.FC<EventBannerProps> = ({
 
   const heightClasses =
     variant === 'hero'
-      ? 'h-40 sm:h-52'
+      ? 'h-44 sm:h-52'
+      : variant === 'workspace'
+      ? 'h-[188px] sm:h-[212px]'
       : variant === 'preview'
       ? 'h-28'
-      : 'h-32 sm:h-36';
+      : 'h-[188px]';
 
   const showPhoto = Boolean(bannerUrl && hasLoaded && !hasError);
 
@@ -134,10 +138,10 @@ export const EventBanner: React.FC<EventBannerProps> = ({
         <img
           src={bannerUrl}
           alt={`${title} event banner`}
-          loading="lazy"
+          decoding="async"
           onLoad={() => setHasLoaded(true)}
           onError={() => setHasError(true)}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-150 ${
             showPhoto ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -152,12 +156,12 @@ export const EventBanner: React.FC<EventBannerProps> = ({
       )}
 
       {/* Clean Overlay Metadata Strip */}
-      {(organizerName || badgeSlot) && (
+      {showHostOverlay && (organizerName || badgeSlot) && (
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 z-10">
           {organizerName ? (
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold backdrop-blur-md max-w-[78%] min-w-0 ${
-                showPhoto ? 'bg-[#18181B]/80 text-white' : palette.pillBg
+              className={`inline-flex items-center px-2.5 py-1 rounded-[8px] text-[11px] font-semibold backdrop-blur-xl max-w-[92%] min-w-0 ${
+                showPhoto ? 'bg-[#18181B]/80 text-white' : 'bg-[#18181B]/80 text-white'
               }`}
             >
               <span className="truncate">Hosted by {organizerName}</span>

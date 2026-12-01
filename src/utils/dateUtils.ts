@@ -66,25 +66,24 @@ export function getRelativeDeadline(isoString: string): {
     };
   }
 
-  if (hoursRemaining < 48) {
-    const hrs = Math.floor(hoursRemaining);
+  if (hoursRemaining < 72) {
+    if (hoursRemaining < 48) {
+      const hrs = Math.floor(hoursRemaining);
+      return {
+        label: `Closes in ${hrs}h`,
+        urgency: 'warning',
+        hoursRemaining,
+      };
+    }
     return {
-      label: `Closes in ${hrs}h`,
+      label: 'Closes in two days',
       urgency: 'warning',
       hoursRemaining,
     };
   }
 
-  if (daysRemaining <= 7) {
-    return {
-      label: `Closes in ${daysRemaining}d`,
-      urgency: 'normal',
-      hoursRemaining,
-    };
-  }
-
   return {
-    label: `Closes in ${daysRemaining}d`,
+    label: daysRemaining > 10 ? `Open · ${daysRemaining}d left` : `Closes in ${daysRemaining}d`,
     urgency: 'normal',
     hoursRemaining,
   };

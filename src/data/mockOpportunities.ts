@@ -18,7 +18,7 @@ Emerging markets face severe foreign exchange volatility, high cross-border tran
     location: 'Lagos, Nigeria & Virtual',
     prizePool: '$45,000 USD + $25k Seed Grants',
     tags: ['Fintech', 'Web3', 'Developer Tools'],
-    bannerUrl: 'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80',
+    bannerUrl: '/images/lagos-buildathon-banner.png',
     bannerTheme: 'lavender_mesh',
     organizerName: 'Paystack & Polygon Labs',
     applicantCount: 418,

@@ -82,10 +82,10 @@ export const SectionRailPage: React.FC = () => {
           <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1 rtl:-scale-x-100 stroke-[1.75]" />
           <span>Back to Discover</span>
         </Link>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
+        <h1 className="font-display text-[30px] leading-[36px] font-normal text-[#18181B]">
           {meta.title}
         </h1>
-        <p className="text-sm text-[#52525B] leading-relaxed max-w-[65ch]">
+        <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
           {meta.subtitle}
         </p>
       </div>
@@ -97,7 +97,6 @@ export const SectionRailPage: React.FC = () => {
           onSelectGroup={handleSelectGroup}
           counts={groupCounts}
           idPrefix="section-groups"
-          layoutId="section-group-active-pill"
         />
         <InterestBoostBar />
       </div>
@@ -123,7 +122,7 @@ export const SectionRailPage: React.FC = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {sortedItems.map((opp) => {
             const isMatched =
               selectedInterests.length > 0 &&

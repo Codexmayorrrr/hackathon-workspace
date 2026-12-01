@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "OGARANYA";
+  src: url("/fonts/OGARANYA-Regular.woff2") format("woff2"),
+       url("/fonts/OGARANYA-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     /* Emil Kowalski custom motion curves */
@@ -9,12 +18,20 @@
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-    /* Surface & Ink tokens (Flat borderless & shadowless planar hierarchy) */
-    --bg-canvas: #F3F3F6;
-    --bg-card: #FFFFFF;
-    --bg-subtle: #EFEFF2;
+    /* Surface & Ink tokens matching Figma redesign */
+    --bg-canvas: #FFFFFF;
+    --bg-shell: #F3F3F6;
+    --bg-sidebar: #EAEAEF;
+    --bg-card: #F7F7F9;
+    --bg-card-elevated: #FDFDFD;
+    --bg-subtle: #F3F3F6;
+    --bg-control: #EFEFF2;
     --bg-hover: #E5E5EA;
     --bg-active: #DCDCE2;
+    --bg-callout: #F5F0FB;
+
+    --border-divider: #E8E8ED;
+    --border-grid: #E4E4E7;
 
     --text-primary: #18181B;
     --text-secondary: #52525B;
@@ -51,8 +68,14 @@
   /* Headings: optical negative tracking & balanced multi-line wrap */
   h1, h2, h3, h4 {
     text-wrap: balance;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .font-display {
+    font-family: "OGARANYA", "Instrument Sans", sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
 
   p {
@@ -124,13 +147,26 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Reduced motion fallback */
+  button:not(:disabled):not([role="switch"]):not([data-no-press]),
+  [role="button"]:not([aria-disabled="true"]):not([data-no-press]) {
+    transition: transform 150ms var(--ease-out), background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  }
+
+  button:not(:disabled):not([role="switch"]):not([data-no-press]):active,
+  [role="button"]:not([aria-disabled="true"]):not([data-no-press]):active {
+    transform: scale(0.97);
+  }
+
+  /* Reduced motion: keep gentle opacity & color aids; suppress positional displacement */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
-      animation-duration: 0.01ms !important;
+      animation-duration: 120ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-duration: 120ms !important;
       scroll-behavior: auto !important;
+    }
+    button:active, [role="button"]:active {
+      transform: none !important;
     }
   }
 }
@@ -159,7 +195,7 @@
   }
 }
 .btn-tactile-primary:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
   background: #09090B;
 }
 
@@ -179,7 +215,7 @@
   }
 }
 .btn-tactile-secondary:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
   background: var(--bg-active);
 }
 
@@ -200,7 +236,7 @@
   }
 }
 .btn-tactile-ghost:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
   background: var(--bg-hover);
 }
 
@@ -220,26 +256,47 @@
   }
 }
 .btn-tactile-accent:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
   background: #C5A6FD;
 }
 
-/* Flat Planar Paper Surface Card (no borders, no shadows) */
+/* Flat Planar Paper Surface Cards (shadowless hierarchy) */
 .surface-card {
   background-color: var(--bg-card);
   transition: background-color 150ms ease;
+}
+.surface-panel {
+  background-color: #F7F7F9;
+  border-radius: 8px;
+}
+.surface-article {
+  background-color: #FDFDFD;
+  border-radius: 8px;
+}
+.callout-lavender {
+  background-color: #F5F0FB;
+  border-radius: 8px;
 }
 @media (hover: hover) and (pointer: fine) {
   .surface-card-interactive:hover {
     background-color: #FAFAFC;
   }
+  .surface-article-interactive:hover {
+    background-color: #F7F7F9;
+  }
+  .field-surface:hover {
+    background-color: #EBEBEB;
+  }
+  .field-surface-white:hover {
+    border-color: #D4D4D8;
+  }
 }
 
-/* Flat Form Input Surface */
+/* Flat Form Input Surfaces */
 .field-surface {
   background-color: var(--bg-subtle);
   color: var(--text-primary);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 .field-surface::placeholder {
   color: var(--text-muted);
@@ -248,6 +305,21 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   background-color: #FFFFFF;
+}
+
+.field-surface-white {
+  background-color: #FFFFFF;
+  color: var(--text-primary);
+  border: 1px solid #E4E4E7;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.field-surface-white::placeholder {
+  color: var(--text-muted);
+}
+.field-surface-white:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-color: #18181B;
 }
 
 /* Keep toast overlays clear of sticky mobile header, notched status bars, and bottom home indicators */

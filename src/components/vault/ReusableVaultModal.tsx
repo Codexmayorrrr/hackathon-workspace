@@ -35,6 +35,8 @@ const CATEGORY_LABELS: Record<VaultCategory, string> = {
   personal_story: 'Origin story',
   tech_architecture: 'Architecture',
   general: 'Notes & other',
+  document: 'Document',
+  link: 'Link',
 };
 
 export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({

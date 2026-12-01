@@ -1,52 +1,13 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowLeft,
-  Clock,
-  Calendar,
-  ExternalLink,
-  Layers,
-  CheckSquare,
-  Users,
-  Trophy,
-  Lightbulb,
-  Copy,
-  Check,
-  Link as LinkIcon,
-  Sparkles,
-  ChevronDown,
-  ChevronUp,
-  ChevronRight,
-  Presentation,
-  Luggage,
-  FolderArchive,
-  SlidersHorizontal,
-  FileText,
-  Code2,
-} from 'lucide-react';
-import {
-  WorkspaceStage,
-  ApplicationRequirement,
-  VaultCategory,
-  WorkspaceSectionId,
-  WorkspaceConfig,
-} from '../types';
+import { ExternalLink, Bookmark } from 'lucide-react';
+import { WorkspaceStage, ApplicationRequirement, VaultCategory } from '../types';
+import { BUILT_IN_TEMPLATES } from '../data/builtInTemplates';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 import { EventBanner } from '../components/ui/EventBanner';
-import { getCountdownParts, formatEventDate, generateReminderCheckpoints } from '../utils/dateUtils';
-import {
-  ALL_SECTIONS_META,
-  generateAdaptiveWorkspaceConfig,
-  getOrderedVisibleSections,
-} from '../utils/workspaceConfig';
-import { CATEGORY_THEMES } from '../utils/categoryTheme';
-import {
-  buildDeckFromTemplate,
-  getDefaultTemplateIdForOpportunity,
-} from '../utils/deckTemplates';
+import { formatEventDate, getRelativeDeadline, generateReminderCheckpoints } from '../utils/dateUtils';
+import { buildDeckFromTemplate, getDefaultTemplateIdForOpportunity } from '../utils/deckTemplates';
 import { MarkdownContent } from '../components/ui/MarkdownContent';
-import { CalendarSyncModal } from '../components/calendar/CalendarSyncModal';
 import { ReminderTimeline } from '../components/workspace/ReminderTimeline';
 import { ApplicationHelperModal } from '../components/workspace/ApplicationHelperModal';
 import { ReusableVaultModal } from '../components/vault/ReusableVaultModal';
@@ -61,48 +22,31 @@ import { BuildSection } from '../components/workspace/BuildSection';
 import { PitchDocumentsSection } from '../components/workspace/PitchDocumentsSection';
 import { ShowcaseSection } from '../components/workspace/ShowcaseSection';
 import { ResultsSection } from '../components/workspace/ResultsSection';
-import { CustomizeSectionsModal } from '../components/workspace/CustomizeSectionsModal';
+import { SubmissionReadinessCard, ReadinessChecklistItem } from '../components/workspace/SubmissionReadinessCard';
+import { AccessibleModal } from '../components/ui/AccessibleModal';
+import { StateSwap } from '../components/ui/StateSwap';
+import { CardSaveIcon } from '../components/ui/FigmaIcons';
 import { toast } from 'sonner';
 
-const SECTION_ICONS: Record<WorkspaceSectionId, any> = {
-  overview: Layers,
-  intel: Users,
-  tasks_deadlines: Calendar,
-  notes: FileText,
-  team: Users,
-  application: CheckSquare,
-  ideas: Lightbulb,
-  build: Code2,
-  pitch_documents: Presentation,
-  logistics: Luggage,
-  showcase: Sparkles,
-  results: Trophy,
-};
-
-const STAGES: WorkspaceStage[] = ['saved', 'preparing', 'applied', 'building', 'pitching', 'results'];
+type WorkspacePrimaryTab = 'overview' | 'preparation' | 'resources' | 'notes';
+type ResourceSubTab = 'intel' | 'pitch' | 'build' | 'team' | 'logistics' | 'results';
 
 export const WorkspacePage: React.FC = () => {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const allOpportunities = useAllOpportunities();
   const opportunity = allOpportunities.find((opp) => opp.id === workspaceId);
   const workspace = useWorkspaceStore((state) =>
     workspaceId ? state.getWorkspace(workspaceId) : undefined
   );
+  const customTemplates = useWorkspaceStore((state) => state.customTemplates || []);
 
   const saveOpportunity = useWorkspaceStore((state) => state.saveOpportunity);
-  const setWorkspaceStage = useWorkspaceStore((state) => state.setWorkspaceStage);
+  const unsaveOpportunity = useWorkspaceStore((state) => state.unsaveOpportunity);
   const toggleItemCompleted = useWorkspaceStore((state) => state.toggleItemCompleted);
   const updateItemDraft = useWorkspaceStore((state) => state.updateItemDraft);
-  const updateItemDeliverableUrl = useWorkspaceStore((state) => state.updateItemDeliverableUrl);
   const toggleReminders = useWorkspaceStore((state) => state.toggleReminders);
-  const toggleGoogleCalendar = useWorkspaceStore((state) => state.toggleGoogleCalendar);
-
-  const [calendarModalOpen, setCalendarModalOpen] = useState(false);
-  const [customizeModalOpen, setCustomizeModalOpen] = useState(false);
-  const [highlightedJudgeId] = useState<string | null>(null);
 
   const [helperModalOpen, setHelperModalOpen] = useState(false);
   const [activeHelperReq, setActiveHelperReq] = useState<ApplicationRequirement | null>(null);
@@ -113,53 +57,28 @@ export const WorkspacePage: React.FC = () => {
     category: VaultCategory;
     content: string;
   } | null>(null);
+  const [templatePickerReq, setTemplatePickerReq] = useState<ApplicationRequirement | null>(null);
   const [coachModalOpen, setCoachModalOpen] = useState(false);
-  const [activeTimerKey, setActiveTimerKey] = useState<
-    'app_deadline' | 'event_start' | 'build_clock' | 'submission_cutoff' | 'pitch_slot'
-  >('app_deadline');
+  const [activeResourceSub, setActiveResourceSub] = useState<ResourceSubTab>('intel');
 
-  const config: WorkspaceConfig = useMemo(() => {
-    if (!opportunity) {
-      return {
-        opportunityType: 'hackathon',
-        sections: { overview: true } as any,
-        sectionOrder: ['overview'],
-      };
-    }
-    return workspace?.config || generateAdaptiveWorkspaceConfig(opportunity);
-  }, [workspace?.config, opportunity]);
-
-  const visibleSections = useMemo(() => {
-    return getOrderedVisibleSections(config);
-  }, [config]);
-
-  const requestedTab = searchParams.get('tab') || 'overview';
-  let currentSectionId: WorkspaceSectionId = 'overview';
-  if (requestedTab === 'checklist') currentSectionId = 'application';
-  else if (requestedTab === 'pitch') currentSectionId = 'pitch_documents';
-  else if (requestedTab === 'judges' || requestedTab === 'sponsors' || requestedTab === 'winners')
-    currentSectionId = 'intel';
-  else if (Object.keys(ALL_SECTIONS_META).includes(requestedTab))
-    currentSectionId = requestedTab as WorkspaceSectionId;
-
-  if (!config.sections[currentSectionId]) {
-    currentSectionId = visibleSections[0] || 'overview';
+  const rawTab = searchParams.get('tab');
+  let activeTab: WorkspacePrimaryTab = 'preparation';
+  if (rawTab === 'overview') activeTab = 'overview';
+  else if (rawTab === 'notes') activeTab = 'notes';
+  else if (
+    rawTab === 'resources' ||
+    rawTab === 'intel' ||
+    rawTab === 'pitch_documents' ||
+    rawTab === 'pitch' ||
+    rawTab === 'build' ||
+    rawTab === 'ideas' ||
+    rawTab === 'team' ||
+    rawTab === 'logistics' ||
+    rawTab === 'showcase' ||
+    rawTab === 'results'
+  ) {
+    activeTab = 'resources';
   }
-
-  const getAutoCategory = (title: string): VaultCategory => {
-    const t = title.toLowerCase();
-    if (t.includes('bio') || t.includes('founder') || t.includes('background') || t.includes('team'))
-      return 'bio';
-    if (t.includes('problem') || t.includes('friction') || t.includes('why'))
-      return 'problem_statement';
-    if (t.includes('market') || t.includes('tam') || t.includes('volume') || t.includes('business'))
-      return 'tam_model';
-    if (t.includes('story') || t.includes('origin') || t.includes('personal'))
-      return 'personal_story';
-    if (t.includes('architecture') || t.includes('tech') || t.includes('stack') || t.includes('infrastructure'))
-      return 'tech_architecture';
-    return 'general';
-  };
 
   useEffect(() => {
     if (workspaceId && !workspace && opportunity) {
@@ -167,60 +86,48 @@ export const WorkspacePage: React.FC = () => {
     }
   }, [workspaceId, workspace, opportunity, saveOpportunity]);
 
-  const [countdown, setCountdown] = useState({
-    days: '00',
-    hours: '00',
-    minutes: '00',
-    seconds: '00',
-    isPast: false,
-  });
+  const allTemplates = useMemo(
+    () => [...customTemplates, ...BUILT_IN_TEMPLATES],
+    [customTemplates]
+  );
+
+  // Interactive local states synced with Zustand drafts for Prompt 1 & Prompt 2
+  const firstPrompt = opportunity?.requirements.find((r) => r.type === 'text_prompt') || opportunity?.requirements[0];
+  const secondPrompt = opportunity?.requirements.filter((r) => r.type === 'text_prompt')[1] || opportunity?.requirements[1];
+
+  const [problemDraft, setProblemDraft] = useState(
+    'Small businesses need a simpler way to receive cross-border payments without navigating multiple services. We are exploring a stablecoin settlement flow that makes transaction status, fees, and delivery clear from the start.'
+  );
+  const [solutionDraft, setSolutionDraft] = useState(
+    'A focused prototype: create a payment request, settle it through a stablecoin rail, and show both parties a transparent receipt.'
+  );
 
   useEffect(() => {
-    if (!opportunity) return;
-    const update = () => {
-      setCountdown(getCountdownParts(opportunity.applicationDeadline));
-    };
-    update();
-    const interval = setInterval(update, 1000);
-    return () => clearInterval(interval);
-  }, [opportunity]);
+    if (!workspace || !firstPrompt) return;
+    const saved = workspace.items[firstPrompt.id]?.draftText;
+    if (saved) setProblemDraft(saved);
+  }, [workspace, firstPrompt?.id]);
 
-  const handleTabChange = (tabId: string) => {
-    setSearchParams({ tab: tabId });
-  };
-
-  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    let targetIdx: number | null = null;
-    if (e.key === 'ArrowRight') targetIdx = (idx + 1) % visibleSections.length;
-    else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + visibleSections.length) % visibleSections.length;
-    else if (e.key === 'Home') targetIdx = 0;
-    else if (e.key === 'End') targetIdx = visibleSections.length - 1;
-
-    if (targetIdx !== null) {
-      e.preventDefault();
-      const targetId = visibleSections[targetIdx];
-      handleTabChange(targetId);
-      tabRefs.current[targetId]?.focus();
-    }
-  };
+  useEffect(() => {
+    if (!workspace || !secondPrompt) return;
+    const saved = workspace.items[secondPrompt.id]?.draftText;
+    if (saved) setSolutionDraft(saved);
+  }, [workspace, secondPrompt?.id]);
 
   if (!opportunity) {
     return (
-      <div className="surface-card py-20 px-6 rounded-2xl text-center space-y-4">
-        <h1 className="text-2xl font-bold text-[#18181B] tracking-tight">Opportunity not found</h1>
-        <p className="text-sm text-[#52525B]">The workspace you requested does not exist.</p>
+      <div className="surface-panel py-16 px-6 text-center space-y-4">
+        <h1 className="font-display text-[24px] text-[#18181B]">Opportunity not found</h1>
+        <p className="text-[13px] text-[#52525B]">The workspace you requested does not exist.</p>
         <Link
           to="/saved"
-          className="btn-tactile-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold min-h-[40px]"
+          className="btn-tactile-primary inline-flex items-center gap-2 px-5 h-[36px] rounded-[6px] text-[12px] font-medium"
         >
-          Return to Saved Queue
+          Return to Saved opportunities
         </Link>
       </div>
     );
   }
-
-  const theme = CATEGORY_THEMES[opportunity.type] || CATEGORY_THEMES.hackathon;
-  const CategoryIcon = theme.icon;
 
   const effectiveWorkspace = workspace || {
     id: opportunity.id,
@@ -233,500 +140,459 @@ export const WorkspacePage: React.FC = () => {
     appleCalendarSynced: false,
   };
 
-  const totalMandatory = opportunity.requirements.filter((r) => r.mandatory).length;
-  const completedMandatory = opportunity.requirements.filter(
-    (r) => r.mandatory && effectiveWorkspace.items[r.id]?.completed
-  ).length;
-  const totalItems = opportunity.requirements.length;
-  const completedTotal = opportunity.requirements.filter(
-    (r) => effectiveWorkspace.items[r.id]?.completed
-  ).length;
-  const progressPercent = Math.round((completedTotal / totalItems) * 100);
-
-  const stepGroups = opportunity.requirements.reduce((acc, req) => {
-    if (!acc[req.step]) acc[req.step] = [];
-    acc[req.step].push(req);
-    return acc;
-  }, {} as Record<string, ApplicationRequirement[]>);
-
+  const isSavedInStore = Boolean(workspace);
+  const deadline = getRelativeDeadline(opportunity.applicationDeadline);
   const checkpoints = generateReminderCheckpoints(
     opportunity.applicationDeadline,
     effectiveWorkspace.savedAt,
     effectiveWorkspace.stage === 'applied' || effectiveWorkspace.stage === 'results'
   );
 
+  const handlePrimaryTab = (tab: WorkspacePrimaryTab) => {
+    setSearchParams({ tab });
+  };
+
+  const handleSaveAllDrafts = () => {
+    if (firstPrompt) updateItemDraft(opportunity.id, firstPrompt.id, problemDraft);
+    if (secondPrompt) updateItemDraft(opportunity.id, secondPrompt.id, solutionDraft);
+    toast.success('Draft saved');
+  };
+
+  const wordCountProblem = problemDraft.trim()
+    ? problemDraft.trim().split(/\s+/).filter(Boolean).length
+    : 0;
+
+  // Build 5-task checklist matching specs/readiness.txt ("Your preparation")
+  const prepTasks: ReadinessChecklistItem[] = [
+    {
+      id: firstPrompt?.id || 'prep-brief',
+      title: 'Read the opportunity brief',
+      completed: Boolean(firstPrompt && effectiveWorkspace.items[firstPrompt.id]?.completed),
+    },
+    {
+      id: secondPrompt?.id || 'prep-intro',
+      title: 'Save your team introduction',
+      completed: Boolean(secondPrompt && effectiveWorkspace.items[secondPrompt.id]?.completed),
+    },
+    {
+      id: opportunity.requirements[2]?.id || 'prep-summary',
+      title: 'Finish the project summary',
+      completed: Boolean(
+        opportunity.requirements[2] &&
+          effectiveWorkspace.items[opportunity.requirements[2].id]?.completed
+      ),
+    },
+    {
+      id: opportunity.requirements[3]?.id || 'prep-criteria',
+      title: 'Review the judging criteria',
+      completed: Boolean(
+        opportunity.requirements[3] &&
+          effectiveWorkspace.items[opportunity.requirements[3].id]?.completed
+      ),
+    },
+    {
+      id: opportunity.requirements[4]?.id || 'prep-submit',
+      title: 'Submit your application',
+      completed: Boolean(
+        opportunity.requirements[4] &&
+          effectiveWorkspace.items[opportunity.requirements[4].id]?.completed
+      ),
+    },
+  ];
+
+  const getAutoCategory = (title: string): VaultCategory => {
+    const t = title.toLowerCase();
+    if (t.includes('bio') || t.includes('founder') || t.includes('team')) return 'bio';
+    if (t.includes('problem') || t.includes('why')) return 'problem_statement';
+    if (t.includes('market') || t.includes('tam')) return 'tam_model';
+    if (t.includes('story')) return 'personal_story';
+    if (t.includes('architecture') || t.includes('tech')) return 'tech_architecture';
+    return 'general';
+  };
+
   return (
-    <div className="space-y-6 sm:space-y-8 pb-20 min-w-0">
-      {/* Breadcrumb & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <Link
-          to="/saved"
-          className="inline-flex items-center gap-2 text-xs font-medium text-[#52525B] hover:text-[#18181B] transition-colors group min-w-0 py-1"
-        >
-          <ArrowLeft aria-hidden="true" className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1 rtl:-scale-x-100 stroke-[1.75] flex-shrink-0" />
-          <span className="flex-shrink-0">Saved Queue</span>
-          <span aria-hidden="true" className="text-[#63636B]">/</span>
-          <span className="text-[#18181B] font-semibold truncate">{opportunity.title}</span>
-        </Link>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          <button
-            type="button"
-            onClick={() => setVaultModalOpen(true)}
-            className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium gap-1.5 min-h-[36px]"
-            title="Open Reusable Vault"
-          >
-            <FolderArchive aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
-            <span>Vault</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCalendarModalOpen(true)}
-            className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium gap-1.5 min-h-[36px]"
-          >
-            <Calendar aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
-            <span>Sync</span>
-          </button>
-
-          <a
-            href={opportunity.externalPortalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium gap-1.5 min-h-[36px]"
-          >
-            <span>Portal</span>
-            <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
-          </a>
-        </div>
+    <div className="space-y-8 pb-20 min-w-0">
+      {/* Top Heading matching 10-workspace.png */}
+      <div className="space-y-2">
+        <h1 className="font-display text-[30px] leading-[36px] font-normal text-[#18181B]">
+          Opportunity workspace
+        </h1>
+        <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
+          Inspect the brief, prepare your answers, and build a submission you are proud of.
+        </p>
       </div>
 
-      {/* Workspace Header Card */}
-      <div className="surface-card rounded-2xl overflow-hidden min-w-0">
-        <EventBanner
-          title={opportunity.title}
-          type={opportunity.type}
-          bannerUrl={opportunity.bannerUrl}
-          bannerTheme={opportunity.bannerTheme}
-          organizerName={opportunity.organizerName}
-          variant="hero"
-        />
-
-        <div className="p-5 sm:p-8 space-y-6 min-w-0">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 min-w-0">
-          <div className="space-y-3 min-w-0">
-            <div className="flex items-center gap-2 text-xs text-[#52525B] font-medium flex-wrap">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${theme.badgeClasses}`}>
-                <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
-                <span>{theme.label}</span>
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#F4F4F6] text-[#52525B] capitalize text-[11px] font-medium">
-                {opportunity.format}
-              </span>
-              <span className="font-semibold text-[#18181B] font-mono tabular-nums">
-                {opportunity.prizePool}
-              </span>
-            </div>
-
-            <h1 className="text-xl sm:text-3xl font-bold text-[#18181B] tracking-tight leading-snug">
-              {opportunity.title}
-            </h1>
-          </div>
-
-          {/* Consolidated Clocks Control */}
-          <div className="flex flex-col lg:items-end gap-2 flex-shrink-0 max-w-full">
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F4F6] text-xs font-mono tabular-nums flex-wrap max-w-full">
-              <Clock aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] flex-shrink-0" />
-              <span className="font-semibold text-[#18181B]">
-                {activeTimerKey === 'app_deadline' &&
-                  `${countdown.days}d ${countdown.hours}h ${countdown.minutes}m ${countdown.seconds}s`}
-                {activeTimerKey === 'build_clock' && `${opportunity.buildClockHours || 48}h 00m 00s`}
-                {activeTimerKey === 'event_start' &&
-                  (opportunity.eventStart ? formatEventDate(opportunity.eventStart) : 'Nov 27, 2026')}
-                {activeTimerKey === 'submission_cutoff' &&
-                  (opportunity.submissionCutoff ? formatEventDate(opportunity.submissionCutoff) : 'Nov 29, 2026')}
-                {activeTimerKey === 'pitch_slot' && (opportunity.pitchSlotTime || '3m 00s')}
-              </span>
-              <span className="text-[#52525B] font-sans text-xs">
-                {activeTimerKey === 'app_deadline' ? 'left to apply' : activeTimerKey.replace('_', ' ')}
-              </span>
-            </div>
-
-            {/* Inline Clock Selector Pills (WCAG 2.5.8 >= 28px touch target) */}
-            <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Switch countdown clock">
-              {(['app_deadline', 'build_clock', 'event_start', 'submission_cutoff', 'pitch_slot'] as const).map((tKey) => {
-                const labels: Record<string, string> = {
-                  app_deadline: 'Deadline',
-                  build_clock: 'Build',
-                  event_start: 'Start',
-                  submission_cutoff: 'Cutoff',
-                  pitch_slot: 'Pitch',
-                };
-                const isSelected = activeTimerKey === tKey;
-                return (
-                  <button
-                    type="button"
-                    key={tKey}
-                    onClick={() => setActiveTimerKey(tKey)}
-                    aria-pressed={isSelected}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[28px] ${
-                      isSelected
-                        ? 'bg-[#18181B] text-white font-semibold'
-                        : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F6]'
-                    }`}
-                  >
-                    {labels[tKey]}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+      {/* Horizontal Summary Card matching 10-workspace.png (270x212 image, zero overlay pill) */}
+      <section className="surface-panel p-6 flex flex-col md:flex-row gap-6 items-start">
+        <div className="w-full md:w-[270px] flex-shrink-0 rounded-[6px] overflow-hidden">
+          <EventBanner
+            title={opportunity.title}
+            type={opportunity.type}
+            bannerUrl={opportunity.bannerUrl}
+            bannerTheme={opportunity.bannerTheme}
+            organizerName={opportunity.organizerName}
+            variant="workspace"
+            showHostOverlay={false}
+          />
         </div>
 
-        {/* Stage Selector Pipeline (wraps cleanly down to 320px) */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1 min-w-0">
-          <span className="text-xs font-semibold text-[#52525B] flex-shrink-0">Stage</span>
-          <div
-            role="group"
-            aria-label="Workspace preparation stage"
-            className="flex items-center gap-1.5 bg-[#F4F4F6] p-1.5 rounded-xl flex-wrap max-w-full"
-          >
-            {STAGES.map((st, idx) => {
-              const isCurrent = effectiveWorkspace.stage === st;
-              const isPastStage = STAGES.indexOf(effectiveWorkspace.stage) > idx;
-
-              return (
-                <button
-                  type="button"
-                  key={st}
-                  onClick={() => {
-                    setWorkspaceStage(opportunity.id, st);
-                    toast.success(`Stage updated to ${st}`);
-                  }}
-                  aria-pressed={isCurrent}
-                  className={`relative px-3 py-1.5 rounded-lg text-xs capitalize transition-[transform,background-color,color] duration-150 whitespace-nowrap active:scale-[0.96] min-h-[32px] ${
-                    isCurrent
-                      ? 'text-[#18181B] font-semibold bg-white'
-                      : isPastStage
-                      ? 'text-[#065F46] font-medium'
-                      : 'text-[#52525B] font-medium hover:text-[#18181B]'
-                  }`}
-                >
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {isPastStage && <Check aria-hidden="true" className="w-3 h-3 text-emerald-700 stroke-[2.5]" />}
-                    <span>{st}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        </div>
-      </div>
-
-      {/* Workspace Tabs Navigation (Wraps cleanly on desktop so zero tabs ever hide at 1440px) */}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] md:top-0 z-20 bg-[#F3F3F6]/95 backdrop-blur-xl py-3 flex items-start md:items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-0">
-          <div
-            role="tablist"
-            aria-label="Workspace sections"
-            className="flex items-center gap-x-1.5 gap-y-2 overflow-x-auto overscroll-x-contain snap-x snap-proximity md:snap-none md:overflow-visible md:flex-wrap no-scrollbar pe-8 md:pe-0 py-0.5"
-          >
-            {visibleSections.map((secId, idx) => {
-              const meta = ALL_SECTIONS_META[secId];
-              const Icon = SECTION_ICONS[secId] || Layers;
-              const isActive = currentSectionId === secId;
-              const hasOutcome =
-                secId === 'results' &&
-                effectiveWorkspace.results?.outcome &&
-                effectiveWorkspace.results.outcome !== 'pending_review';
-              const pendingTasks = effectiveWorkspace.tasks?.filter((t) => !t.completed).length ?? 0;
-
-              return (
-                <button
-                  type="button"
-                  key={secId}
-                  ref={(el) => {
-                    tabRefs.current[secId] = el;
-                  }}
-                  role="tab"
-                  id={`tab-${secId}`}
-                  aria-selected={isActive}
-                  aria-controls={`panel-${secId}`}
-                  tabIndex={isActive ? 0 : -1}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  onClick={() => handleTabChange(secId)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition-[transform,background-color,color] duration-150 whitespace-nowrap snap-start active:scale-[0.96] min-h-[36px] ${
-                    isActive
-                      ? 'bg-white text-[#18181B] font-semibold'
-                      : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBECEF]/70'
-                  }`}
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className={`w-3.5 h-3.5 ${
-                      isActive ? 'text-[#18181B] stroke-[2]' : 'text-[#52525B] stroke-[1.75]'
-                    }`}
-                  />
-                  <span>{meta.shortLabel}</span>
-
-                  {secId === 'application' && (
-                    <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#F4F4F6] text-[#18181B] tabular-nums">
-                      {completedTotal}/{totalItems}
-                    </span>
-                  )}
-
-                  {secId === 'tasks_deadlines' && pendingTasks > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#DECAFF] text-[#18181B] tabular-nums">
-                      {pendingTasks}
-                    </span>
-                  )}
-
-                  {hasOutcome && (
-                    <span
-                      aria-label="Outcome logged"
-                      className="inline-flex items-center gap-1 text-[10px] font-semibold bg-[#ECFDF5] text-[#065F46] px-1.5 py-0.5 rounded"
-                    >
-                      Logged
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Mobile scroll affordance cue when horizontally scrolling */}
-          <div
-            aria-hidden="true"
-            className="md:hidden pointer-events-none absolute inset-y-0 end-0 w-8 bg-gradient-to-l from-[#F3F3F6] via-[#F3F3F6]/85 to-transparent flex items-center justify-end"
-          >
-            <ChevronRight className="w-4 h-4 text-[#52525B] stroke-[2]" />
-          </div>
-        </div>
-
-        {/* Customize Navigation Button */}
-        <button
-          type="button"
-          onClick={() => setCustomizeModalOpen(true)}
-          className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium gap-1.5 flex-shrink-0 min-h-[36px]"
-          title="Customize workspace sections"
-          aria-label="Customize workspace sections"
-        >
-          <SlidersHorizontal aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-          <span className="hidden sm:inline">Customize</span>
-        </button>
-      </div>
-
-      {/* TAB CONTENT AREAS */}
-      <div role="tabpanel" id={`panel-${currentSectionId}`} aria-labelledby={`tab-${currentSectionId}`}>
-        {/* 1. OVERVIEW TAB */}
-        {currentSectionId === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-            <div className="lg:col-span-2 space-y-6 sm:space-y-8 min-w-0">
-              <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
-                <h2 className="text-lg font-semibold text-[#18181B] tracking-tight">
-                  About the Opportunity
-                </h2>
-                <MarkdownContent content={opportunity.descriptionMarkdown} />
-              </div>
-
-              {/* Key Milestones Timeline */}
-              <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
-                <h2 className="text-base font-semibold text-[#18181B] tracking-tight">
-                  Key Milestones
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
-                    <p className="text-xs font-medium text-[#63636B]">
-                      Registration Opens
-                    </p>
-                    <p className="text-sm font-semibold text-[#18181B] font-mono tabular-nums">
-                      {formatEventDate(opportunity.registrationOpens)}
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-[#18181B] text-white space-y-1">
-                    <p className="text-xs font-medium text-neutral-200">
-                      Submission Deadline
-                    </p>
-                    <p className="text-sm font-semibold text-white font-mono tabular-nums">
-                      {formatEventDate(opportunity.applicationDeadline)}
-                    </p>
-                  </div>
-                  {opportunity.judgingStarts && (
-                    <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
-                      <p className="text-xs font-medium text-[#63636B]">
-                        Judging Starts
-                      </p>
-                      <p className="text-sm font-semibold text-[#18181B] font-mono tabular-nums">
-                        {formatEventDate(opportunity.judgingStarts)}
-                      </p>
-                    </div>
-                  )}
-                  {opportunity.winnersAnnounced && (
-                    <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
-                      <p className="text-xs font-medium text-[#63636B]">
-                        Winners Announced
-                      </p>
-                      <p className="text-sm font-semibold text-[#18181B] font-mono tabular-nums">
-                        {formatEventDate(opportunity.winnersAnnounced)}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Reminders */}
-            <div className="space-y-6 min-w-0">
-              <ReminderTimeline
-                checkpoints={checkpoints}
-                remindersEnabled={effectiveWorkspace.remindersEnabled}
-                onToggleReminders={() => toggleReminders(opportunity.id)}
-                isApplied={effectiveWorkspace.stage === 'applied' || effectiveWorkspace.stage === 'results'}
+        <div className="flex-1 min-w-0 space-y-4">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span
+              className={`px-2.5 h-6 inline-flex items-center rounded-[8px] text-[11px] font-semibold ${
+                opportunity.format === 'Online'
+                  ? 'bg-[#ECFDF5] text-[#065F46]'
+                  : opportunity.format === 'In-Person'
+                  ? 'bg-[#FFBF00] text-[#543F00]'
+                  : 'bg-[#EFE6FF] text-[#3B0764]'
+              }`}
+            >
+              {opportunity.format === 'In-Person' ? 'In Person' : opportunity.format}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#52525B] tabular-nums">
+              <span
+                aria-hidden="true"
+                className={`w-1.5 h-1.5 rounded-full ${
+                  deadline.urgency === 'critical'
+                    ? 'bg-[#FF0D00]'
+                    : deadline.urgency === 'warning'
+                    ? 'bg-[#D97706]'
+                    : deadline.urgency === 'normal'
+                    ? 'bg-[#04AA0F]'
+                    : 'bg-[#71717A]'
+                }`}
               />
+              <span>{deadline.label}</span>
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <h2 className="font-display text-[22px] sm:text-[24px] leading-[30px] font-normal text-[#18181B]">
+              {opportunity.title}
+            </h2>
+            {opportunity.organizerName && (
+              <p className="text-[13px] text-[#52525B]">
+                Hosted by {opportunity.organizerName}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-0.5">
+            <div className="text-[13px] font-semibold text-[#18181B] tabular-nums">
+              {opportunity.prizePool}
+            </div>
+            <div className="text-[12px] text-[#52525B]">
+              {opportunity.location || 'Online'}
             </div>
           </div>
-        )}
 
-        {/* 2. APPLICATION CHECKLIST TAB */}
-        {currentSectionId === 'application' && (
-          <div className="space-y-6 sm:space-y-8">
-            <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
-                    Application Preparation Checklist
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#52525B]">
-                    Checking off deliverables saves locally and moves stage to{' '}
-                    <strong className="text-[#18181B] font-semibold">Preparing</strong>.
-                  </p>
-                </div>
-                <div className="text-start sm:text-end flex-shrink-0">
-                  <span className="text-sm font-mono font-bold text-[#18181B] tabular-nums">
-                    {completedMandatory} of {totalMandatory} mandatory ready
-                  </span>
-                  <p className="text-xs text-[#52525B] tabular-nums">({progressPercent}% overall)</p>
-                </div>
-              </div>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                if (isSavedInStore) {
+                  unsaveOpportunity(opportunity.id);
+                  toast('Removed from Saved opportunities');
+                } else {
+                  saveOpportunity(opportunity.id);
+                  toast.success('Saved to workspace');
+                }
+              }}
+              className={`inline-flex items-center justify-center min-w-[75px] px-3.5 h-[36px] rounded-[12px] text-[12px] font-medium transition-[transform,background-color] duration-150 ${
+                isSavedInStore
+                  ? 'bg-[#DECAFF] text-[#18181B] hover:bg-[#D3BCFF]'
+                  : 'bg-[#EFEFF2] text-[#18181B] hover:bg-[#E5E5EA]'
+              }`}
+            >
+              <StateSwap stateKey={isSavedInStore ? 'saved' : 'save'}>
+                {isSavedInStore ? (
+                  <>
+                    <CardSaveIcon filled className="w-3.5 h-3.5 text-[#18181B]" />
+                    <span>Saved</span>
+                  </>
+                ) : (
+                  <>
+                    <Bookmark aria-hidden="true" className="w-3.5 h-3.5" />
+                    <span>Save</span>
+                  </>
+                )}
+              </StateSwap>
+            </button>
 
-              <div
-                role="progressbar"
-                aria-valuenow={progressPercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Overall checklist completion"
-                className="w-full h-2.5 bg-[#F4F4F6] rounded-full overflow-hidden"
-              >
-                <motion.div
-                  className="h-full bg-[#18181B] rounded-full"
-                  initial={false}
-                  animate={{ width: `${progressPercent}%` }}
-                  transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-8">
-              {Object.entries(stepGroups).map(([stepName, reqs]) => (
-                <section key={stepName} className="space-y-3.5">
-                  <h3 className="text-sm font-semibold text-[#52525B] px-1 flex items-center gap-2">
-                    <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#18181B]" />
-                    <span>{stepName}</span>
-                  </h3>
-
-                  <div className="space-y-3">
-                    {reqs.map((req) => (
-                      <InteractiveChecklistRow
-                        key={req.id}
-                        requirement={req}
-                        itemState={effectiveWorkspace.items[req.id]}
-                        onToggle={() => toggleItemCompleted(opportunity.id, req.id)}
-                        onSaveDraft={(text) => updateItemDraft(opportunity.id, req.id, text)}
-                        onSaveUrl={(url) => updateItemDeliverableUrl(opportunity.id, req.id, url)}
-                        onOpenHelper={() => {
-                          setActiveHelperReq(req);
-                          setHelperModalOpen(true);
-                        }}
-                        onOpenVault={() => {
-                          setTargetVaultReq(req);
-                          setInitialVaultForm(null);
-                          setVaultModalOpen(true);
-                        }}
-                        onSaveToVault={(text) => {
-                          setTargetVaultReq(null);
-                          setInitialVaultForm({
-                            title: `${req.title} snippet`,
-                            category: getAutoCategory(req.title),
-                            content: text,
-                          });
-                          setVaultModalOpen(true);
-                        }}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
+            <a
+              href={opportunity.externalPortalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] text-[12px] font-medium transition-colors"
+            >
+              <span>Organizer site</span>
+              <ExternalLink aria-hidden="true" className="w-3 h-3 text-[#52525B]" />
+            </a>
           </div>
-        )}
+        </div>
+      </section>
 
-        {currentSectionId === 'intel' && (
-          <IntelSection opportunity={opportunity} highlightedJudgeId={highlightedJudgeId} />
-        )}
-
-        {currentSectionId === 'tasks_deadlines' && (
-          <TasksDeadlinesSection
-            opportunity={opportunity}
-            onOpenCalendarSync={() => setCalendarModalOpen(true)}
-          />
-        )}
-
-        {currentSectionId === 'notes' && <NotesSection opportunity={opportunity} />}
-
-        {currentSectionId === 'team' && (
-          <TeammateFinderBoard workspaceId={opportunity.id} opportunityTitle={opportunity.title} />
-        )}
-
-        {currentSectionId === 'ideas' && (
-          <IdeaSuggestionsEngine opportunity={opportunity} workspaceId={opportunity.id} />
-        )}
-
-        {currentSectionId === 'build' && <BuildSection opportunity={opportunity} />}
-
-        {currentSectionId === 'pitch_documents' && (
-          <PitchDocumentsSection
-            opportunity={opportunity}
-            onLaunchCoach={() => setCoachModalOpen(true)}
-          />
-        )}
-
-        {currentSectionId === 'logistics' && (
-          <InPersonLogistics workspaceId={opportunity.id} opportunityTitle={opportunity.title} />
-        )}
-
-        {currentSectionId === 'showcase' && <ShowcaseSection opportunity={opportunity} />}
-
-        {currentSectionId === 'results' && <ResultsSection opportunity={opportunity} />}
+      {/* 4 Primary Workspace Tabs */}
+      <div
+        role="tablist"
+        aria-label="Workspace sections"
+        className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+      >
+        {(
+          [
+            { id: 'overview', label: 'Overview' },
+            { id: 'preparation', label: 'Preparation' },
+            { id: 'resources', label: 'Resources' },
+            { id: 'notes', label: 'Notes' },
+          ] as const
+        ).map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => handlePrimaryTab(tab.id)}
+              className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium whitespace-nowrap transition-colors ${
+                active
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B] hover:bg-[#E5E5EA]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Calendar Modal */}
-      <CalendarSyncModal
-        isOpen={calendarModalOpen}
-        onClose={() => setCalendarModalOpen(false)}
-        opportunityTitle={opportunity.title}
-        isGoogleSynced={effectiveWorkspace.googleCalendarSynced}
-        onToggleGoogleSync={(synced) => toggleGoogleCalendar(opportunity.id, synced)}
-      />
+      {/* 1. OVERVIEW TAB */}
+      {activeTab === 'overview' && (
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
+          <div className="space-y-6 min-w-0">
+            <div className="surface-panel p-6 space-y-4">
+              <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+                About the opportunity
+              </h2>
+              <MarkdownContent content={opportunity.descriptionMarkdown} />
+            </div>
 
-      {/* Customize Navigation Modal */}
-      <CustomizeSectionsModal
-        isOpen={customizeModalOpen}
-        onClose={() => setCustomizeModalOpen(false)}
-        opportunity={opportunity}
-      />
+            <div className="surface-panel p-6 space-y-4">
+              <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+                Key milestones
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-4 rounded-[8px] bg-white space-y-1">
+                  <div className="text-[11px] font-medium text-[#63636B]">Registration Opens</div>
+                  <div className="text-[13px] font-semibold text-[#18181B] tabular-nums">
+                    {formatEventDate(opportunity.registrationOpens)}
+                  </div>
+                </div>
+                <div className="p-4 rounded-[8px] bg-[#18181B] text-white space-y-1">
+                  <div className="text-[11px] font-medium text-neutral-300">Submission Cutoff</div>
+                  <div className="text-[13px] font-semibold text-white tabular-nums">
+                    {formatEventDate(opportunity.applicationDeadline)}
+                  </div>
+                </div>
+              </div>
+            </div>
 
-      {/* Application Helper Modal */}
+            <TasksDeadlinesSection opportunity={opportunity} onOpenCalendarSync={() => {}} />
+          </div>
+
+          <div className="space-y-4">
+            <ReminderTimeline
+              checkpoints={checkpoints}
+              remindersEnabled={effectiveWorkspace.remindersEnabled}
+              onToggleReminders={() => toggleReminders(opportunity.id)}
+              isApplied={
+                effectiveWorkspace.stage === 'applied' || effectiveWorkspace.stage === 'results'
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {/* 2. PREPARATION TAB (Exact Figma 10-workspace.png Layout) */}
+      {activeTab === 'preparation' && (
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 items-start">
+          {/* Left 640px Editor Stack */}
+          <div className="space-y-4 min-w-0">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-0.5">
+                <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+                  Application preparation
+                </h2>
+                <p className="text-[12px] text-[#52525B]">
+                  Personal preparation notes · confirm the final questions on the organizer’s site.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSaveAllDrafts}
+                className="px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium flex-shrink-0"
+              >
+                Save draft
+              </button>
+            </div>
+
+            {/* Prompt 1 Card (#FDFDFD matching 28:2476 — zero stroke/shadow) */}
+            <article className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-3">
+              <div>
+                <span className="inline-flex items-center px-2 h-[26px] rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[12px] font-medium">
+                  Draft
+                </span>
+              </div>
+
+              <label
+                htmlFor="prep-problem-textarea"
+                className="font-display text-[18px] leading-[27px] font-normal text-[#18181B] block"
+              >
+                What problem are you solving?
+              </label>
+
+              <textarea
+                id="prep-problem-textarea"
+                value={problemDraft}
+                onChange={(e) => setProblemDraft(e.target.value)}
+                rows={4}
+                className="bg-[#FEFEFE] hover:bg-white rounded-[8px] p-4 w-full resize-none text-base sm:text-[14px] leading-[21px] text-[#52525B] focus:text-[#18181B] focus-visible:outline-2 transition-colors"
+              />
+
+              <div className="text-[11px] leading-[17px] text-[#71717A] tabular-nums">
+                {wordCountProblem} words · Personal draft
+              </div>
+            </article>
+
+            {/* Prompt 2 Card (#FEFEFE matching 28:2483 — zero stroke/shadow) */}
+            <article className="bg-[#FEFEFE] rounded-[8px] p-6 space-y-2.5">
+              <label
+                htmlFor="prep-solution-textarea"
+                className="font-display text-[18px] leading-[27px] font-normal text-[#18181B] block"
+              >
+                How will your solution work?
+              </label>
+
+              <textarea
+                id="prep-solution-textarea"
+                value={solutionDraft}
+                onChange={(e) => setSolutionDraft(e.target.value)}
+                rows={3}
+                className="bg-transparent rounded-[6px] p-0 w-full resize-none text-base sm:text-[14px] leading-[21px] text-[#52525B] focus:text-[#18181B] focus-visible:outline-2"
+              />
+
+              <div className="flex items-center gap-2 flex-wrap pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTargetVaultReq(secondPrompt || firstPrompt || null);
+                    setInitialVaultForm(null);
+                    setVaultModalOpen(true);
+                  }}
+                  className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
+                >
+                  Insert from Vault
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTemplatePickerReq(secondPrompt || firstPrompt || null)}
+                  className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
+                >
+                  Use a template
+                </button>
+              </div>
+            </article>
+
+            <p className="text-[11px] text-[#71717A]">
+              Drafts are for preparation. Submit your final application on the organizer’s site.
+            </p>
+          </div>
+
+          {/* Right Rail (280px): Your preparation + Before you submit */}
+          <div className="space-y-4 lg:sticky lg:top-6 min-w-0">
+            <SubmissionReadinessCard
+              title="Your preparation"
+              checklistItems={prepTasks}
+              onToggleItem={(itemId) => toggleItemCompleted(opportunity.id, itemId)}
+            />
+
+            <section className="callout-lavender p-5 space-y-1.5">
+              <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
+                Before you submit
+              </h3>
+              <p className="text-[12px] leading-[18px] text-[#52525B]">
+                Verify eligibility, judging criteria, required links, and the exact closing time with the organizer.
+              </p>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* 3. RESOURCES TAB */}
+      {activeTab === 'resources' && (
+        <div className="space-y-6 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            {(
+              [
+                { id: 'intel', label: 'Judges & Sponsors' },
+                { id: 'pitch', label: 'Pitch Deck & Coach' },
+                { id: 'build', label: 'Build & Ideas' },
+                { id: 'team', label: 'Teammates' },
+                { id: 'logistics', label: 'Logistics' },
+                { id: 'results', label: 'Showcase & Results' },
+              ] as const
+            ).map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setActiveResourceSub(sub.id)}
+                className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                  activeResourceSub === sub.id
+                    ? 'bg-[#18181B] text-white'
+                    : 'bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B]'
+                }`}
+              >
+                {sub.label}
+              </button>
+            ))}
+          </div>
+
+          {activeResourceSub === 'intel' && (
+            <IntelSection opportunity={opportunity} highlightedJudgeId={null} />
+          )}
+          {activeResourceSub === 'pitch' && (
+            <PitchDocumentsSection
+              opportunity={opportunity}
+              onLaunchCoach={() => setCoachModalOpen(true)}
+            />
+          )}
+          {activeResourceSub === 'build' && (
+            <div className="space-y-6">
+              <IdeaSuggestionsEngine opportunity={opportunity} workspaceId={opportunity.id} />
+              <BuildSection opportunity={opportunity} />
+            </div>
+          )}
+          {activeResourceSub === 'team' && (
+            <TeammateFinderBoard workspaceId={opportunity.id} opportunityTitle={opportunity.title} />
+          )}
+          {activeResourceSub === 'logistics' && (
+            <InPersonLogistics workspaceId={opportunity.id} opportunityTitle={opportunity.title} />
+          )}
+          {activeResourceSub === 'results' && (
+            <div className="space-y-6">
+              <ShowcaseSection opportunity={opportunity} />
+              <ResultsSection opportunity={opportunity} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4. NOTES TAB */}
+      {activeTab === 'notes' && <NotesSection opportunity={opportunity} />}
+
+      {/* Modals */}
       {helperModalOpen && activeHelperReq && (
         <ApplicationHelperModal
           isOpen={helperModalOpen}
@@ -757,7 +623,6 @@ export const WorkspacePage: React.FC = () => {
         />
       )}
 
-      {/* Reusable Vault Modal */}
       <ReusableVaultModal
         isOpen={vaultModalOpen}
         onClose={() => {
@@ -768,19 +633,56 @@ export const WorkspacePage: React.FC = () => {
         targetRequirement={targetVaultReq || activeHelperReq}
         initialFormState={initialVaultForm}
         onInsertSnippet={(text) => {
-          const target = targetVaultReq || activeHelperReq;
-          if (target) {
-            updateItemDraft(opportunity.id, target.id, text);
+          if (targetVaultReq?.id === firstPrompt?.id) {
+            setProblemDraft(text);
           } else {
-            const firstPrompt = opportunity.requirements.find((r) => r.type === 'text_prompt');
-            if (firstPrompt) {
-              updateItemDraft(opportunity.id, firstPrompt.id, text);
-            }
+            setSolutionDraft(text);
+          }
+          if (targetVaultReq) {
+            updateItemDraft(opportunity.id, targetVaultReq.id, text);
           }
         }}
       />
 
-      {/* Presentation Coach Voice Modal */}
+      <AccessibleModal
+        isOpen={Boolean(templatePickerReq)}
+        onClose={() => setTemplatePickerReq(null)}
+        title="Insert a Template Outline"
+        subtitle="Populate your working draft with a structured starting point."
+        size="md"
+      >
+        <div className="space-y-2.5">
+          {allTemplates.map((tpl) => (
+            <div
+              key={tpl.id}
+              className="p-4 rounded-[8px] bg-[#F7F7F9] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-[11px] font-semibold text-[#63636B] uppercase tracking-[0.04em]">
+                  {tpl.code}
+                </div>
+                <div className="text-[14px] font-semibold text-[#18181B]">{tpl.title}</div>
+                <p className="text-[12px] text-[#52525B] line-clamp-1">{tpl.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSolutionDraft(tpl.body);
+                  if (templatePickerReq) {
+                    updateItemDraft(opportunity.id, templatePickerReq.id, tpl.body);
+                  }
+                  toast.success(`Inserted "${tpl.title}"`);
+                  setTemplatePickerReq(null);
+                }}
+                className="btn-tactile-primary px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex-shrink-0"
+              >
+                Use outline
+              </button>
+            </div>
+          ))}
+        </div>
+      </AccessibleModal>
+
       {coachModalOpen && (
         <PresentationCoach
           isOpen={coachModalOpen}
@@ -797,413 +699,6 @@ export const WorkspacePage: React.FC = () => {
           opportunityTitle={opportunity.title}
         />
       )}
-    </div>
-  );
-};
-
-interface InteractiveChecklistRowProps {
-  requirement: ApplicationRequirement;
-  itemState?: { completed: boolean; draftText?: string; deliverableUrl?: string };
-  onToggle: () => void;
-  onSaveDraft: (text: string) => void;
-  onSaveUrl: (url: string) => void;
-  onOpenHelper?: () => void;
-  onOpenVault?: () => void;
-  onSaveToVault?: (text: string) => void;
-}
-
-const InteractiveChecklistRow: React.FC<InteractiveChecklistRowProps> = ({
-  requirement,
-  itemState = { completed: false },
-  onToggle,
-  onSaveDraft,
-  onSaveUrl,
-  onOpenHelper,
-  onOpenVault,
-  onSaveToVault,
-}) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [draft, setDraft] = useState(itemState.draftText || '');
-  const [url, setUrl] = useState(itemState.deliverableUrl || '');
-  const [savedStatus, setSavedStatus] = useState<string | null>(null);
-  const [copySuccess, setCopySuccess] = useState(false);
-
-  const vaultItems = useWorkspaceStore((state) => state.vaultItems);
-
-  const suggestedVaultItem = useMemo(() => {
-    if (draft.trim() || requirement.type !== 'text_prompt') return null;
-    const t = requirement.title.toLowerCase();
-    if (t.includes('bio') || t.includes('founder') || t.includes('background') || t.includes('team')) {
-      return vaultItems.find((i) => i.category === 'bio') || null;
-    }
-    if (t.includes('problem') || t.includes('friction') || t.includes('bottleneck') || t.includes('why')) {
-      return vaultItems.find((i) => i.category === 'problem_statement') || null;
-    }
-    if (t.includes('market') || t.includes('tam') || t.includes('volume') || t.includes('business')) {
-      return vaultItems.find((i) => i.category === 'tam_model') || null;
-    }
-    if (t.includes('story') || t.includes('origin') || t.includes('personal')) {
-      return vaultItems.find((i) => i.category === 'personal_story') || null;
-    }
-    if (t.includes('architecture') || t.includes('tech') || t.includes('stack') || t.includes('infrastructure')) {
-      return vaultItems.find((i) => i.category === 'tech_architecture') || null;
-    }
-    return null;
-  }, [draft, requirement, vaultItems]);
-
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    if (itemState.draftText !== undefined) setDraft(itemState.draftText);
-    if (itemState.deliverableUrl !== undefined) setUrl(itemState.deliverableUrl);
-  }, [itemState.draftText, itemState.deliverableUrl]);
-
-  const words = useMemo(() => {
-    const trimmed = draft.trim();
-    if (!trimmed) return 0;
-    return trimmed.split(/\s+/).length;
-  }, [draft]);
-
-  const maxWords = requirement.maxWords || 150;
-  const wordRatio = words / maxWords;
-
-  let wordCountColor = 'text-[#52525B]';
-  let isOverLimit = false;
-
-  if (words > 0) {
-    if (words > maxWords) {
-      wordCountColor = 'text-rose-700 font-bold';
-      isOverLimit = true;
-    } else if (wordRatio >= 0.9) {
-      wordCountColor = 'text-amber-800 font-semibold';
-    }
-  }
-
-  const handleDraftChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const val = e.target.value;
-    setDraft(val);
-    setSavedStatus('Typing…');
-
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    debounceTimerRef.current = setTimeout(() => {
-      onSaveDraft(val);
-      setSavedStatus('Saved just now');
-      setTimeout(() => setSavedStatus(null), 2500);
-    }, 800);
-  };
-
-  const handleUrlBlur = () => {
-    if (url !== itemState.deliverableUrl) {
-      onSaveUrl(url);
-      toast.success('Deliverable link saved');
-    }
-  };
-
-  const handleCopy = () => {
-    if (!draft) return;
-    navigator.clipboard.writeText(draft);
-    setCopySuccess(true);
-    toast.success('Copied to clipboard');
-    setTimeout(() => setCopySuccess(false), 2000);
-  };
-
-  const isDeliverableLinkType =
-    requirement.type === 'pitch_deck' ||
-    requirement.type === 'demo_video' ||
-    requirement.type === 'repo_link' ||
-    requirement.type === 'live_url';
-
-  const draftFieldId = `draft-${requirement.id}`;
-  const urlFieldId = `url-${requirement.id}`;
-
-  return (
-    <div
-      className={`surface-card rounded-2xl transition-opacity ${
-        itemState.completed ? 'opacity-80' : 'surface-card-interactive'
-      }`}
-    >
-      {/* Row Header */}
-      <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3.5 flex-1 min-w-0">
-          {/* Tactile Checkbox with 36x36 hit target */}
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={itemState.completed}
-            aria-label={
-              itemState.completed
-                ? `Mark "${requirement.title}" incomplete`
-                : `Mark "${requirement.title}" complete`
-            }
-            onClick={onToggle}
-            className="w-9 h-9 -ms-1.5 -mt-1.5 rounded-xl flex items-center justify-center flex-shrink-0 hover:bg-[#F4F4F6] transition-colors"
-          >
-            <span
-              aria-hidden="true"
-              className={`w-5 h-5 rounded-md flex items-center justify-center transition-[transform,background-color] duration-150 ${
-                itemState.completed
-                  ? 'bg-[#18181B] text-white'
-                  : 'bg-[#E4E4E9]'
-              }`}
-            >
-              {itemState.completed && (
-                <motion.div
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', duration: 0.2 }}
-                >
-                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                </motion.div>
-              )}
-            </span>
-          </button>
-
-          <div className="space-y-1.5 flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-sm font-semibold">
-                <button
-                  type="button"
-                  onClick={onToggle}
-                  className={`text-start transition-colors ${
-                    itemState.completed
-                      ? 'line-through text-[#63636B]'
-                      : 'text-[#18181B] hover:text-[#52525B]'
-                  }`}
-                >
-                  {requirement.title}
-                </button>
-              </h4>
-
-              <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                  requirement.mandatory
-                    ? 'bg-[#18181B] text-white'
-                    : 'bg-[#F4F4F6] text-[#52525B]'
-                }`}
-              >
-                {requirement.mandatory ? 'Required' : 'Optional'}
-              </span>
-
-              {requirement.maxWords && (
-                <span className="text-xs font-mono text-[#52525B] tabular-nums">
-                  (Max {requirement.maxWords} words)
-                </span>
-              )}
-
-              {requirement.acceptedFormats && (
-                <span className="text-xs font-mono text-[#52525B]">
-                  ({requirement.acceptedFormats})
-                </span>
-              )}
-            </div>
-
-            {requirement.description && (
-              <p className="text-xs text-[#52525B] leading-relaxed max-w-[65ch]">
-                {requirement.description}
-              </p>
-            )}
-
-            {!isExpanded && (
-              <div className="pt-1 flex items-center gap-3 text-xs">
-                {requirement.type === 'text_prompt' && draft && (
-                  <span className="text-[#52525B] font-mono text-xs tabular-nums">
-                    Draft: {words} words
-                  </span>
-                )}
-                {isDeliverableLinkType && url && (
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#18181B] hover:underline inline-flex items-center gap-1 text-xs truncate max-w-[240px]"
-                  >
-                    <span className="truncate">{url.replace(/^https?:\/\//, '')}</span>
-                    <ExternalLink aria-hidden="true" className="w-3 h-3 flex-shrink-0 stroke-[1.75]" />
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsExpanded(!isExpanded)}
-          aria-expanded={isExpanded}
-          aria-label={isExpanded ? `Collapse ${requirement.title}` : `Expand ${requirement.title}`}
-          className="w-9 h-9 rounded-xl btn-tactile-secondary flex items-center justify-center flex-shrink-0"
-        >
-          {isExpanded ? (
-            <ChevronUp aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-          ) : (
-            <ChevronDown aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-          )}
-        </button>
-      </div>
-
-      {/* Accordion Expansion */}
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ type: 'spring', duration: 0.28, bounce: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="px-5 sm:px-6 pb-6 pt-2 space-y-4">
-              {requirement.type === 'text_prompt' && (
-                <div className="space-y-2.5 pt-2">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <label htmlFor={draftFieldId} className="text-[#18181B] font-semibold">
-                        Draft answer
-                      </label>
-                      {onOpenHelper && (
-                        <button
-                          type="button"
-                          onClick={onOpenHelper}
-                          className="btn-tactile-secondary px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 min-h-[30px]"
-                        >
-                          <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#92400E] stroke-[2]" />
-                          <span>Assistant (&le; {maxWords}w)</span>
-                        </button>
-                      )}
-                      {onOpenVault && (
-                        <button
-                          type="button"
-                          onClick={onOpenVault}
-                          className="btn-tactile-secondary px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 min-h-[30px]"
-                        >
-                          <FolderArchive aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-                          <span>Vault</span>
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {savedStatus && (
-                        <span role="status" className="text-xs text-[#52525B] italic">
-                          {savedStatus}
-                        </span>
-                      )}
-                      <span className={`font-mono text-xs tabular-nums ${wordCountColor}`}>
-                        {words} / {maxWords} words
-                        {isOverLimit && ` — ${words - maxWords} over limit`}
-                      </span>
-                    </div>
-                  </div>
-
-                  {suggestedVaultItem && (
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-[#FEF3C7]/70 text-xs gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#92400E] flex-shrink-0 stroke-[2]" />
-                        <span className="text-[#92400E] truncate">
-                          Vault match: <strong className="font-semibold">{suggestedVaultItem.title}</strong> ({suggestedVaultItem.wordCount}w)
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDraft(suggestedVaultItem.content);
-                          onSaveDraft(suggestedVaultItem.content);
-                          toast.success(`Inserted "${suggestedVaultItem.title}"`);
-                        }}
-                        className="btn-tactile-secondary bg-white px-3 py-1 rounded-lg text-xs font-semibold flex-shrink-0 min-h-[30px]"
-                      >
-                        Insert
-                      </button>
-                    </div>
-                  )}
-
-                  <textarea
-                    id={draftFieldId}
-                    value={draft}
-                    onChange={handleDraftChange}
-                    placeholder="Draft your answer here... Auto-saves locally."
-                    rows={4}
-                    className="field-surface w-full rounded-xl p-3.5 text-base sm:text-sm leading-relaxed"
-                  />
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <p className="text-xs text-[#52525B]">
-                      {isOverLimit
-                        ? 'Over-limit text is preserved while editing down before submission.'
-                        : 'Auto-saved locally. Copy directly into portal when ready.'}
-                    </p>
-
-                    <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
-                      {onSaveToVault && draft.trim().length > 10 && (
-                        <button
-                          type="button"
-                          onClick={() => onSaveToVault(draft.trim())}
-                          className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 min-h-[36px]"
-                        >
-                          <FolderArchive aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-                          <span>Save to Vault</span>
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={handleCopy}
-                        disabled={!draft}
-                        className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium disabled:opacity-40 flex items-center justify-center gap-1.5 min-h-[36px]"
-                      >
-                        {copySuccess ? (
-                          <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2.25]" />
-                        ) : (
-                          <Copy aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-                        )}
-                        <span>{copySuccess ? 'Copied' : 'Copy answer'}</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {isDeliverableLinkType && (
-                <div className="space-y-2.5 pt-2">
-                  <label htmlFor={urlFieldId} className="text-xs font-medium text-[#52525B] block">
-                    Deliverable URL (Figma, Loom, YouTube, GitHub, Google Drive)
-                  </label>
-
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                    <div className="relative flex-1">
-                      <LinkIcon aria-hidden="true" className="absolute start-3.5 top-3 w-4 h-4 text-[#63636B] stroke-[1.75] pointer-events-none" />
-                      <input
-                        id={urlFieldId}
-                        type="url"
-                        inputMode="url"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        enterKeyHint="done"
-                        value={url}
-                        onChange={(e) => setUrl(e.target.value)}
-                        onBlur={handleUrlBlur}
-                        placeholder="https://..."
-                        className="field-surface w-full rounded-xl ps-10 pe-3.5 py-2 text-base sm:text-sm font-mono"
-                      />
-                    </div>
-
-                    {url && (
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[38px]"
-                      >
-                        <span>Test link</span>
-                        <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

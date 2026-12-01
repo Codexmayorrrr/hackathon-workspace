@@ -1,317 +1,389 @@
-import React, { useState } from 'react';
-import {
-  Trophy,
-  Sparkles,
-  Github,
-  Twitter,
-  Linkedin,
-  ExternalLink,
-  Search,
-} from 'lucide-react';
-import { Avatar } from '../components/ui/Avatar';
+import React, { useMemo, useState } from 'react';
+import { ExternalLink, Github } from 'lucide-react';
+import { AccessibleModal } from '../components/ui/AccessibleModal';
 
-interface WinnerProfile {
+type ProgramFilter = 'all' | 'hackathon' | 'grant' | 'accelerator';
+
+interface PlaybookEntry {
   id: string;
-  name: string;
-  handle: string;
-  role: string;
-  avatarUrl: string;
-  totalPrizesWon: string;
-  verifiedWinsCount: number;
-  featuredProject: {
-    name: string;
-    hackathonName: string;
-    prizeWon: string;
-    year: string;
-    problemSolved: string;
-    whyTheyWon: string;
-    repoUrl?: string;
-    demoUrl?: string;
-  };
-  socials: {
-    twitter?: string;
-    github?: string;
-    linkedin?: string;
-  };
+  index: string;
+  projectName: string;
+  program: string;
+  programType: Exclude<ProgramFilter, 'all'>;
+  track: string;
+  summary: string;
+  playbookTag: string;
+  whyTheyWon: string;
+  architectureHighlights: string[];
+  repoUrl?: string;
+  demoUrl?: string;
 }
 
-const MOCK_WINNERS: WinnerProfile[] = [
+const PLAYBOOKS: PlaybookEntry[] = [
   {
-    id: 'winner-1',
-    name: 'Tobi Daniels',
-    handle: '@tobidaniels',
-    role: 'Rust & Distributed Systems Engineer',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
-    totalPrizesWon: '$45,000 USD',
-    verifiedWinsCount: 3,
-    featuredProject: {
-      name: 'AfriFlow Protocol',
-      hackathonName: 'Lagos FinTech & Stablecoin Buildathon 2025',
-      prizeWon: '$20,000 Grand Prize Winner',
-      year: '2025',
-      problemSolved: 'Automated stablecoin liquidity rebalancing across 5 fragmented West African fiat currency exchanges.',
-      whyTheyWon: 'Judges praised the clean Rust smart contract architecture and live testnet demonstration with real simulated mobile transfers.',
-      repoUrl: 'https://github.com/afriflow/core-contracts',
-      demoUrl: 'https://youtube.com',
-    },
-    socials: {
-      twitter: 'https://x.com/tobidaniels',
-      github: 'https://github.com/tobidaniels',
-      linkedin: 'https://linkedin.com',
-    },
+    id: 'korapay',
+    index: '01',
+    projectName: 'KoraPay',
+    program: 'Lagos FinTech & Stablecoin Buildathon 2025',
+    programType: 'hackathon',
+    track: 'Fintech',
+    summary: 'A clearer route to everyday cross-border payments.',
+    playbookTag: 'Fintech · Demo breakdown',
+    whyTheyWon:
+      'Skipped multi-screen onboarding during the live 3-minute pitch and executed an actual cross-border payout end to end.',
+    architectureHighlights: [
+      'Deterministic state machine separating quote lock from settlement finality',
+      'Offline USSD fallback queue with SMS receipt verification',
+      'Public Postman collection and load test metrics included in README',
+    ],
+    repoUrl: 'https://github.com/korapay-demo/settlement-core',
+    demoUrl: 'https://youtube.com',
   },
   {
-    id: 'winner-2',
-    name: 'Zainab Balogun',
-    handle: '@zainab_ux',
-    role: 'Lead Interaction & Product Designer',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-    totalPrizesWon: '$38,000 USD',
-    verifiedWinsCount: 4,
-    featuredProject: {
-      name: 'KudiSettle USSD',
-      hackathonName: 'Paystack Emerging Markets Hackathon',
-      prizeWon: '$15,000 Title Track Winner',
-      year: '2025',
-      problemSolved: 'USSD-based stablecoin remittance app for non-internet feature phones with automated SMS receipts.',
-      whyTheyWon: 'Observed real physical market friction in open markets where internet fails; designed for zero-smartphone onboarding.',
-      demoUrl: 'https://youtube.com',
-    },
-    socials: {
-      twitter: 'https://x.com/zainab_ux',
-      linkedin: 'https://linkedin.com',
-    },
+    id: 'gridwise',
+    index: '02',
+    projectName: 'Gridwise',
+    program: 'Ethereum Climate & Energy Grants 2025',
+    programType: 'grant',
+    track: 'Climate & Energy',
+    summary: 'Making energy usage easier to understand and act on.',
+    playbookTag: 'Climate & Energy · Problem framing',
+    whyTheyWon:
+      'Anchored the grant proposal on telemetry logs from 4 community inverters instead of generic projection slides.',
+    architectureHighlights: [
+      'Signed hardware attestation daemon running in under 4MB RAM',
+      'Batched rollup proofs reducing verification overhead by 94%',
+      'Milestone budget tied strictly to verifiable pilot deployments',
+    ],
+    repoUrl: 'https://github.com/gridwise-energy/telemetry-node',
+    demoUrl: 'https://youtube.com',
   },
   {
-    id: 'winner-3',
-    name: 'Amara Diallo',
-    handle: '@amara_pitch',
-    role: 'Fintech Founder & Narrative Architect',
-    avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80',
-    totalPrizesWon: '$52,000 USD',
-    verifiedWinsCount: 5,
-    featuredProject: {
-      name: 'SwitchPay Escrow',
-      hackathonName: 'ETHSafari Nairobi 2024',
-      prizeWon: '$18,000 1st Prize DeFi Track',
-      year: '2024',
-      problemSolved: 'Decentralized escrow protocol for cross-border goods procurement between African importers and overseas suppliers.',
-      whyTheyWon: 'Masterclass pitch delivery: timed perfectly to 180 seconds with undeniable customer letters of intent.',
-      repoUrl: 'https://github.com/switchpay/escrow',
-      demoUrl: 'https://youtube.com',
-    },
-    socials: {
-      twitter: 'https://x.com/amara_pitch',
-      github: 'https://github.com',
-    },
+    id: 'carebridge',
+    index: '03',
+    projectName: 'CareBridge',
+    program: 'Techstars Lagos Accelerator Cohort',
+    programType: 'accelerator',
+    track: 'Healthtech',
+    summary: 'Connecting people with the right care, sooner.',
+    playbookTag: 'Healthtech · Pitch structure',
+    whyTheyWon:
+      'Brought letters of intent from neighborhood pharmacies and showed unit economics cleanly on one focused slide.',
+    architectureHighlights: [
+      'Zero-install triage workflow built over existing clinic messaging',
+      'Automated batch expiry alerts reducing wasted cold-chain stock by 38%',
+      'Focused 90-day pilot wedge across two urban clinic clusters',
+    ],
+    repoUrl: 'https://github.com/carebridge-health/pilot-stack',
+    demoUrl: 'https://youtube.com',
+  },
+];
+
+const RUBRIC_STEPS = [
+  {
+    num: '01',
+    title: 'A specific problem',
+    body: 'One user, one pain point, one clear outcome.',
+  },
+  {
+    num: '02',
+    title: 'A working core',
+    body: 'Prove the essential flow before adding features.',
+  },
+  {
+    num: '03',
+    title: 'Evidence over claims',
+    body: 'Show the demo, explain the trade-offs.',
   },
 ];
 
 export const WinnersLeaderboardPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTrack, setSelectedTrack] = useState('All tracks');
+  const [programFilter, setProgramFilter] = useState<ProgramFilter>('all');
+  const [activePlaybook, setActivePlaybook] = useState<PlaybookEntry | null>(null);
 
-  const filteredWinners = MOCK_WINNERS.filter(
-    (w) =>
-      w.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      w.featuredProject.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      w.role.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredPlaybooks = useMemo(() => {
+    return PLAYBOOKS.filter((item) => {
+      if (programFilter !== 'all' && item.programType !== programFilter) return false;
+      if (selectedTrack !== 'All tracks' && item.track !== selectedTrack) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        return (
+          item.projectName.toLowerCase().includes(q) ||
+          item.summary.toLowerCase().includes(q) ||
+          item.track.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [programFilter, selectedTrack, searchQuery]);
+
+  const featuredSpotlight = PLAYBOOKS[0];
 
   return (
-    <div className="space-y-8 sm:space-y-10 pb-20 min-w-0">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-2 min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
-            Winners & Talent Discovery
-          </h1>
-          <p className="text-sm text-[#52525B] leading-relaxed max-w-[65ch]">
-            Verified profiles of hackathon winners, their core architectures, and judge teardowns of why they won.
-          </p>
+    <div className="space-y-8 pb-16 min-w-0">
+      {/* Header matching 06-winners.png */}
+      <div className="space-y-2">
+        <h1 className="font-display text-[30px] leading-[36px] font-normal text-[#18181B]">
+          Winners
+        </h1>
+        <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
+          Learn from the projects that stood out. Bring those lessons into your next build.
+        </p>
+      </div>
+
+      {/* Filter Toolbar matching 06-winners.png */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-4 flex-wrap">
+            <div className="w-40">
+              <label htmlFor="playbook-search" className="sr-only">
+                Search projects
+              </label>
+              <input
+                id="playbook-search"
+                type="search"
+                placeholder="Search projects..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="field-surface w-full rounded-[6px] px-3 h-[34px] text-base sm:text-[12px] font-medium placeholder:text-[#18181B]"
+              />
+            </div>
+            <span className="text-[12px] text-[#52525B]">
+              Browse the ideas behind the outcomes
+            </span>
+          </div>
+
+          <div>
+            <label htmlFor="track-select" className="sr-only">
+              Filter by track
+            </label>
+            <select
+              id="track-select"
+              value={selectedTrack}
+              onChange={(e) => setSelectedTrack(e.target.value)}
+              className="field-surface rounded-[6px] px-3 h-[34px] text-base sm:text-[12px] font-medium text-[#18181B]"
+            >
+              <option value="All tracks">All tracks ▾</option>
+              <option value="Fintech">Fintech</option>
+              <option value="Climate & Energy">Climate & Energy</option>
+              <option value="Healthtech">Healthtech</option>
+            </select>
+          </div>
         </div>
 
-        {/* Search */}
-        <div className="relative w-full sm:w-64 flex-shrink-0">
-          <label htmlFor="winners-search" className="sr-only">
-            Search winners, roles, or winning projects
-          </label>
-          <Search aria-hidden="true" className="absolute start-3.5 top-2.5 w-4 h-4 text-[#63636B] stroke-[1.75] pointer-events-none" />
-          <input
-            id="winners-search"
-            type="search"
-            enterKeyHint="search"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="Search winners, projects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="field-surface w-full rounded-xl ps-9 pe-3.5 py-2 text-base sm:text-[13px]"
-          />
+        <div className="flex items-center gap-2 flex-wrap">
+          {(
+            [
+              { id: 'all', label: 'All projects' },
+              { id: 'hackathon', label: 'Hackathons' },
+              { id: 'grant', label: 'Grants' },
+              { id: 'accelerator', label: 'Accelerators' },
+            ] as const
+          ).map((tab) => {
+            const active = programFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setProgramFilter(tab.id)}
+                className={`px-3 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#18181B] text-white'
+                    : 'bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B] hover:bg-[#E5E5EA]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Empty Search State */}
-      {filteredWinners.length === 0 ? (
-        <div className="surface-card p-10 rounded-2xl text-center space-y-3">
-          <p className="text-sm font-semibold text-[#18181B]">
-            No results for “{searchQuery}”
-          </p>
-          <p className="text-xs text-[#52525B]">
-            Try searching by engineer name, role, or project title.
-          </p>
-          <button
-            type="button"
-            onClick={() => setSearchQuery('')}
-            className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium"
-          >
-            Clear filter
-          </button>
+      {/* COMMUNITY SPOTLIGHT Hero matching 06-winners.png */}
+      <section className="surface-panel p-7">
+        <div className="grid grid-cols-1 lg:grid-cols-[408px_minmax(0,1fr)] gap-6 items-start">
+          {/* Left Narrative */}
+          <div className="space-y-3">
+            <div>
+              <span className="inline-flex items-center px-3 h-[34px] rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[11px] font-semibold uppercase tracking-[0.04em]">
+                COMMUNITY SPOTLIGHT
+              </span>
+            </div>
+
+            <h2 className="font-display text-[28px] leading-[36px] font-normal text-[#18181B]">
+              Small transfers.
+              <br />
+              Bigger possibilities.
+            </h2>
+
+            <p className="text-[14px] leading-[21px] text-[#52525B]">
+              KoraPay is a concept for simpler cross-border payments. Explore how a focused problem statement becomes a convincing build and demo.
+            </p>
+
+            <div className="text-[12px] font-medium text-[#18181B]">
+              KoraPay · Fintech / Web3
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setActivePlaybook(featuredSpotlight)}
+                className="btn-tactile-primary inline-flex items-center gap-1.5 px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
+              >
+                <span>Explore project story</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Rubric Panel */}
+          <div className="bg-white rounded-[8px] p-6 space-y-4">
+            <h3 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+              What makes a strong submission?
+            </h3>
+
+            <div className="space-y-3.5">
+              {RUBRIC_STEPS.map((step) => (
+                <div key={step.num} className="flex items-start gap-3">
+                  <span className="w-9 h-[34px] rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[12px] font-medium flex items-center justify-center flex-shrink-0 tabular-nums">
+                    {step.num}
+                  </span>
+                  <div className="space-y-0.5">
+                    <div className="text-[13px] font-medium text-[#18181B]">{step.title}</div>
+                    <p className="text-[12px] leading-[18px] text-[#52525B]">{step.body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      ) : (
-        <div className="space-y-6">
-          {filteredWinners.map((winner) => (
-            <article
-              key={winner.id}
-              className="surface-card surface-card-interactive p-6 sm:p-7 rounded-2xl space-y-5"
+      </section>
+
+      {/* Stacked Project Playbooks matching 06-winners.png */}
+      <section className="space-y-4">
+        <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+          Project playbooks
+        </h2>
+
+        {filteredPlaybooks.length === 0 ? (
+          <div className="surface-panel p-8 text-center space-y-2">
+            <p className="text-[14px] font-semibold text-[#18181B]">No matching playbooks</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedTrack('All tracks');
+                setProgramFilter('all');
+              }}
+              className="px-4 h-[34px] rounded-[6px] bg-white text-[12px] font-medium text-[#18181B]"
             >
-              {/* Top Profile Header */}
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="flex items-start gap-4 min-w-0">
-                  <Avatar src={winner.avatarUrl} name={winner.name} />
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-base font-semibold text-[#18181B]">
-                        {winner.name}
-                      </h2>
-                      <span className="text-xs text-[#63636B] font-mono">
-                        {winner.handle}
-                      </span>
-                      <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#EFE6FF] text-[#3B0764]">
-                        {winner.verifiedWinsCount} Wins
-                      </span>
-                    </div>
-
-                    <p className="text-[13px] text-[#52525B] font-medium">
-                      {winner.role}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Prize Pool Badge & Socials */}
-                <div className="flex items-center gap-4 self-start sm:self-auto flex-shrink-0">
-                  <div className="text-start sm:text-end">
-                    <span className="text-xs text-[#63636B] font-medium block">
-                      Total earnings
-                    </span>
-                    <span className="text-sm font-semibold text-[#18181B] font-mono tabular-nums">
-                      {winner.totalPrizesWon}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    {winner.socials.twitter && (
-                      <a
-                        href={winner.socials.twitter}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${winner.name} on X (Twitter)`}
-                        title={`${winner.name} on X (Twitter)`}
-                        className="w-9 h-9 rounded-lg text-[#52525B] hover:text-[#18181B] btn-tactile-ghost flex items-center justify-center"
-                      >
-                        <Twitter aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-                      </a>
-                    )}
-                    {winner.socials.github && (
-                      <a
-                        href={winner.socials.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${winner.name} on GitHub`}
-                        title={`${winner.name} on GitHub`}
-                        className="w-9 h-9 rounded-lg text-[#52525B] hover:text-[#18181B] btn-tactile-ghost flex items-center justify-center"
-                      >
-                        <Github aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-                      </a>
-                    )}
-                    {winner.socials.linkedin && (
-                      <a
-                        href={winner.socials.linkedin}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${winner.name} on LinkedIn`}
-                        title={`${winner.name} on LinkedIn`}
-                        className="w-9 h-9 rounded-lg text-[#52525B] hover:text-[#18181B] btn-tactile-ghost flex items-center justify-center"
-                      >
-                        <Linkedin aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Featured Winning Project Section */}
-              <div className="pt-2 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#18181B] flex items-center gap-2 flex-wrap">
-                    <Trophy aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[1.75]" />
-                    <span>{winner.featuredProject.name}</span>
-                    <span className="text-xs font-normal text-[#63636B]">
-                      · {winner.featuredProject.hackathonName} ({winner.featuredProject.year})
-                    </span>
-                  </h3>
-
-                  <span className="text-xs font-mono font-semibold text-[#065F46] bg-[#ECFDF5] px-2.5 py-0.5 rounded-md tabular-nums self-start sm:self-auto">
-                    {winner.featuredProject.prizeWon}
+              Reset filters
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredPlaybooks.map((item) => (
+              <article
+                key={item.id}
+                className="surface-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+              >
+                <div className="flex items-start gap-5 min-w-0 flex-1">
+                  <span className="w-9 h-[34px] rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[12px] font-medium flex items-center justify-center flex-shrink-0 tabular-nums">
+                    {item.index}
                   </span>
+
+                  <div className="space-y-0.5 min-w-0">
+                    <h3 className="font-display text-[17px] leading-[26px] font-normal text-[#18181B]">
+                      {item.projectName}
+                    </h3>
+                    <p className="text-[13px] leading-[20px] text-[#52525B]">{item.summary}</p>
+                    <div className="text-[11px] text-[#71717A]">{item.playbookTag}</div>
+                  </div>
                 </div>
 
-                <p className="text-[13px] text-[#52525B] leading-relaxed max-w-[65ch]">
-                  <strong className="text-[#18181B] font-semibold">Problem solved:</strong>{' '}
-                  {winner.featuredProject.problemSolved}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => setActivePlaybook(item)}
+                  className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 flex-shrink-0 self-start sm:self-center"
+                >
+                  <span>View story</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
-                {/* Why They Won Breakdown */}
-                <div className="p-4 rounded-xl bg-[#F4F4F6] text-[13px] space-y-1">
-                  <span className="font-semibold text-[#18181B] flex items-center gap-1.5 text-xs">
-                    <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[2]" />
-                    <span>Why they won:</span>
-                  </span>
-                  <p className="text-[#52525B] leading-relaxed">
-                    “{winner.featuredProject.whyTheyWon}”
-                  </p>
-                </div>
+      <p className="text-[11px] text-[#71717A]">
+        Showcase preview: these project stories are illustrative examples, not verified competition results.
+      </p>
 
-                {/* Links */}
-                <div className="flex items-center gap-4 pt-1 text-xs">
-                  {winner.featuredProject.repoUrl && (
-                    <a
-                      href={winner.featuredProject.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[#52525B] hover:text-[#18181B] font-mono font-medium inline-flex items-center gap-1.5 transition-colors py-1"
-                    >
-                      <Github aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-                      <span>View repo</span>
-                    </a>
-                  )}
-                  {winner.featuredProject.demoUrl && (
-                    <a
-                      href={winner.featuredProject.demoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[#52525B] hover:text-[#18181B] font-mono font-medium inline-flex items-center gap-1.5 transition-colors py-1"
-                    >
-                      <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-                      <span>Demo walkthrough</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      {/* Playbook Breakdown Modal */}
+      <AccessibleModal
+        isOpen={Boolean(activePlaybook)}
+        onClose={() => setActivePlaybook(null)}
+        title={activePlaybook?.projectName || ''}
+        subtitle={activePlaybook?.program}
+        size="md"
+      >
+        {activePlaybook && (
+          <div className="space-y-4">
+            <p className="text-[13px] leading-[20px] text-[#52525B]">{activePlaybook.summary}</p>
+
+            <div className="p-4 rounded-[8px] bg-[#F7F7F9] space-y-1">
+              <div className="text-[12px] font-semibold text-[#18181B]">Why it stood out</div>
+              <p className="text-[13px] leading-[20px] text-[#52525B]">
+                “{activePlaybook.whyTheyWon}”
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[12px] font-semibold text-[#18181B]">Key execution choices</div>
+              <ul className="space-y-1.5">
+                {activePlaybook.architectureHighlights.map((pt, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2.5 text-[13px] text-[#52525B]"
+                  >
+                    <span className="w-5 h-5 rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[11px] font-semibold flex items-center justify-center flex-shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex items-center gap-3 pt-2 flex-wrap">
+              {activePlaybook.repoUrl && (
+                <a
+                  href={activePlaybook.repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] text-[#18181B] text-[12px] font-medium"
+                >
+                  <Github aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span>Inspect repo</span>
+                </a>
+              )}
+              {activePlaybook.demoUrl && (
+                <a
+                  href={activePlaybook.demoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] text-[#18181B] text-[12px] font-medium"
+                >
+                  <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span>Watch demo</span>
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </AccessibleModal>
     </div>
   );
 };
