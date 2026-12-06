@@ -167,8 +167,8 @@ export const SavedQueuePage: React.FC = () => {
 
         {/* Main Split Layout (309px Card Left + 611px Right) */}
         {filteredItems.length === 0 ? (
-          <div className="surface-panel p-10 sm:p-14 text-center space-y-4">
-            <div className="w-11 h-11 rounded-[8px] bg-white flex items-center justify-center text-[#52525B] mx-auto">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-10 sm:p-14 text-center space-y-4">
+            <div className="w-11 h-11 rounded-[8px] bg-[#F3F3F6] flex items-center justify-center text-[#52525B] mx-auto">
               <BookmarkCheck aria-hidden="true" className="w-5 h-5" />
             </div>
             <div className="space-y-1">
@@ -189,14 +189,14 @@ export const SavedQueuePage: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[309px_minmax(0,1fr)] gap-6 items-start">
-            {/* Direct OpportunityCard matching 03-saved.png */}
+            {/* Compact OpportunityCard (Article Variant2 58:1564) matching saved-v2.png */}
             <div className="min-w-0">
               {featuredEntry?.opportunity && (
-                <OpportunityCard opportunity={featuredEntry.opportunity} />
+                <OpportunityCard opportunity={featuredEntry.opportunity} variant="compact" />
               )}
             </div>
 
-            {/* Right Column: IN PREPARATION + Also in your shortlist */}
+            {/* Right Column: On-going + Also in your shortlist */}
             <div className="space-y-4 min-w-0">
               {featuredEntry?.opportunity && (() => {
                 const tasks = featuredEntry.workspace.tasks || [];
@@ -210,17 +210,17 @@ export const SavedQueuePage: React.FC = () => {
                 return (
                   <section className="surface-panel p-6 space-y-4">
                     <div>
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[11px] font-semibold uppercase tracking-[0.04em]">
-                        IN PREPARATION
+                      <span className="inline-flex items-center px-3 h-[34px] rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[12px] font-medium">
+                        On-going
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="font-display text-[20px] leading-[28px] font-normal text-[#18181B]">
+                      <h3 className="font-display text-[20px] leading-[30px] font-normal text-[#18181B]">
                         Make your next submission count
                       </h3>
                       <p className="text-[13px] leading-[20px] text-[#52525B]">
-                        Your {shortName} workspace is {pct}% ready. Start with your project summary, then review the judging criteria.
+                        Your {shortName} workspace is {pct}% ready. Continue with your project summary, then review the judging criteria.
                       </p>
                     </div>
 
@@ -231,7 +231,7 @@ export const SavedQueuePage: React.FC = () => {
                           style={{ width: `${Math.max(pct, 6)}%` }}
                         />
                       </div>
-                      <div className="text-[12px] text-[#52525B] tabular-nums">
+                      <div className="text-[11px] text-[#52525B] tabular-nums">
                         {doneTasks} of {totalTasks} preparation tasks complete
                       </div>
                     </div>
@@ -239,10 +239,9 @@ export const SavedQueuePage: React.FC = () => {
                     <div className="pt-1">
                       <Link
                         to={`/workspaces/${featuredEntry.opportunity.id}`}
-                        className="btn-tactile-primary inline-flex items-center gap-1.5 px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
+                        className="btn-tactile-primary inline-flex items-center px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium"
                       >
-                        <span>Continue preparation</span>
-                        <span aria-hidden="true">→</span>
+                        <span>Continue</span>
                       </Link>
                     </div>
                   </section>
@@ -264,7 +263,7 @@ export const SavedQueuePage: React.FC = () => {
                     return (
                       <div
                         key={workspace.id}
-                        className="surface-panel p-5 flex items-center justify-between gap-4"
+                        className="bg-[#FDFDFD] surface-article-interactive rounded-[8px] p-4 flex items-center justify-between gap-4 transition-colors duration-150"
                       >
                         <button
                           type="button"
@@ -272,17 +271,17 @@ export const SavedQueuePage: React.FC = () => {
                           onClick={() => setSelectedWorkspaceId(workspace.id)}
                           className="text-start min-w-0 flex-1 space-y-1 group"
                         >
-                          <div className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] group-hover:underline truncate">
+                          <div className="font-display text-[15px] leading-[23px] font-normal text-[#18181B] group-hover:underline truncate">
                             {opp.title}
                           </div>
-                          <div className="text-[12px] text-[#71717A]">
+                          <div className="text-[11px] text-[#52525B]">
                             {getShortMeta(opp.type, opp.tags)}
                           </div>
                         </button>
 
                         <Link
                           to={`/workspaces/${opp.id}`}
-                          className="px-3 h-[34px] rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B] text-[12px] font-medium inline-flex items-center flex-shrink-0 transition-colors"
+                          className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] text-[12px] font-medium inline-flex items-center flex-shrink-0 transition-colors"
                         >
                           {hasProgress ? 'In progress' : 'Not started'}
                         </Link>

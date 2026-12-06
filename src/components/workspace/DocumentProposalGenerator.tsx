@@ -123,17 +123,17 @@ The system employs an event-driven decoupled architecture:
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-5">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div
               aria-hidden="true"
-              className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#065F46] flex items-center justify-center flex-shrink-0"
+              className="w-9 h-9 rounded-[6px] bg-[#ECFDF5] text-[#065F46] flex items-center justify-center flex-shrink-0"
             >
-              <FileText className="w-5 h-5 stroke-[1.75]" />
+              <FileText className="w-4 h-4 stroke-[1.75]" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-[#18181B] tracking-tight">
+              <h3 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
                 Document & Proposal Generator
               </h3>
               <p className="text-xs text-[#52525B] mt-0.5 max-w-[60ch]">
@@ -146,10 +146,10 @@ The system employs an event-driven decoupled architecture:
             <button
               type="button"
               onClick={handleCopy}
-              className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 min-h-[38px]"
+              className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
             >
               {isCopied ? (
-                <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2.25]" />
+                <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#065F46] stroke-[2.25]" />
               ) : (
                 <Copy aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
               )}
@@ -158,7 +158,7 @@ The system employs an event-driven decoupled architecture:
             <button
               type="button"
               onClick={() => toast.success('Prepared document PDF')}
-              className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 min-h-[38px]"
+              className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5"
             >
               <Download aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               <span>Export PDF</span>
@@ -182,8 +182,10 @@ The system employs an event-driven decoupled architecture:
                 key={tab.id}
                 onClick={() => setDocType(tab.id as DocType)}
                 aria-pressed={isSelected}
-                className={`p-3 rounded-xl text-start transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[40px] ${
-                  isSelected ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary'
+                className={`px-3 h-[38px] rounded-[6px] text-start transition-colors ${
+                  isSelected
+                    ? 'bg-[#18181B] text-white font-semibold'
+                    : 'bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] font-medium'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -197,19 +199,19 @@ The system employs an event-driven decoupled architecture:
       </div>
 
       {/* Rendered Document View */}
-      <div className="surface-card p-6 sm:p-10 rounded-2xl space-y-5">
+      <div className="surface-card p-6 sm:p-10 rounded-[8px] space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
-          <h4 className="text-sm sm:text-base font-bold text-[#18181B]">
+          <h4 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
             {doc.title}
           </h4>
 
-          <div className="flex items-center gap-1 bg-[#F4F4F6] p-1 rounded-xl self-start sm:self-auto" role="group" aria-label="Document preview format">
+          <div className="flex items-center gap-1 bg-[#F3F3F6] p-1 rounded-[8px] self-start sm:self-auto" role="group" aria-label="Document preview format">
             <button
               type="button"
               onClick={() => setViewMode('formatted')}
               aria-pressed={viewMode === 'formatted'}
-              className={`px-3 py-1 rounded-lg text-xs font-medium min-h-[28px] ${
-                viewMode === 'formatted' ? 'bg-white text-[#18181B] font-semibold' : 'text-[#52525B]'
+              className={`px-3 h-[28px] rounded-[6px] text-xs font-medium transition-colors ${
+                viewMode === 'formatted' ? 'bg-white text-[#18181B] font-semibold' : 'text-[#52525B] hover:text-[#18181B]'
               }`}
             >
               Formatted
@@ -218,8 +220,8 @@ The system employs an event-driven decoupled architecture:
               type="button"
               onClick={() => setViewMode('markdown')}
               aria-pressed={viewMode === 'markdown'}
-              className={`px-3 py-1 rounded-lg text-xs font-medium min-h-[28px] ${
-                viewMode === 'markdown' ? 'bg-white text-[#18181B] font-semibold' : 'text-[#52525B]'
+              className={`px-3 h-[28px] rounded-[6px] text-xs font-medium transition-colors ${
+                viewMode === 'markdown' ? 'bg-white text-[#18181B] font-semibold' : 'text-[#52525B] hover:text-[#18181B]'
               }`}
             >
               Markdown
@@ -230,7 +232,7 @@ The system employs an event-driven decoupled architecture:
         {viewMode === 'formatted' ? (
           <MarkdownContent content={doc.content} />
         ) : (
-          <pre className="font-mono text-xs text-[#52525B] leading-relaxed whitespace-pre-wrap select-all bg-[#F4F4F6] p-4 rounded-xl">
+          <pre className="font-mono text-xs text-[#52525B] leading-relaxed whitespace-pre-wrap select-all bg-[#F7F7F9] p-4 rounded-[8px]">
             {doc.content}
           </pre>
         )}

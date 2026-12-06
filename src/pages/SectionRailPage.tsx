@@ -122,20 +122,31 @@ export const SectionRailPage: React.FC = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {sortedItems.map((opp) => {
-            const isMatched =
-              selectedInterests.length > 0 &&
-              opp.tags.some((tag) => selectedInterests.includes(tag));
-            return (
-              <OpportunityCard
-                key={opp.id}
-                opportunity={opp}
-                isMatched={isMatched}
-              />
-            );
-          })}
-        </div>
+        {sortedItems.length === 0 ? (
+          <div className="bg-[#FDFDFD] rounded-[8px] p-10 text-center space-y-3">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+              No matching opportunities in this track
+            </h2>
+            <p className="text-[13px] text-[#52525B]">
+              Select “All Tracks” above or explore another opportunity group.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            {sortedItems.map((opp) => {
+              const isMatched =
+                selectedInterests.length > 0 &&
+                opp.tags.some((tag) => selectedInterests.includes(tag));
+              return (
+                <OpportunityCard
+                  key={opp.id}
+                  opportunity={opp}
+                  isMatched={isMatched}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -17,18 +17,18 @@ export const ReminderTimeline: React.FC<ReminderTimelineProps> = ({
   isApplied,
 }) => {
   return (
-    <div className="surface-card p-6 rounded-2xl space-y-5">
+    <div className="surface-card p-6 rounded-[8px] space-y-5">
       {/* Header */}
       <div className="space-y-3.5 pb-1">
         <div className="flex items-start gap-3">
           <div
             aria-hidden="true"
-            className="w-9 h-9 rounded-xl bg-[#F4F4F6] flex items-center justify-center text-[#18181B] flex-shrink-0"
+            className="w-9 h-9 rounded-[6px] bg-[#F3F3F6] flex items-center justify-center text-[#18181B] flex-shrink-0"
           >
             <Bell className="w-4 h-4 stroke-[1.75]" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[17px] leading-[24px] font-normal text-[#18181B]">
               Reminder Schedule
             </h2>
             <p className="text-xs text-[#52525B] leading-relaxed mt-0.5">
@@ -41,8 +41,10 @@ export const ReminderTimeline: React.FC<ReminderTimelineProps> = ({
           type="button"
           onClick={onToggleReminders}
           aria-pressed={remindersEnabled}
-          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[38px] ${
-            remindersEnabled ? 'btn-tactile-primary' : 'btn-tactile-secondary'
+          className={`w-full inline-flex items-center justify-center gap-2 px-4 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+            remindersEnabled
+              ? 'btn-tactile-primary'
+              : 'bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B]'
           }`}
         >
           {remindersEnabled ? (
@@ -60,7 +62,7 @@ export const ReminderTimeline: React.FC<ReminderTimelineProps> = ({
       </div>
 
       {isApplied && (
-        <div className="p-3.5 rounded-xl bg-[#ECFDF5] text-xs text-[#065F46] font-medium flex items-start gap-2.5">
+        <div className="p-3.5 rounded-[8px] bg-[#ECFDF5] text-xs text-[#065F46] font-medium flex items-start gap-2.5">
           <CheckCircle2 aria-hidden="true" className="w-4 h-4 flex-shrink-0 stroke-[2] mt-0.5" />
           <span>Application submitted — upcoming deadline alerts cancelled.</span>
         </div>
@@ -75,28 +77,28 @@ export const ReminderTimeline: React.FC<ReminderTimelineProps> = ({
           if (isApplied || cp.status === 'cancelled') {
             nodeIcon = <XCircle aria-hidden="true" className="w-3.5 h-3.5 text-[#63636B] stroke-[1.75]" />;
             badge = (
-              <span className="inline-block text-[11px] font-medium text-[#63636B] bg-[#F4F4F6] px-2 py-0.5 rounded">
+              <span className="inline-block text-[11px] font-medium text-[#63636B] bg-[#F3F3F6] px-2 py-0.5 rounded-[6px]">
                 Cancelled
               </span>
             );
           } else if (cp.status === 'passed_before_save') {
             nodeIcon = <Clock aria-hidden="true" className="w-3.5 h-3.5 text-[#63636B] stroke-[1.75]" />;
             badge = (
-              <span className="inline-block text-[11px] font-medium text-[#63636B] bg-[#F4F4F6] px-2 py-0.5 rounded">
+              <span className="inline-block text-[11px] font-medium text-[#63636B] bg-[#F3F3F6] px-2 py-0.5 rounded-[6px]">
                 Passed before save
               </span>
             );
           } else if (cp.status === 'sent') {
-            nodeIcon = <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2]" />;
+            nodeIcon = <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5 text-[#065F46] stroke-[2]" />;
             badge = (
-              <span className="inline-block text-[11px] font-semibold text-[#065F46] bg-[#ECFDF5] px-2 py-0.5 rounded font-mono">
+              <span className="inline-block text-[11px] font-semibold text-[#065F46] bg-[#ECFDF5] px-2 py-0.5 rounded-[6px] font-mono">
                 Sent
               </span>
             );
           } else {
             nodeIcon = <Clock aria-hidden="true" className="w-3.5 h-3.5 text-[#18181B] stroke-[1.75]" />;
             badge = (
-              <span className="inline-block text-[11px] font-medium text-[#18181B] bg-[#F4F4F6] px-2 py-0.5 rounded tabular-nums font-mono">
+              <span className="inline-block text-[11px] font-medium text-[#18181B] bg-[#F3F3F6] px-2 py-0.5 rounded-[6px] tabular-nums font-mono">
                 {formatEventDate(cp.targetDate)}
               </span>
             );

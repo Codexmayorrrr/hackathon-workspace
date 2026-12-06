@@ -9,11 +9,11 @@ import {
   Edit3,
   Sparkles,
   ArrowRight,
-  Search,
 } from 'lucide-react';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { VaultCategory, VaultItem, ApplicationRequirement } from '../../types';
 import { AccessibleModal } from '../ui/AccessibleModal';
+import { SearchIcon } from '../ui/FigmaIcons';
 import { toast } from 'sonner';
 
 interface ReusableVaultModalProps {
@@ -170,7 +170,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs font-semibold w-full sm:w-auto min-h-[40px]"
+            className="btn-tactile-primary px-5 h-[34px] rounded-[6px] text-[12px] font-medium w-full sm:w-auto"
           >
             Done
           </button>
@@ -180,7 +180,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
       <div className="space-y-5">
         {/* Target Requirement Destination Banner */}
         {targetRequirement && (
-          <div className="p-3.5 rounded-xl bg-[#18181B] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div className="p-3.5 rounded-[8px] bg-[#18181B] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <Sparkles aria-hidden="true" className="w-4 h-4 text-[#DECAFF] stroke-[2] flex-shrink-0" />
               <span className="truncate">
@@ -203,7 +203,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
           <label htmlFor="vault-search" className="sr-only">
             Search reusable vault snippets
           </label>
-          <Search aria-hidden="true" className="w-4 h-4 text-[#63636B] absolute start-3.5 top-1/2 -translate-y-1/2 stroke-[1.75] pointer-events-none" />
+          <SearchIcon className="w-3.5 h-3.5 text-[#8C8C95] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id="vault-search"
             type="search"
@@ -213,8 +213,8 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
             spellCheck={false}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search snippets by title or keyword…"
-            className="field-surface w-full rounded-xl ps-10 pe-16 py-2.5 text-base sm:text-sm"
+            placeholder="Search your vault for saved templates"
+            className="field-surface w-full rounded-[6px] ps-8 pe-16 h-[34px] text-base sm:text-[12px] font-medium placeholder:text-[#8C8C95]"
           />
           {searchQuery && (
             <button
@@ -234,8 +234,10 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
               type="button"
               onClick={() => setSelectedCategory('all')}
               aria-pressed={selectedCategory === 'all'}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium min-h-[34px] ${
-                selectedCategory === 'all' ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary'
+              className={`px-3 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                selectedCategory === 'all'
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F3F3F6] text-[#52525B] hover:bg-[#EBEBEB] hover:text-[#18181B]'
               }`}
             >
               All ({vaultItems.length})
@@ -246,8 +248,10 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                 key={catKey}
                 onClick={() => setSelectedCategory(catKey)}
                 aria-pressed={selectedCategory === catKey}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium min-h-[34px] ${
-                  selectedCategory === catKey ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary'
+                className={`px-3 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                  selectedCategory === catKey
+                    ? 'bg-[#18181B] text-white'
+                    : 'bg-[#F3F3F6] text-[#52525B] hover:bg-[#EBEBEB] hover:text-[#18181B]'
                 }`}
               >
                 {label}
@@ -265,7 +269,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                 setFormCategory(selectedCategory === 'all' ? 'bio' : (selectedCategory as VaultCategory));
                 setIsAddingNew(true);
               }}
-              className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 flex-shrink-0 min-h-[38px]"
+              className="btn-tactile-primary px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center justify-center gap-1.5 flex-shrink-0"
             >
               <Plus aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               <span>Add snippet</span>
@@ -280,11 +284,11 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
             onSubmit={handleSaveNew}
-            className="p-5 rounded-2xl bg-[#F4F4F6] space-y-4"
+            className="p-5 rounded-[8px] bg-[#FDFDFD] border border-[#E8E8ED] space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#18181B] flex items-center gap-2">
-                <Sparkles aria-hidden="true" className="w-4 h-4 text-amber-700 stroke-[1.75]" />
+              <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] flex items-center gap-2">
+                <Sparkles aria-hidden="true" className="w-4 h-4 text-[#3B0764] stroke-[1.75]" />
                 <span>{editingId ? 'Edit snippet' : 'Add new snippet'}</span>
               </h3>
               <button
@@ -307,7 +311,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                   placeholder="e.g., Short founder bio"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
-                  className="field-surface bg-white w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm"
+                  className="field-surface-white w-full rounded-[8px] px-3.5 h-[42px] text-base sm:text-[13px]"
                   required
                 />
               </div>
@@ -320,7 +324,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                   id="vault-item-category"
                   value={formCategory}
                   onChange={(e) => setFormCategory(e.target.value as VaultCategory)}
-                  className="field-surface bg-white w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm"
+                  className="field-surface-white w-full rounded-[8px] px-3.5 h-[42px] text-base sm:text-[13px]"
                 >
                   {Object.entries(CATEGORY_LABELS).map(([catKey, label]) => (
                     <option key={catKey} value={catKey}>
@@ -346,7 +350,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                 placeholder="Write or paste reusable text..."
                 value={formContent}
                 onChange={(e) => setFormContent(e.target.value)}
-                className="field-surface bg-white w-full rounded-xl p-3.5 text-base sm:text-sm leading-relaxed"
+                className="field-surface-white w-full rounded-[8px] p-3.5 text-base sm:text-[13px] leading-relaxed"
                 required
               />
             </div>
@@ -355,13 +359,13 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAddingNew(false)}
-                className="btn-tactile-secondary bg-white px-4 py-2 rounded-xl text-xs font-medium min-h-[38px]"
+                className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-4 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold min-h-[38px]"
+                className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
               >
                 {editingId ? 'Save changes' : 'Save snippet'}
               </button>
@@ -372,7 +376,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
         {/* Vault Items List */}
         <div className="space-y-3">
           {filteredItems.length === 0 ? (
-            <div className="p-8 rounded-2xl bg-[#F4F4F6] text-center space-y-3">
+            <div className="p-8 rounded-[8px] bg-[#F7F7F9] text-center space-y-3">
               {searchQuery ? (
                 <>
                   <div className="space-y-1">
@@ -386,7 +390,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="btn-tactile-secondary bg-white px-4 py-2 rounded-xl text-xs font-medium"
+                    className="bg-white hover:bg-[#F3F3F6] text-[#18181B] px-4 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors"
                   >
                     Clear filter
                   </button>
@@ -408,7 +412,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                       setFormCategory(selectedCategory === 'all' ? 'bio' : (selectedCategory as VaultCategory));
                       setIsAddingNew(true);
                     }}
-                    className="btn-tactile-secondary bg-white px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5"
+                    className="bg-white hover:bg-[#F3F3F6] text-[#18181B] px-4 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors"
                   >
                     <Plus aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                     <span>Add snippet</span>
@@ -425,14 +429,14 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="p-4 rounded-2xl bg-[#F4F4F6] space-y-2.5"
+                  className="p-4 rounded-[8px] bg-[#F7F7F9] space-y-2.5"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm font-semibold text-[#18181B]">
+                      <h3 className="font-display text-[15px] leading-[22px] font-normal text-[#18181B]">
                         {item.title}
                       </h3>
-                      <span className="text-[11px] px-2 py-0.5 rounded-md bg-white text-[#52525B] font-medium">
+                      <span className="text-[11px] px-2 py-0.5 rounded-[6px] bg-white text-[#52525B] font-medium">
                         {CATEGORY_LABELS[item.category]}
                       </span>
                       <span className="text-xs font-mono text-[#52525B] tabular-nums">
@@ -440,7 +444,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                       </span>
                       {maxWords && (
                         <span
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-[6px] ${
                             fits ? 'bg-[#ECFDF5] text-[#065F46]' : 'bg-[#FEF3C7] text-[#92400E]'
                           }`}
                         >
@@ -455,7 +459,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleInsert(item)}
-                          className="btn-tactile-primary ps-3.5 pe-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 min-h-[36px]"
+                          className="btn-tactile-primary px-3 h-[32px] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5"
                         >
                           <span>Insert</span>
                           <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100" />
@@ -465,12 +469,12 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy(item)}
-                        className="btn-tactile-secondary bg-white w-9 h-9 rounded-xl flex items-center justify-center"
+                        className="bg-white hover:bg-[#EFEFF2] text-[#18181B] w-8 h-8 rounded-[6px] flex items-center justify-center transition-colors"
                         title={`Copy "${item.title}"`}
                         aria-label={`Copy "${item.title}"`}
                       >
                         {copiedId === item.id ? (
-                          <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2.25]" />
+                          <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#065F46] stroke-[2.25]" />
                         ) : (
                           <Copy aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
                         )}
@@ -479,7 +483,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                       <button
                         type="button"
                         onClick={() => startEdit(item)}
-                        className="btn-tactile-secondary bg-white w-9 h-9 rounded-xl flex items-center justify-center"
+                        className="bg-white hover:bg-[#EFEFF2] text-[#18181B] w-8 h-8 rounded-[6px] flex items-center justify-center transition-colors"
                         title={`Edit "${item.title}"`}
                         aria-label={`Edit "${item.title}"`}
                       >
@@ -489,7 +493,7 @@ export const ReusableVaultModal: React.FC<ReusableVaultModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteWithUndo(item)}
-                        className="btn-tactile-secondary bg-white w-9 h-9 rounded-xl flex items-center justify-center text-rose-700 hover:bg-rose-50"
+                        className="bg-white hover:bg-rose-50 w-8 h-8 rounded-[6px] flex items-center justify-center text-rose-700 transition-colors"
                         title={`Delete "${item.title}"`}
                         aria-label={`Delete "${item.title}"`}
                       >

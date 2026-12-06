@@ -11,7 +11,11 @@
       "panel": { "value": "#F7F7F9", "type": "color", "description": "KPI cards, forms, checklists, template containers" },
       "article": { "value": "#FDFDFD", "type": "color", "description": "Discovery article cards and spotlight heroes" },
       "secondary": { "value": "#EFEFF2", "type": "color", "description": "Buttons and track filter pills" },
-      "sidebar": { "value": "#EAEAEF", "type": "color", "description": "Persistent 240px navigation sidebar" },
+      "sidebar": { "value": "#FDFDFD", "type": "color", "description": "Persistent 240px / 80px navigation sidebar" },
+      "sidebar-active": { "value": "#F2F2F2", "type": "color", "description": "Active sidebar item and footer pill fill" },
+      "sidebar-hover": { "value": "#EBEBEB", "type": "color", "description": "Hover sidebar item fill" },
+      "calendar-google": { "value": "#3B0764", "type": "color", "description": "Google Calendar connected card background" },
+      "calendar-outlook": { "value": "#065F46", "type": "color", "description": "Outlook Calendar connected card background" },
       "callout": { "value": "#F5F0FB", "type": "color", "description": "Soft lavender guidance and action strips" },
       "hover": { "value": "#E5E5EA", "type": "color", "description": "Hover state for secondary controls" },
       "active": { "value": "#DCDCE2", "type": "color", "description": "Active press state" }

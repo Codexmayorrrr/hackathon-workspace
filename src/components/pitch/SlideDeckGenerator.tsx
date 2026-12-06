@@ -180,17 +180,17 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner & Ready-Made Templates */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-6">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div
               aria-hidden="true"
-              className="w-10 h-10 rounded-xl bg-[#EFE6FF] text-[#3B0764] flex items-center justify-center flex-shrink-0"
+              className="w-9 h-9 rounded-[6px] bg-[#F3E8FF] text-[#3B0764] flex items-center justify-center flex-shrink-0"
             >
-              <Presentation className="w-5 h-5 stroke-[1.75]" />
+              <Presentation className="w-4 h-4 stroke-[1.75]" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-[#18181B] tracking-tight">
+              <h3 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
                 Pitch Deck Builder & Templates
               </h3>
               <p className="text-xs text-[#52525B] mt-0.5 max-w-[60ch]">
@@ -203,7 +203,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
             <button
               type="button"
               onClick={onLaunchCoach}
-              className="btn-tactile-primary px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 flex-shrink-0 min-h-[40px]"
+              className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center justify-center gap-2 flex-shrink-0"
             >
               <Play aria-hidden="true" className="w-3.5 h-3.5 fill-white" />
               <span>Open presentation coach</span>
@@ -236,10 +236,10 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
                   key={tpl.id}
                   onClick={() => handleSelectTemplate(tpl.id)}
                   aria-pressed={isSelected}
-                  className={`text-start p-4 rounded-xl transition-[transform,background-color] duration-150 active:scale-[0.97] space-y-2 min-w-0 ${
+                  className={`text-start p-4 rounded-[8px] transition-colors space-y-2 min-w-0 ${
                     isSelected
-                      ? 'bg-[#EFE6FF]'
-                      : 'bg-[#EFEFF2] hover:bg-[#E5E5EA]'
+                      ? 'bg-[#F3E8FF]'
+                      : 'bg-[#F7F7F9] hover:bg-[#EBEBEB]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -351,7 +351,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
         </div>
 
         {/* Slide Canvas (1:1 horizontal swipe gesture with velocity release & edge rubber-banding) */}
-        <div className="overflow-hidden rounded-2xl">
+        <div className="overflow-hidden rounded-[8px]">
           <motion.div
             drag="x"
             dragDirectionLock
@@ -363,7 +363,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
             dragMomentum={false}
             onDragEnd={handleSlideDragEnd}
             style={{ x: slideDragX, opacity: slideDragOpacity }}
-            className="surface-card min-h-[340px] sm:aspect-[16/9] w-full rounded-2xl p-6 sm:p-10 lg:p-14 flex flex-col justify-between relative touch-pan-y select-none sm:select-text cursor-grab active:cursor-grabbing"
+            className="surface-card min-h-[340px] sm:aspect-[16/9] w-full rounded-[8px] p-6 sm:p-10 lg:p-14 flex flex-col justify-between relative touch-pan-y select-none sm:select-text cursor-grab active:cursor-grabbing"
           >
             <div className="flex items-start justify-between gap-4 text-xs text-[#63636B]">
               <span className="font-medium text-xs min-w-0">
@@ -377,7 +377,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
             {/* Center Slide Body */}
             <div className="my-auto py-4 space-y-5 max-w-3xl">
               <div className="space-y-2">
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#18181B] tracking-tight leading-tight">
+                <h3 className="font-display text-[24px] sm:text-[30px] lg:text-[34px] leading-[1.2] font-normal text-[#18181B]">
                   {currentSlide.title}
                 </h3>
                 <p className="text-sm sm:text-base text-[#52525B] font-medium leading-relaxed">
@@ -398,7 +398,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
 
               {currentSlide.layoutType === 'problem_solution' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  <div className="p-4 sm:p-5 rounded-xl bg-[#F4F4F6] space-y-2">
+                  <div className="p-4 sm:p-5 rounded-[8px] bg-[#F7F7F9] space-y-2">
                     <span className="text-xs font-semibold text-rose-800 block">
                       Core Friction
                     </span>
@@ -413,7 +413,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
                   </div>
 
                   {currentSlide.metricCallout && (
-                    <div className="p-4 sm:p-5 rounded-xl bg-[#F4F4F6] flex flex-col justify-center space-y-1">
+                    <div className="p-4 sm:p-5 rounded-[8px] bg-[#F7F7F9] flex flex-col justify-center space-y-1">
                       <span className="text-3xl sm:text-4xl font-bold text-[#18181B] font-mono tracking-tight tabular-nums">
                         {currentSlide.metricCallout.value}
                       </span>
@@ -430,7 +430,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
                   {currentSlide.bullets.map((b, i) => {
                     const [label, desc] = b.split(': ');
                     return (
-                      <div key={i} className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
+                      <div key={i} className="p-4 rounded-[8px] bg-[#F7F7F9] space-y-1">
                         <span className="text-xs font-bold text-[#18181B] block">{label}</span>
                         <p className="text-xs text-[#52525B] leading-snug">{desc || b}</p>
                       </div>
@@ -442,7 +442,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
               {currentSlide.layoutType === 'market_tam' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   {currentSlide.metricCallout && (
-                    <div className="p-5 rounded-xl bg-[#ECFDF5] flex flex-col justify-center space-y-1">
+                    <div className="p-5 rounded-[8px] bg-[#ECFDF5] flex flex-col justify-center space-y-1">
                       <span className="text-4xl sm:text-5xl font-bold text-[#065F46] font-mono tracking-tight tabular-nums">
                         {currentSlide.metricCallout.value}
                       </span>
@@ -452,14 +452,14 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
                     </div>
                   )}
 
-                  <div className="p-5 rounded-xl bg-[#F4F4F6] space-y-2">
+                  <div className="p-5 rounded-[8px] bg-[#F7F7F9] space-y-2">
                     <span className="text-xs font-semibold text-[#18181B] block">
                       Key Breakdown
                     </span>
                     <ul className="space-y-1.5 text-xs text-[#52525B]">
                       {currentSlide.bullets.map((b, i) => (
                         <li key={i} className="flex items-start gap-2">
-                          <span aria-hidden="true" className="text-emerald-700 font-bold">•</span>
+                          <span aria-hidden="true" className="text-[#065F46] font-bold">•</span>
                           <span>{b}</span>
                         </li>
                       ))}
@@ -471,8 +471,8 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
               {(currentSlide.layoutType === 'demo_flow' || currentSlide.layoutType === 'team_roadmap') && (
                 <div className="space-y-2.5 pt-2">
                   {currentSlide.bullets.map((b, i) => (
-                    <div key={i} className="p-3 rounded-xl bg-[#F4F4F6] flex items-center gap-3 text-xs sm:text-sm text-[#18181B]">
-                      <span className="w-6 h-6 rounded-lg bg-white flex items-center justify-center font-mono font-bold text-xs text-[#18181B] flex-shrink-0">
+                    <div key={i} className="p-3 rounded-[8px] bg-[#F7F7F9] flex items-center gap-3 text-xs sm:text-sm text-[#18181B]">
+                      <span className="w-6 h-6 rounded-[6px] bg-white flex items-center justify-center font-mono font-bold text-xs text-[#18181B] flex-shrink-0">
                         {i + 1}
                       </span>
                       <span>{b}</span>
@@ -496,7 +496,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
               type="button"
               onClick={handlePrevSlide}
               disabled={currentSlideIndex === 0}
-              className="w-11 h-11 rounded-xl btn-tactile-secondary flex items-center justify-center disabled:opacity-35 disabled:pointer-events-none"
+              className="w-9 h-9 rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] flex items-center justify-center disabled:opacity-35 disabled:pointer-events-none transition-colors"
               title="Previous slide"
               aria-label="Previous slide"
             >
@@ -506,7 +506,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
               type="button"
               onClick={handleNextSlide}
               disabled={currentSlideIndex === slides.length - 1}
-              className="w-11 h-11 rounded-xl btn-tactile-secondary flex items-center justify-center disabled:opacity-35 disabled:pointer-events-none"
+              className="w-9 h-9 rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] flex items-center justify-center disabled:opacity-35 disabled:pointer-events-none transition-colors"
               title="Next slide"
               aria-label="Next slide"
             >
@@ -521,7 +521,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
             <button
               type="button"
               onClick={() => toast.success(`Prepared PDF / PPTX export for "${slideDeck.title}"`)}
-              className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-2 min-h-[40px]"
+              className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-2 transition-colors"
             >
               <Download aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
               <span>Export PDF / PPTX</span>
@@ -531,7 +531,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
               <button
                 type="button"
                 onClick={onLaunchCoach}
-                className="btn-tactile-primary px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 min-h-[40px]"
+                className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-2"
               >
                 <Play aria-hidden="true" className="w-3.5 h-3.5 fill-white" />
                 <span>Rehearse pitch</span>
@@ -541,7 +541,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
         </div>
 
         {/* Attached Slide Talk Script Box */}
-        <div className="surface-card p-5 rounded-2xl space-y-2.5">
+        <div className="surface-card p-5 rounded-[8px] space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs font-semibold text-[#18181B] flex items-center gap-2">
               <Code2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />

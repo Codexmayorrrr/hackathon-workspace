@@ -91,7 +91,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
           <button
             type="submit"
             form="banner-editor-form"
-            className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[40px]"
+            className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5"
           >
             <Sparkles aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
             <span>Save banner</span>
@@ -101,7 +101,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
     >
       <form id="banner-editor-form" onSubmit={handleSave} className="space-y-5">
         {/* Live Preview */}
-        <div className="rounded-xl overflow-hidden bg-[#F4F4F6]">
+        <div className="rounded-[8px] overflow-hidden bg-[#F7F7F9]">
           <EventBanner
             title={opportunity.title}
             type={opportunity.type}
@@ -127,10 +127,10 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
                   type="button"
                   onClick={() => setBannerTheme(themeKey)}
                   aria-pressed={isSelected}
-                  className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs transition-colors min-h-[40px] active:scale-[0.96] ${
+                  className={`flex items-center gap-2 px-3 h-[38px] rounded-[6px] text-[12px] transition-colors active:scale-[0.96] ${
                     isSelected
                       ? 'bg-[#18181B] text-white font-semibold'
-                      : 'bg-[#F4F4F6] text-[#18181B] font-medium hover:bg-[#EAEAEF]'
+                      : 'bg-[#F3F3F6] text-[#18181B] font-medium hover:bg-[#EBEBEB]'
                   }`}
                 >
                   <span
@@ -161,10 +161,10 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
                   type="button"
                   onClick={() => setBannerUrl(preset.url)}
                   aria-pressed={isSelected}
-                  className={`px-3 py-1.5 rounded-xl text-xs transition-colors min-h-[36px] active:scale-[0.96] ${
+                  className={`px-3 h-[34px] rounded-[6px] text-[12px] transition-colors active:scale-[0.96] ${
                     isSelected
-                      ? 'bg-[#EFE6FF] text-[#3B0764] font-semibold'
-                      : 'bg-[#F4F4F6] text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#EAEAEF]'
+                      ? 'bg-[#F3E8FF] text-[#3B0764] font-semibold'
+                      : 'bg-[#F3F3F6] text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#EBEBEB]'
                   }`}
                 >
                   {preset.label}
@@ -185,7 +185,7 @@ export const BannerEditorModal: React.FC<BannerEditorModalProps> = ({
             value={bannerUrl}
             onChange={(e) => setBannerUrl(e.target.value)}
             placeholder="https://example.com/banner.jpg"
-            className="field-surface w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm"
+            className="field-surface-white w-full rounded-[8px] px-3.5 h-[44px] text-base sm:text-[13px]"
           />
         </div>
       </form>

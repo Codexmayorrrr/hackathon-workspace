@@ -85,7 +85,7 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs font-semibold min-h-[40px]"
+            className="btn-tactile-primary px-5 h-[34px] rounded-[6px] text-[12px] font-medium"
           >
             Done
           </button>
@@ -96,7 +96,7 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
         {/* Core Sections */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-[#18181B]">
+            <h3 className="font-display text-[15px] leading-[22px] font-normal text-[#18181B]">
               Core sections
             </h3>
             <span className="text-xs text-[#63636B] font-mono">Always visible</span>
@@ -106,7 +106,7 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
             {coreSections.map((section) => (
               <div
                 key={section.id}
-                className="p-3.5 rounded-xl bg-[#F4F4F6] flex items-center justify-between gap-2.5"
+                className="p-3.5 rounded-[8px] bg-[#F7F7F9] flex items-center justify-between gap-2.5"
               >
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-xs font-semibold text-[#18181B] truncate">{section.label}</p>
@@ -125,7 +125,7 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
 
         {/* Optional Sections */}
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-[#18181B]">
+          <h3 className="font-display text-[15px] leading-[22px] font-normal text-[#18181B]">
             Optional sections
           </h3>
 
@@ -141,10 +141,10 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
                   aria-checked={isEnabled}
                   aria-label={`${section.label}: ${section.description}`}
                   onClick={() => handleToggle(section.id)}
-                  className={`w-full p-3.5 rounded-xl flex items-center justify-between gap-4 text-start transition-[transform,background-color] duration-150 active:scale-[0.99] ${
+                  className={`w-full p-3.5 rounded-[8px] flex items-center justify-between gap-4 text-start transition-[transform,background-color] duration-150 active:scale-[0.99] ${
                     isEnabled
-                      ? 'bg-[#EFEFF2] hover:bg-[#E6E6EB]'
-                      : 'bg-[#F8F8FA] hover:bg-[#EFEFF2]'
+                      ? 'bg-[#F2F2F2] hover:bg-[#EBEBEB]'
+                      : 'bg-[#F7F7F9] hover:bg-[#EBEBEB]'
                   }`}
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
@@ -153,7 +153,7 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
                         {section.label}
                       </span>
                       {isEnabled && (
-                        <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#ECFDF5] text-[#065F46]">
+                        <span className="px-2 py-0.5 rounded-[6px] text-[11px] font-semibold bg-[#ECFDF5] text-[#065F46]">
                           Active
                         </span>
                       )}
@@ -188,7 +188,7 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
         </div>
 
         {/* Data Safety Notice */}
-        <div className="p-3.5 rounded-xl bg-[#F4F4F6] flex items-start gap-2.5 text-xs text-[#52525B]">
+        <div className="p-3.5 rounded-[8px] bg-[#F5F0FB] flex items-start gap-2.5 text-xs text-[#52525B]">
           <ShieldCheck aria-hidden="true" className="w-4 h-4 text-[#18181B] flex-shrink-0 mt-0.5 stroke-[1.75]" />
           <p className="leading-relaxed text-pretty">
             <strong className="text-[#18181B]">Your work stays intact:</strong> Hiding a section never deletes existing drafts, tasks, or documents. Re-enabling restores them immediately.

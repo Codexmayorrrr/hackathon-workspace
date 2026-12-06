@@ -50,7 +50,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
   description,
   subtitle,
   icon,
-  iconToneClass = 'bg-[#F4F4F6] text-[#18181B]',
+  iconToneClass = 'bg-[#F3F3F6] text-[#18181B]',
   headerRight,
   footer,
   closeLabel = 'Close dialog',
@@ -253,7 +253,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
                   : { opacity: 0, scale: 0.97, y: 4, transition: exitTransition }
               }
               style={{ transformOrigin: isMobileSheet ? 'bottom center' : 'center' }}
-              className="w-full bg-white rounded-t-[24px] sm:rounded-3xl relative max-h-[90dvh] sm:max-h-[92dvh] flex flex-col overflow-hidden focus-visible:outline-none"
+              className="w-full bg-[#FFFFFF] rounded-t-[20px] sm:rounded-[12px] relative max-h-[90dvh] sm:max-h-[92dvh] flex flex-col overflow-hidden focus-visible:outline-none"
             >
               {/* Drag Grabber + Pinned Sheet Header */}
               <div
@@ -273,7 +273,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
                   aria-hidden="true"
                   className="sm:hidden h-8 w-full flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing"
                 >
-                  <span className="w-9 h-1 rounded-full bg-neutral-300" />
+                  <span className="w-9 h-1 rounded-full bg-[#D4D4D8]" />
                 </div>
 
                 {title && (
@@ -282,7 +282,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
                       {icon && (
                         <div
                           aria-hidden="true"
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${iconToneClass}`}
+                          className={`w-9 h-9 rounded-[8px] flex items-center justify-center flex-shrink-0 ${iconToneClass}`}
                         >
                           {icon}
                         </div>
@@ -290,7 +290,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
                       <div className="min-w-0 flex-1">
                         <h2
                           id={titleId}
-                          className="text-base sm:text-lg font-semibold text-[#18181B] leading-snug text-balance"
+                          className="font-display text-[18px] sm:text-[20px] leading-[27px] font-normal text-[#18181B] text-balance"
                         >
                           {title}
                         </h2>
@@ -312,7 +312,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
                         data-sheet-close
                         onClick={() => onCloseRef.current()}
                         aria-label={closeLabel}
-                        className="relative w-9 h-9 rounded-xl btn-tactile-ghost flex items-center justify-center flex-shrink-0 before:content-[''] before:absolute before:-inset-1"
+                        className="relative w-9 h-9 rounded-[6px] btn-tactile-ghost hover:bg-[#EBEBEB] flex items-center justify-center flex-shrink-0 before:content-[''] before:absolute before:-inset-1"
                       >
                         <X aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
                       </button>
@@ -336,7 +336,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
 
               {/* Pinned Safe-Area Action Footer */}
               {footer && (
-                <div className="flex-shrink-0 bg-[#FAFAFC] px-4 sm:px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:py-4">
+                <div className="flex-shrink-0 bg-[#FDFDFD] border-t border-[#F0F0F2] px-4 sm:px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:py-4">
                   {footer}
                 </div>
               )}

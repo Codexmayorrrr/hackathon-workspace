@@ -21,19 +21,19 @@ export const PitchDocumentsSection: React.FC<PitchDocumentsSectionProps> = ({
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Section Sub-nav Header */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               Pitch & Documentation Studio
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed max-w-[65ch]">
+            <p className="text-[13px] text-[#52525B] leading-relaxed max-w-[65ch]">
               Generate interactive pitch decks with live rehearsal timing and draft structured proposals with budget breakdowns.
             </p>
           </div>
 
           <div
-            className="flex items-center gap-1 bg-[#F4F4F6] p-1 rounded-xl self-start lg:self-auto flex-wrap"
+            className="flex items-center gap-1 bg-[#F3F3F6] p-1 rounded-[8px] self-start lg:self-auto flex-wrap"
             role="group"
             aria-label="Document mode"
           >
@@ -41,10 +41,10 @@ export const PitchDocumentsSection: React.FC<PitchDocumentsSectionProps> = ({
               type="button"
               onClick={() => setActiveSubTab('slides')}
               aria-pressed={activeSubTab === 'slides'}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[34px] ${
+              className={`flex items-center gap-2 px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
                 activeSubTab === 'slides'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] hover:text-[#18181B]'
+                  ? 'bg-[#18181B] text-white'
+                  : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
               }`}
             >
               <Presentation aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
@@ -55,10 +55,10 @@ export const PitchDocumentsSection: React.FC<PitchDocumentsSectionProps> = ({
               type="button"
               onClick={() => setActiveSubTab('proposals')}
               aria-pressed={activeSubTab === 'proposals'}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[34px] ${
+              className={`flex items-center gap-2 px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
                 activeSubTab === 'proposals'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] hover:text-[#18181B]'
+                  ? 'bg-[#18181B] text-white'
+                  : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
               }`}
             >
               <FileText aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />

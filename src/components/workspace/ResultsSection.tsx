@@ -70,19 +70,19 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Header Card */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               Results & Outcomes
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+            <p className="text-[13px] text-[#52525B] leading-relaxed">
               Log your final decision status, evaluator critique, and confirmed prizes or grant capital.
             </p>
           </div>
 
           <div className="flex items-center self-start sm:self-auto flex-shrink-0">
-            <span className="text-xs font-mono font-semibold text-[#18181B] tabular-nums px-3.5 py-2 rounded-xl bg-[#F4F4F6] whitespace-nowrap">
+            <span className="text-xs font-mono font-semibold text-[#18181B] tabular-nums px-3.5 py-2 rounded-[6px] bg-[#F3F3F6] whitespace-nowrap">
               Prize pool: {opportunity.prizePool}
             </span>
           </div>
@@ -90,8 +90,8 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
       </div>
 
       {/* OUTCOME STATUS PICKER */}
-      <div className="surface-card p-6 rounded-2xl space-y-4">
-        <h3 className="text-base font-semibold text-[#18181B]">
+      <div className="surface-card p-6 rounded-[8px] space-y-4">
+        <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
           Current Decision Status
         </h3>
 
@@ -106,15 +106,15 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
                 key={opt.id}
                 onClick={() => handleOutcomeChange(opt.id)}
                 aria-pressed={isSelected}
-                className={`p-4 rounded-xl flex items-center gap-3 transition-[transform,background-color,color] duration-150 text-start active:scale-[0.97] ${
+                className={`p-4 rounded-[8px] flex items-center gap-3 transition-colors text-start ${
                   isSelected
                     ? 'bg-[#18181B] text-white font-semibold'
-                    : 'bg-[#F4F4F6] hover:bg-[#EBECEF] text-[#18181B]'
+                    : 'bg-[#F7F7F9] hover:bg-[#EBEBEB] text-[#18181B]'
                 }`}
               >
                 <div
                   aria-hidden="true"
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                  className={`w-8 h-8 rounded-[6px] flex items-center justify-center flex-shrink-0 ${
                     isSelected ? 'bg-white/20 text-white' : opt.color
                   }`}
                 >
@@ -132,13 +132,13 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
 
       {/* PRIZE OR CAPITAL WON */}
       <div
-        className={`surface-card p-6 rounded-2xl space-y-3 ${
+        className={`surface-card p-6 rounded-[8px] space-y-3 ${
           isPositiveOutcome ? 'bg-[#ECFDF5]/60' : ''
         }`}
       >
         <label
           htmlFor="results-prize-input"
-          className="text-base font-semibold text-[#18181B] flex items-center gap-1.5"
+          className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] flex items-center gap-1.5"
         >
           <DollarSign aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[1.75]" />
           <span>Award & Prize Details</span>
@@ -152,7 +152,7 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
             onChange={(e) => setPrizeWon(e.target.value)}
             onBlur={handlePrizeBlur}
             placeholder="e.g. $15,000 USD 1st Place + Paystack Dedicated Bounty Track"
-            className="field-surface w-full rounded-xl px-4 py-2.5 text-base sm:text-sm font-medium"
+            className="field-surface-white w-full rounded-[8px] px-4 h-[44px] text-base sm:text-[13px] font-medium"
           />
           <p className="text-xs text-[#52525B]">
             Recorded outcomes are saved locally to this opportunity workspace.
@@ -162,10 +162,10 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
 
       {/* EVALUATOR FEEDBACK & RETROSPECTIVE */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="surface-card p-6 rounded-2xl space-y-3">
+        <div className="surface-card p-6 rounded-[8px] space-y-3">
           <label
             htmlFor="results-feedback-textarea"
-            className="text-sm font-semibold text-[#18181B] flex items-center gap-1.5"
+            className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] flex items-center gap-1.5"
           >
             <MessageSquare aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[1.75]" />
             <span>Judge & Evaluator Feedback</span>
@@ -177,14 +177,14 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
             onBlur={handleFeedbackBlur}
             rows={5}
             placeholder="Log specific feedback received during Q&A, review scoring, or email responses..."
-            className="field-surface w-full rounded-xl p-3.5 text-base sm:text-xs leading-relaxed"
+            className="field-surface-white w-full rounded-[8px] p-3.5 text-base sm:text-[13px] leading-relaxed"
           />
         </div>
 
-        <div className="surface-card p-6 rounded-2xl space-y-3">
+        <div className="surface-card p-6 rounded-[8px] space-y-3">
           <label
             htmlFor="results-retrospective-textarea"
-            className="text-sm font-semibold text-[#18181B] flex items-center gap-1.5"
+            className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] flex items-center gap-1.5"
           >
             <Sparkles aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[1.75]" />
             <span>Team Retrospective & Learnings</span>
@@ -196,7 +196,7 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
             onBlur={handleRetrospectiveBlur}
             rows={5}
             placeholder="What worked well? What technical bottlenecks slowed delivery?"
-            className="field-surface w-full rounded-xl p-3.5 text-base sm:text-xs leading-relaxed"
+            className="field-surface-white w-full rounded-[8px] p-3.5 text-base sm:text-[13px] leading-relaxed"
           />
         </div>
       </div>

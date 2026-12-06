@@ -150,7 +150,7 @@ For payment rail integration, we interface asynchronously with Paystack Webhooks
           <button
             type="button"
             onClick={onClose}
-            className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs font-medium min-h-[40px]"
+            className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-4 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors"
           >
             Cancel
           </button>
@@ -158,9 +158,9 @@ For payment rail integration, we interface asynchronously with Paystack Webhooks
             type="button"
             onClick={handleSaveToDraft}
             disabled={isOver}
-            className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-2 min-h-[40px]"
+            className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium disabled:opacity-50 inline-flex items-center justify-center gap-2"
           >
-            <CheckCircle2 aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+            <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
             <span>Apply draft</span>
           </button>
         </div>
@@ -168,16 +168,16 @@ For payment rail integration, we interface asynchronously with Paystack Webhooks
     >
       <div className="space-y-5">
         {/* Question Context Banner */}
-        <div className="p-4 rounded-2xl bg-[#F4F4F6] space-y-2">
+        <div className="p-4 rounded-[8px] bg-[#F7F7F9] space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs font-medium text-[#63636B]">
               Target question
             </span>
-            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-md bg-white text-[#18181B] tabular-nums">
+            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-[6px] bg-white text-[#18181B] tabular-nums">
               Max {maxWords} words
             </span>
           </div>
-          <h3 className="text-sm font-semibold text-[#18181B]">
+          <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
             {requirement.title}
           </h3>
           {requirement.description && (
@@ -189,10 +189,10 @@ For payment rail integration, we interface asynchronously with Paystack Webhooks
 
         {/* Judge Intel Hint */}
         {primaryJudge && (
-          <div className="p-4 rounded-xl bg-[#FEF3C7]/60 flex items-start gap-3">
+          <div className="p-4 rounded-[8px] bg-[#F5F0FB] flex items-start gap-3">
             <div
               aria-hidden="true"
-              className="w-8 h-8 rounded-lg bg-[#FEF3C7] flex items-center justify-center text-[#92400E] flex-shrink-0"
+              className="w-8 h-8 rounded-[6px] bg-[#F3E8FF] flex items-center justify-center text-[#3B0764] flex-shrink-0"
             >
               <Lightbulb className="w-4 h-4 stroke-[2]" />
             </div>

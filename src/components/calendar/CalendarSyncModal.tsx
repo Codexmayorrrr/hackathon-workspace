@@ -54,7 +54,7 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-tactile-primary px-5 py-2.5 rounded-xl text-xs font-semibold w-full sm:w-auto min-h-[40px]"
+            className="btn-tactile-primary px-5 h-[34px] rounded-[6px] text-[12px] font-medium w-full sm:w-auto"
           >
             Done
           </button>
@@ -63,25 +63,27 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
     >
       <div className="space-y-4">
         {opportunityTitle && (
-          <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] text-xs text-[#52525B]">
+          <div className="px-3.5 py-2.5 rounded-[8px] bg-[#F7F7F9] text-xs text-[#52525B]">
             <span>Configuring deadlines for</span>{' '}
             <strong className="text-[#18181B] font-semibold">{opportunityTitle}</strong>
           </div>
         )}
 
-        {/* Google Calendar Section */}
-        <div className="p-4 rounded-2xl bg-[#F4F4F6] space-y-3">
+        {/* Google Calendar Section (matches Calendar Sync v2 #3B0764 plum card) */}
+        <div className="p-4 rounded-[8px] bg-[#3B0764] space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div
                 aria-hidden="true"
-                className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-rose-700 font-bold text-xs flex-shrink-0"
+                className="w-8 h-8 rounded-[6px] bg-[#F3E8FF] flex items-center justify-center text-[#3B0764] font-bold text-xs flex-shrink-0"
               >
                 G
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#18181B]">Google Calendar</h3>
-                <p className="text-xs text-[#52525B] truncate">
+                <h3 className="font-display text-[16px] leading-[22px] font-normal text-white">
+                  Google Calendar
+                </h3>
+                <p className="text-xs text-[#D4D4D6] truncate">
                   {googleConnected ? 'Connected as builder@gmail.com' : 'Not connected'}
                 </p>
               </div>
@@ -96,10 +98,10 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
                   toast.success(next ? 'Synced deadline to Google Calendar' : 'Removed from Google Calendar');
                 }}
                 aria-pressed={isGoogleSynced}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold w-full sm:w-auto text-center justify-center transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[38px] flex-shrink-0 ${
+                className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium w-full sm:w-auto text-center justify-center transition-colors flex-shrink-0 ${
                   isGoogleSynced
-                    ? 'bg-[#047857] hover:bg-emerald-800 text-white'
-                    : 'btn-tactile-secondary bg-white'
+                    ? 'bg-[#D1FAE5] hover:bg-[#A7F3D0] text-[#065F46]'
+                    : 'bg-[#F3E8FF] hover:bg-[#E9D5FF] text-[#3B0764]'
                 }`}
               >
                 {isGoogleSynced ? 'Synced' : 'Sync deadline'}
@@ -111,41 +113,43 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
                   setGoogleConnected(true);
                   toast.success('Connected Google Calendar');
                 }}
-                className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold w-full sm:w-auto text-center justify-center min-h-[38px] flex-shrink-0"
+                className="bg-[#F3E8FF] hover:bg-[#E9D5FF] text-[#3B0764] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium w-full sm:w-auto text-center justify-center flex-shrink-0"
               >
                 Connect account
               </button>
             )}
           </div>
-          <p className="text-xs text-[#52525B] leading-relaxed text-pretty">
+          <p className="text-xs text-[#D4D4D6] leading-relaxed text-pretty">
             Creates a calendar block ending at submission cutoff with a direct link back to your workspace.
           </p>
         </div>
 
-        {/* Apple Calendar Section */}
-        <div className="p-4 rounded-2xl bg-[#F4F4F6] space-y-3">
+        {/* Apple / Outlook Subscription Section (matches #065F46 emerald palette option or #F7F7F9 clean card) */}
+        <div className="p-4 rounded-[8px] bg-[#065F46] space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div
                 aria-hidden="true"
-                className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-[#18181B] flex-shrink-0"
+                className="w-8 h-8 rounded-[6px] bg-[#D1FAE5] flex items-center justify-center text-[#065F46] flex-shrink-0"
               >
                 <Smartphone className="w-4 h-4 stroke-[1.75]" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[#18181B]">Apple Calendar (iOS & macOS)</h3>
-                <p className="text-xs text-[#52525B]">Subscribed calendar feed</p>
+                <h3 className="font-display text-[16px] leading-[22px] font-normal text-white">
+                  Apple Calendar (iOS & macOS)
+                </h3>
+                <p className="text-xs text-[#D4D4D6]">Subscribed calendar feed</p>
               </div>
             </div>
             <a
               href={webcalUrl}
-              className="btn-tactile-secondary bg-white inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium w-full sm:w-auto min-h-[38px] flex-shrink-0"
+              className="bg-[#D1FAE5] hover:bg-[#A7F3D0] text-[#065F46] inline-flex items-center justify-center gap-1.5 px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium w-full sm:w-auto flex-shrink-0 transition-colors"
             >
               <span>Subscribe</span>
-              <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
+              <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
             </a>
           </div>
-          <p className="text-xs text-[#52525B] leading-relaxed text-pretty">
+          <p className="text-xs text-[#D4D4D6] leading-relaxed text-pretty">
             Subscribes Apple Calendar via WebCal and updates automatically when dates change.
           </p>
         </div>
@@ -161,16 +165,16 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
               type="text"
               readOnly
               value={icsUrl}
-              className="field-surface flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-[#52525B] font-mono truncate select-all"
+              className="field-surface flex-1 min-w-0 rounded-[6px] px-3 h-[34px] text-base sm:text-[12px] text-[#52525B] font-mono truncate select-all"
             />
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="btn-tactile-secondary flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium min-h-[38px]"
+                className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors"
               >
                 {isCopied ? (
-                  <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2.25]" />
+                  <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#065F46] stroke-[2.25]" />
                 ) : (
                   <Copy aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
                 )}
@@ -181,7 +185,7 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
                 onClick={handleRegenerateToken}
                 title="Generate new private calendar link"
                 aria-label="Generate new private calendar link"
-                className="btn-tactile-secondary w-10 h-10 rounded-xl flex items-center justify-center text-[#52525B] hover:text-[#18181B]"
+                className="bg-[#F3F3F6] hover:bg-[#E5E5EA] w-[34px] h-[34px] rounded-[6px] flex items-center justify-center text-[#52525B] hover:text-[#18181B] transition-colors"
               >
                 <RefreshCw aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
               </button>

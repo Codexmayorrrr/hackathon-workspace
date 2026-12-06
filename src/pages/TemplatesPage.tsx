@@ -177,12 +177,12 @@ export const TemplatesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3-Column Template Grid matching exact 04-templates.png card hierarchy */}
+      {/* 3-Column Template Grid matching exact templates-v2.png (#FDFDFD cards) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {visibleTemplates.map((tpl) => (
           <article
             key={tpl.id}
-            className="surface-panel p-5 flex flex-col justify-between gap-4 min-w-0"
+            className="bg-[#FDFDFD] rounded-[8px] p-5 flex flex-col justify-between gap-4 min-w-0 transition-colors duration-150"
           >
             {/* TOP: White inset preview box matching 04-templates.png */}
             <div className="bg-white rounded-[8px] p-4 flex flex-col justify-between gap-3">

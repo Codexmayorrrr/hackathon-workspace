@@ -152,7 +152,7 @@ export const SettingsPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="surface-panel p-6 space-y-5">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label htmlFor="set-name" className="text-[12px] font-medium text-[#18181B] block">
@@ -225,7 +225,7 @@ export const SettingsPage: React.FC = () => {
             Workspace preferences
           </h2>
 
-          <div className="surface-panel p-6 space-y-5">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label htmlFor="pref-default-page" className="text-[12px] font-medium text-[#18181B] block">
@@ -291,7 +291,7 @@ export const SettingsPage: React.FC = () => {
             Notifications
           </h2>
 
-          <div className="surface-panel p-6 space-y-5">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-5">
             <ToggleSwitch
               id="notif-deadlines"
               label="Deadline reminders"
@@ -330,7 +330,7 @@ export const SettingsPage: React.FC = () => {
             Account & Organizer Studio
           </h2>
 
-          <div className="surface-panel p-6 space-y-4">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-4">
             <p className="text-[13px] text-[#52525B]">
               Switch into the organizer console to host events and review submissions, or export a local backup of your saved data.
             </p>
@@ -348,7 +348,7 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportBackup}
-                className="inline-flex items-center gap-1.5 px-4 h-[34px] rounded-[6px] bg-white hover:bg-[#EFEFF2] text-[#18181B] text-[12px] font-medium"
+                className="inline-flex items-center gap-1.5 px-4 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium transition-colors"
               >
                 <Download aria-hidden="true" className="w-3.5 h-3.5" />
                 <span>Export JSON backup</span>

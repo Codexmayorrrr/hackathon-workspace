@@ -96,7 +96,7 @@ export const EventBanner: React.FC<EventBannerProps> = ({
     variant === 'hero'
       ? 'h-44 sm:h-52'
       : variant === 'workspace'
-      ? 'h-[188px] sm:h-[212px]'
+      ? 'h-[170px]'
       : variant === 'preview'
       ? 'h-28'
       : 'h-[188px]';

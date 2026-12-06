@@ -42,19 +42,19 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Section Header */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               Opportunity Intel & Research
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
+            <p className="text-[13px] text-[#52525B] max-w-[65ch] leading-relaxed">
               Evaluator profiles, weighted scoring criteria, sponsor bounties, and historical winning benchmarks.
             </p>
           </div>
 
           {/* Sub-navigation Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#F4F4F6] p-1 rounded-xl flex-wrap self-start lg:self-auto" role="group" aria-label="Filter intel section">
+          <div className="flex items-center gap-1 bg-[#F3F3F6] p-1 rounded-[8px] flex-wrap self-start lg:self-auto" role="group" aria-label="Filter intel section">
             {[
               { id: 'all', label: 'All Intel' },
               ...(hasJudges ? [{ id: 'judges', label: `Judges (${opportunity.judges.length})` }] : []),
@@ -69,10 +69,10 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
                   key={tab.id}
                   onClick={() => setIntelSubTab(tab.id as any)}
                   aria-pressed={isSelected}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[32px] ${
+                  className={`px-3 h-[32px] rounded-[6px] text-[12px] font-medium transition-colors ${
                     isSelected
-                      ? 'bg-white text-[#18181B] font-semibold'
-                      : 'text-[#52525B] hover:text-[#18181B]'
+                      ? 'bg-[#18181B] text-white'
+                      : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
                   }`}
                 >
                   {tab.label}
@@ -88,13 +88,13 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Lightbulb aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[2]" />
-            <h3 className="text-base font-semibold text-[#18181B]">
+            <h3 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
               Theme & Problem Statement
             </h3>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 surface-card p-6 rounded-2xl space-y-3.5">
+            <div className="lg:col-span-2 surface-card p-6 rounded-[8px] space-y-3.5">
               <h4 className="text-sm sm:text-base font-semibold text-[#18181B]">
                 {opportunity.themeContext.theme}
               </h4>
@@ -113,13 +113,13 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
               </div>
             </div>
 
-            <div className="surface-card p-6 rounded-2xl space-y-3">
+            <div className="surface-card p-6 rounded-[8px] space-y-3">
               <p className="text-xs font-medium text-[#63636B]">
                 Evaluation Weights
               </p>
               <div className="space-y-2.5">
                 {opportunity.themeContext.judgingCriteria.map((crit, idx) => (
-                  <div key={idx} className="p-3.5 rounded-xl bg-[#F4F4F6] space-y-1">
+                  <div key={idx} className="p-3.5 rounded-[8px] bg-[#F7F7F9] space-y-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-[#18181B]">{crit.name}</span>
                       <span className="font-mono font-bold text-[#18181B] tabular-nums">{crit.weight}</span>
@@ -138,7 +138,7 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Users aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[2]" />
-            <h3 className="text-base font-semibold text-[#18181B]">
+            <h3 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
               Judges & Evaluators ({opportunity.judges.length})
             </h3>
           </div>
@@ -154,8 +154,8 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
                 <article
                   key={judge.id}
                   id={`judge-${judge.id}`}
-                  className={`p-6 rounded-2xl flex flex-col justify-between space-y-4 transition-colors duration-150 ${
-                    isHighlighted ? 'bg-[#F4EEFF]' : 'surface-card surface-card-interactive'
+                  className={`p-6 rounded-[8px] flex flex-col justify-between space-y-4 transition-colors duration-150 ${
+                    isHighlighted ? 'bg-[#F5F0FB]' : 'surface-card surface-card-interactive'
                   }`}
                 >
                   <div className="space-y-3.5">
@@ -169,7 +169,7 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
                     </div>
 
                     {matchingSponsor && (
-                      <div className="px-3 py-1.5 rounded-lg bg-[#EFE6FF] text-xs flex items-center justify-between gap-2">
+                      <div className="px-3 py-1.5 rounded-[6px] bg-[#F3E8FF] text-xs flex items-center justify-between gap-2">
                         <span className="text-[#3B0764]">Representative:</span>
                         <span className="font-semibold text-[#3B0764]">{matchingSponsor.name}</span>
                       </div>
@@ -196,7 +196,7 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
                         <p className="text-xs font-medium text-[#63636B]">Notable Work</p>
                         <div className="flex flex-wrap gap-1.5">
                           {judge.notableProducts.map((p, idx) => (
-                            <span key={idx} className="px-2 py-0.5 rounded-md bg-[#F4F4F6] text-[11px] text-[#52525B] font-medium">
+                            <span key={idx} className="px-2 py-0.5 rounded-[6px] bg-[#F3F3F6] text-[11px] text-[#52525B] font-medium">
                               {p}
                             </span>
                           ))}
@@ -255,18 +255,18 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <HeartHandshake aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[2]" />
-            <h3 className="text-base font-semibold text-[#18181B]">
+            <h3 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
               Sponsor Tracks & Bounties ({opportunity.sponsors.length})
             </h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {opportunity.sponsors.map((sponsor) => (
-              <article key={sponsor.id} className="surface-card p-6 rounded-2xl space-y-3.5 flex flex-col justify-between">
+              <article key={sponsor.id} className="surface-card p-6 rounded-[8px] space-y-3.5 flex flex-col justify-between">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs gap-2">
                     <span className="font-semibold text-[#18181B]">{sponsor.name}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-[#F4F4F6] text-[11px] font-semibold text-[#52525B]">
+                    <span className="px-2 py-0.5 rounded-[6px] bg-[#F3F3F6] text-[11px] font-semibold text-[#52525B]">
                       {sponsor.tier}
                     </span>
                   </div>
@@ -285,7 +285,7 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
                   {sponsor.recommendedTech && (
                     <div className="flex flex-wrap gap-1.5">
                       {sponsor.recommendedTech.map((tech, idx) => (
-                        <span key={idx} className="px-2 py-0.5 rounded-md bg-[#F4F4F6] text-[11px] font-mono text-[#52525B]">
+                        <span key={idx} className="px-2 py-0.5 rounded-[6px] bg-[#F3F3F6] text-[11px] font-mono text-[#52525B]">
                           {tech}
                         </span>
                       ))}
@@ -304,7 +304,7 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Trophy aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[2]" />
-              <h3 className="text-base font-semibold text-[#18181B]">
+              <h3 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
                 Past Winning Benchmarks ({opportunity.pastWinners.length})
               </h3>
             </div>
@@ -316,8 +316,10 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
                   key={ed}
                   onClick={() => setWinnerEditionFilter(ed)}
                   aria-pressed={winnerEditionFilter === ed}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium min-h-[32px] ${
-                    winnerEditionFilter === ed ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary'
+                  className={`px-3 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                    winnerEditionFilter === ed
+                      ? 'bg-[#18181B] text-white'
+                      : 'bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#52525B] hover:text-[#18181B]'
                   }`}
                 >
                   {ed === 'all' ? 'All Editions' : ed}
@@ -328,16 +330,16 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredWinners.map((winner) => (
-              <article key={winner.id} className="surface-card p-6 rounded-2xl space-y-3.5 flex flex-col justify-between">
+              <article key={winner.id} className="surface-card p-6 rounded-[8px] space-y-3.5 flex flex-col justify-between">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-mono text-xs text-[#63636B]">{winner.edition}</span>
-                    <span className="font-mono font-bold text-[#065F46] bg-[#ECFDF5] px-2 py-0.5 rounded-md tabular-nums text-xs">
+                    <span className="font-mono font-bold text-[#065F46] bg-[#ECFDF5] px-2 py-0.5 rounded-[6px] tabular-nums text-xs">
                       {winner.prizeWon}
                     </span>
                   </div>
 
-                  <h4 className="text-base font-semibold text-[#18181B]">{winner.projectName}</h4>
+                  <h4 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">{winner.projectName}</h4>
                   <p className="text-xs text-[#52525B] font-medium">By {winner.teamName}</p>
 
                   <p className="text-[13px] text-[#52525B] leading-relaxed">
@@ -345,7 +347,7 @@ export const IntelSection: React.FC<IntelSectionProps> = ({
                   </p>
 
                   {winner.whyTheyWon && (
-                    <div className="p-3.5 rounded-xl bg-[#F4F4F6] text-xs space-y-1.5">
+                    <div className="p-3.5 rounded-[8px] bg-[#F7F7F9] text-xs space-y-1.5">
                       <span className="font-semibold text-[#18181B] text-xs block">Why they won</span>
                       <p className="text-[#52525B] leading-snug">{winner.whyTheyWon}</p>
                     </div>

@@ -33,7 +33,7 @@ const STATUS_META: Record<
   },
   declined: {
     label: 'Declined',
-    pillClasses: 'bg-[#F4F4F6] text-[#63636B]',
+    pillClasses: 'bg-[#F3F3F6] text-[#63636B]',
   },
 };
 
@@ -90,10 +90,10 @@ export const OrganizerSubmissionsPage: React.FC = () => {
     <div className="space-y-8 min-w-0">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1 min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
+          <h1 className="font-display text-[26px] sm:text-[30px] leading-[36px] font-normal text-[#18181B]">
             Developer Submissions Inbox
           </h1>
-          <p className="text-sm text-[#52525B]">
+          <p className="text-[14px] leading-[21px] text-[#52525B]">
             Inspect repositories, watch live demos, add judge notes, and advance finalists.
           </p>
         </div>
@@ -106,7 +106,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
             id="submissions-event-filter"
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] text-xs sm:text-sm font-medium text-[#18181B]"
+            className="field-surface-white w-full px-3.5 h-[40px] rounded-[8px] text-base sm:text-[13px] font-medium text-[#18181B]"
           >
             <option value="all">All Hosted Events</option>
             {eventsWithSubmissions.map((evt) => (
@@ -140,10 +140,10 @@ export const OrganizerSubmissionsPage: React.FC = () => {
               type="button"
               onClick={() => setStatusFilter(tab.key)}
               aria-pressed={isSelected}
-              className={`px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px] transition-colors active:scale-[0.96] ${
+              className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors active:scale-[0.96] ${
                 isSelected
-                  ? 'bg-[#18181B] text-white font-semibold'
-                  : 'bg-[#FFFFFF] text-[#52525B] hover:text-[#18181B] hover:bg-[#EFEFF2]'
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-[#F3F3F6] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
               }`}
             >
               <span>{tab.label}</span>
@@ -161,9 +161,11 @@ export const OrganizerSubmissionsPage: React.FC = () => {
 
       {/* Submissions List */}
       {filteredSubmissions.length === 0 ? (
-        <div className="surface-card rounded-2xl p-10 text-center space-y-2">
-          <h2 className="text-base font-semibold text-[#18181B]">No matching submissions</h2>
-          <p className="text-sm text-[#52525B]">
+        <div className="bg-[#FDFDFD] rounded-[8px] p-10 text-center space-y-2">
+          <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+            No matching submissions
+          </h2>
+          <p className="text-[13px] text-[#52525B]">
             Try clearing your status or event filters above.
           </p>
         </div>
@@ -176,15 +178,15 @@ export const OrganizerSubmissionsPage: React.FC = () => {
             return (
               <article
                 key={sub.id}
-                className="surface-card rounded-2xl p-5 sm:p-6 space-y-5 min-w-0"
+                className="bg-[#FDFDFD] rounded-[8px] p-5 sm:p-6 space-y-5 min-w-0"
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                   <div className="space-y-2 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${meta.pillClasses}`}>
+                      <span className={`px-2.5 py-0.5 rounded-[6px] text-[11px] font-semibold ${meta.pillClasses}`}>
                         {meta.label}
                       </span>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#F4F4F6] text-[#52525B] text-[11px] font-medium">
+                      <span className="px-2.5 py-0.5 rounded-[6px] bg-[#F3F3F6] text-[#52525B] text-[11px] font-medium">
                         {sub.trackName}
                       </span>
                       <span className="text-xs text-[#63636B] truncate">
@@ -192,10 +194,10 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+                    <h2 className="font-display text-[18px] sm:text-[20px] leading-[28px] font-normal text-[#18181B]">
                       {sub.projectTitle}
                     </h2>
-                    <p className="text-sm text-[#52525B]">{sub.tagline}</p>
+                    <p className="text-[13px] text-[#52525B]">{sub.tagline}</p>
                     <p className="text-xs text-[#63636B] inline-flex items-center gap-1.5">
                       <Users aria-hidden="true" className="w-3.5 h-3.5" />
                       <span>
@@ -209,7 +211,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                       href={sub.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px]"
+                      className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Code2 aria-hidden="true" className="w-3.5 h-3.5" />
                       <span>Inspect Repo</span>
@@ -220,7 +222,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                         href={sub.demoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px]"
+                        className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors"
                       >
                         <Play aria-hidden="true" className="w-3.5 h-3.5" />
                         <span>Live Demo</span>
@@ -232,9 +234,9 @@ export const OrganizerSubmissionsPage: React.FC = () => {
 
                 {/* Deck Summary & Notes */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="bg-[#F4F4F6] rounded-xl p-4 space-y-1">
+                  <div className="bg-[#F7F7F9] rounded-[8px] p-4 space-y-1">
                     <p className="text-xs font-semibold text-[#18181B]">Pitch & Architecture Summary</p>
-                    <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+                    <p className="text-xs sm:text-[13px] text-[#52525B] leading-relaxed">
                       {sub.deckSummary}
                     </p>
                   </div>
@@ -254,7 +256,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                         updateSubmissionStatus(sub.id, sub.status, e.target.value)
                       }
                       placeholder="Add scoring feedback or follow-up questions for the builders..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] focus:bg-[#FFFFFF] text-xs sm:text-sm text-[#18181B] placeholder:text-[#63636B]"
+                      className="field-surface-white w-full px-3.5 py-2 rounded-[8px] text-base sm:text-[13px] text-[#18181B]"
                     />
                   </div>
                 </div>
@@ -273,7 +275,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                         onClick={() =>
                           handleStatusChange(sub.id, sub.projectTitle, sub.status, 'shortlisted')
                         }
-                        className="btn-tactile-accent px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px]"
+                        className="btn-tactile-accent px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5"
                       >
                         <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5" />
                         <span>Shortlist</span>
@@ -286,7 +288,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                         onClick={() =>
                           handleStatusChange(sub.id, sub.projectTitle, sub.status, 'winner')
                         }
-                        className="btn-tactile-primary px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px]"
+                        className="btn-tactile-primary px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5"
                       >
                         <Trophy aria-hidden="true" className="w-3.5 h-3.5" />
                         <span>Mark Winner</span>
@@ -299,7 +301,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                         onClick={() =>
                           handleStatusChange(sub.id, sub.projectTitle, sub.status, 'declined')
                         }
-                        className="btn-tactile-secondary px-3 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px]"
+                        className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors"
                       >
                         <XCircle aria-hidden="true" className="w-3.5 h-3.5 text-[#63636B]" />
                         <span>Decline</span>
@@ -312,7 +314,7 @@ export const OrganizerSubmissionsPage: React.FC = () => {
                         onClick={() =>
                           handleStatusChange(sub.id, sub.projectTitle, sub.status, 'pending')
                         }
-                        className="btn-tactile-ghost px-3 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px]"
+                        className="btn-tactile-ghost px-3 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5"
                       >
                         <RotateCcw aria-hidden="true" className="w-3.5 h-3.5" />
                         <span>Reset</span>

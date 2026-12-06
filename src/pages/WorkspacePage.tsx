@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
-import { ExternalLink, Bookmark } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { WorkspaceStage, ApplicationRequirement, VaultCategory } from '../types';
 import { BUILT_IN_TEMPLATES } from '../data/builtInTemplates';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 import { EventBanner } from '../components/ui/EventBanner';
-import { formatEventDate, getRelativeDeadline, generateReminderCheckpoints } from '../utils/dateUtils';
+import { formatEventDate, generateReminderCheckpoints } from '../utils/dateUtils';
 import { buildDeckFromTemplate, getDefaultTemplateIdForOpportunity } from '../utils/deckTemplates';
 import { MarkdownContent } from '../components/ui/MarkdownContent';
 import { ReminderTimeline } from '../components/workspace/ReminderTimeline';
@@ -24,8 +24,6 @@ import { ShowcaseSection } from '../components/workspace/ShowcaseSection';
 import { ResultsSection } from '../components/workspace/ResultsSection';
 import { SubmissionReadinessCard, ReadinessChecklistItem } from '../components/workspace/SubmissionReadinessCard';
 import { AccessibleModal } from '../components/ui/AccessibleModal';
-import { StateSwap } from '../components/ui/StateSwap';
-import { CardSaveIcon } from '../components/ui/FigmaIcons';
 import { toast } from 'sonner';
 
 type WorkspacePrimaryTab = 'overview' | 'preparation' | 'resources' | 'notes';
@@ -43,7 +41,6 @@ export const WorkspacePage: React.FC = () => {
   const customTemplates = useWorkspaceStore((state) => state.customTemplates || []);
 
   const saveOpportunity = useWorkspaceStore((state) => state.saveOpportunity);
-  const unsaveOpportunity = useWorkspaceStore((state) => state.unsaveOpportunity);
   const toggleItemCompleted = useWorkspaceStore((state) => state.toggleItemCompleted);
   const updateItemDraft = useWorkspaceStore((state) => state.updateItemDraft);
   const toggleReminders = useWorkspaceStore((state) => state.toggleReminders);
@@ -116,7 +113,7 @@ export const WorkspacePage: React.FC = () => {
 
   if (!opportunity) {
     return (
-      <div className="surface-panel py-16 px-6 text-center space-y-4">
+      <div className="bg-[#FDFDFD] rounded-[8px] py-16 px-6 text-center space-y-4">
         <h1 className="font-display text-[24px] text-[#18181B]">Opportunity not found</h1>
         <p className="text-[13px] text-[#52525B]">The workspace you requested does not exist.</p>
         <Link
@@ -140,8 +137,6 @@ export const WorkspacePage: React.FC = () => {
     appleCalendarSynced: false,
   };
 
-  const isSavedInStore = Boolean(workspace);
-  const deadline = getRelativeDeadline(opportunity.applicationDeadline);
   const checkpoints = generateReminderCheckpoints(
     opportunity.applicationDeadline,
     effectiveWorkspace.savedAt,
@@ -222,9 +217,9 @@ export const WorkspacePage: React.FC = () => {
         </p>
       </div>
 
-      {/* Horizontal Summary Card matching 10-workspace.png (270x212 image, zero overlay pill) */}
-      <section className="surface-panel p-6 flex flex-col md:flex-row gap-6 items-start">
-        <div className="w-full md:w-[270px] flex-shrink-0 rounded-[6px] overflow-hidden">
+      {/* Horizontal Summary Card matching workspace-v2.png (#FDFDFD, 270x170 banner, Organizer site ↗) */}
+      <section className="bg-[#FDFDFD] rounded-[8px] p-6 flex flex-col lg:flex-row gap-6 items-start">
+        <div className="w-full lg:w-[270px] flex-shrink-0 rounded-[6px] overflow-hidden">
           <EventBanner
             title={opportunity.title}
             type={opportunity.type}
@@ -237,47 +232,18 @@ export const WorkspacePage: React.FC = () => {
         </div>
 
         <div className="flex-1 min-w-0 space-y-4">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span
-              className={`px-2.5 h-6 inline-flex items-center rounded-[8px] text-[11px] font-semibold ${
-                opportunity.format === 'Online'
-                  ? 'bg-[#ECFDF5] text-[#065F46]'
-                  : opportunity.format === 'In-Person'
-                  ? 'bg-[#FFBF00] text-[#543F00]'
-                  : 'bg-[#EFE6FF] text-[#3B0764]'
-              }`}
-            >
-              {opportunity.format === 'In-Person' ? 'In Person' : opportunity.format}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#52525B] tabular-nums">
-              <span
-                aria-hidden="true"
-                className={`w-1.5 h-1.5 rounded-full ${
-                  deadline.urgency === 'critical'
-                    ? 'bg-[#FF0D00]'
-                    : deadline.urgency === 'warning'
-                    ? 'bg-[#D97706]'
-                    : deadline.urgency === 'normal'
-                    ? 'bg-[#04AA0F]'
-                    : 'bg-[#71717A]'
-                }`}
-              />
-              <span>{deadline.label}</span>
-            </span>
-          </div>
-
           <div className="space-y-1">
-            <h2 className="font-display text-[22px] sm:text-[24px] leading-[30px] font-normal text-[#18181B]">
+            <h2 className="font-display text-[22px] sm:text-[24px] leading-[36px] font-normal text-[#18181B]">
               {opportunity.title}
             </h2>
             {opportunity.organizerName && (
-              <p className="text-[13px] text-[#52525B]">
+              <p className="text-[12px] text-[#52525B]">
                 Hosted by {opportunity.organizerName}
               </p>
             )}
           </div>
 
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <div className="text-[13px] font-semibold text-[#18181B] tabular-nums">
               {opportunity.prizePool}
             </div>
@@ -286,44 +252,12 @@ export const WorkspacePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <button
-              type="button"
-              onClick={() => {
-                if (isSavedInStore) {
-                  unsaveOpportunity(opportunity.id);
-                  toast('Removed from Saved opportunities');
-                } else {
-                  saveOpportunity(opportunity.id);
-                  toast.success('Saved to workspace');
-                }
-              }}
-              className={`inline-flex items-center justify-center min-w-[75px] px-3.5 h-[36px] rounded-[12px] text-[12px] font-medium transition-[transform,background-color] duration-150 ${
-                isSavedInStore
-                  ? 'bg-[#DECAFF] text-[#18181B] hover:bg-[#D3BCFF]'
-                  : 'bg-[#EFEFF2] text-[#18181B] hover:bg-[#E5E5EA]'
-              }`}
-            >
-              <StateSwap stateKey={isSavedInStore ? 'saved' : 'save'}>
-                {isSavedInStore ? (
-                  <>
-                    <CardSaveIcon filled className="w-3.5 h-3.5 text-[#18181B]" />
-                    <span>Saved</span>
-                  </>
-                ) : (
-                  <>
-                    <Bookmark aria-hidden="true" className="w-3.5 h-3.5" />
-                    <span>Save</span>
-                  </>
-                )}
-              </StateSwap>
-            </button>
-
+          <div>
             <a
               href={opportunity.externalPortalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] text-[12px] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] text-[12px] font-medium whitespace-nowrap transition-colors"
             >
               <span>Organizer site</span>
               <ExternalLink aria-hidden="true" className="w-3 h-3 text-[#52525B]" />
@@ -370,19 +304,19 @@ export const WorkspacePage: React.FC = () => {
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
           <div className="space-y-6 min-w-0">
-            <div className="surface-panel p-6 space-y-4">
+            <div className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-4">
               <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
                 About the opportunity
               </h2>
               <MarkdownContent content={opportunity.descriptionMarkdown} />
             </div>
 
-            <div className="surface-panel p-6 space-y-4">
+            <div className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-4">
               <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
                 Key milestones
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-4 rounded-[8px] bg-white space-y-1">
+                <div className="p-4 rounded-[8px] bg-[#F7F7F9] space-y-1">
                   <div className="text-[11px] font-medium text-[#63636B]">Registration Opens</div>
                   <div className="text-[13px] font-semibold text-[#18181B] tabular-nums">
                     {formatEventDate(opportunity.registrationOpens)}

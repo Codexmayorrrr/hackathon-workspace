@@ -139,3 +139,17 @@ export const CardArrowRightIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3
     />
   </svg>
 );
+
+export const SearchIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
+  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={className}>
+    <path
+      d="M19.8333 11.6667C19.8333 16.177 16.177 19.8333 11.6667 19.8333C7.15635 19.8333 3.5 16.177 3.5 11.6667C3.5 7.15635 7.15635 3.5 11.6667 3.5C16.177 3.5 19.8333 7.15635 19.8333 11.6667Z"
+      stroke="currentColor"
+      strokeWidth="2"
+    />
+    <path
+      d="M23.8789 25.1187C24.2206 25.4604 24.7746 25.4604 25.1163 25.1187C25.458 24.777 25.458 24.2231 25.1163 23.8813L24.4976 24.5L23.8789 25.1187ZM17.4976 17.5L16.8789 18.1187L23.8789 25.1187L24.4976 24.5L25.1163 23.8813L18.1163 16.8813L17.4976 17.5Z"
+      fill="currentColor"
+    />
+  </svg>
+);

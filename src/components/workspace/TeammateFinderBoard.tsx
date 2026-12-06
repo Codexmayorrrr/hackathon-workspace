@@ -104,32 +104,32 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-5">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div
               aria-hidden="true"
-              className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#3730A3] flex items-center justify-center flex-shrink-0"
+              className="w-9 h-9 rounded-[6px] bg-[#EEF2FF] text-[#3730A3] flex items-center justify-center flex-shrink-0"
             >
-              <Users className="w-5 h-5 stroke-[1.75]" />
+              <Users className="w-4 h-4 stroke-[1.75]" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-[#18181B] tracking-tight">
+              <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
                 Teammates & Skill Coverage
               </h2>
-              <p className="text-xs sm:text-sm text-[#52525B] mt-0.5 max-w-[65ch]">
+              <p className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
                 Balance engineering, product design, and storytelling across your collaborator roster.
               </p>
             </div>
           </div>
 
-          <span className="text-xs font-mono font-semibold px-3 py-1.5 rounded-xl bg-[#F4F4F6] text-[#18181B] self-start sm:self-auto flex-shrink-0">
+          <span className="text-xs font-mono font-semibold px-3 h-[34px] inline-flex items-center rounded-[6px] bg-[#F3F3F6] text-[#18181B] self-start sm:self-auto flex-shrink-0">
             {teamMembers.length} / 4 Members
           </span>
         </div>
 
         {/* Skill Gap Analysis Strip */}
-        <div className="p-4 rounded-xl bg-[#F4F4F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-[8px] bg-[#F7F7F9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1.5">
             <span className="text-xs font-semibold text-[#18181B] flex items-center gap-2">
               <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#92400E] stroke-[2]" />
@@ -139,7 +139,7 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
               {Array.from(coveredSkills).map((s) => (
                 <span
                   key={s}
-                  className="text-xs font-medium bg-white text-[#065F46] px-2.5 py-0.5 rounded-md flex items-center gap-1"
+                  className="text-xs font-medium bg-white text-[#065F46] px-2.5 py-0.5 rounded-[6px] flex items-center gap-1"
                 >
                   <Check aria-hidden="true" className="w-3 h-3 stroke-[2.5]" />
                   <span>{s}</span>
@@ -153,7 +153,7 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
               <span className="text-rose-800 font-semibold block text-xs">Recommended additions:</span>
               <div className="flex items-center gap-1.5 sm:justify-end flex-wrap">
                 {missingSkills.map((m) => (
-                  <span key={m} className="text-[11px] font-semibold bg-rose-100 text-rose-900 px-2 py-0.5 rounded-md">
+                  <span key={m} className="text-[11px] font-semibold bg-rose-100 text-rose-900 px-2 py-0.5 rounded-[6px]">
                     + {m}
                   </span>
                 ))}
@@ -174,8 +174,10 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
           type="button"
           onClick={() => setActiveTab('available')}
           aria-pressed={activeTab === 'available'}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold min-h-[38px] ${
-            activeTab === 'available' ? 'btn-tactile-primary' : 'btn-tactile-secondary'
+          className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+            activeTab === 'available'
+              ? 'bg-[#18181B] text-white'
+              : 'bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B]'
           }`}
         >
           Available candidates ({candidates.length})
@@ -185,8 +187,10 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
           type="button"
           onClick={() => setActiveTab('my_team')}
           aria-pressed={activeTab === 'my_team'}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold min-h-[38px] ${
-            activeTab === 'my_team' ? 'btn-tactile-primary' : 'btn-tactile-secondary'
+          className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
+            activeTab === 'my_team'
+              ? 'bg-[#18181B] text-white'
+              : 'bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B]'
           }`}
         >
           Team roster ({teamMembers.length})
@@ -204,14 +208,14 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
             return (
               <article
                 key={candidate.id}
-                className="surface-card surface-card-interactive p-5 sm:p-6 rounded-2xl space-y-4 flex flex-col justify-between"
+                className="surface-card surface-card-interactive p-5 sm:p-6 rounded-[8px] space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar src={candidate.avatarUrl} name={candidate.name} />
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-[#18181B] truncate">
+                        <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] truncate">
                           {candidate.name}
                         </h3>
                         <p className="text-xs text-[#63636B] font-mono truncate">
@@ -221,7 +225,7 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
                     </div>
 
                     {candidate.verifiedWins > 0 && (
-                      <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] flex items-center gap-1 flex-shrink-0">
+                      <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-[8px] bg-[#FEF3C7] text-[#92400E] flex items-center gap-1 flex-shrink-0">
                         <Trophy aria-hidden="true" className="w-3 h-3 stroke-[2]" />
                         <span>{candidate.verifiedWins} Wins</span>
                       </span>
@@ -243,10 +247,10 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
                       return (
                         <span
                           key={s}
-                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md ${
+                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-[6px] ${
                             isNeeded
-                              ? 'bg-[#047857] text-white'
-                              : 'bg-[#F4F4F6] text-[#52525B]'
+                              ? 'bg-[#065F46] text-white'
+                              : 'bg-[#F3F3F6] text-[#52525B]'
                           }`}
                         >
                           {isNeeded ? `Gap Match: ${s}` : s}
@@ -266,7 +270,7 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
                         rel="noreferrer"
                         aria-label={`${candidate.name} on GitHub`}
                         title={`${candidate.name} on GitHub`}
-                        className="w-9 h-9 rounded-lg btn-tactile-ghost flex items-center justify-center"
+                        className="w-9 h-9 rounded-[6px] btn-tactile-ghost hover:bg-[#EBEBEB] flex items-center justify-center"
                       >
                         <Github aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
                       </a>
@@ -278,7 +282,7 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
                         rel="noreferrer"
                         aria-label={`${candidate.name} portfolio`}
                         title={`${candidate.name} portfolio`}
-                        className="w-9 h-9 rounded-lg btn-tactile-ghost flex items-center justify-center"
+                        className="w-9 h-9 rounded-[6px] btn-tactile-ghost hover:bg-[#EBEBEB] flex items-center justify-center"
                       >
                         <ExternalLink aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
                       </a>
@@ -289,12 +293,12 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
                     type="button"
                     onClick={() => handleInviteCandidate(candidate)}
                     disabled={isAlreadyOnTeam}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 min-h-[38px] ${
+                    className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 ${
                       isAlreadyOnTeam
-                        ? 'bg-[#F4F4F6] text-[#52525B] cursor-default'
+                        ? 'bg-[#F3F3F6] text-[#52525B] cursor-default'
                         : fillsGap
                         ? 'btn-tactile-primary'
-                        : 'btn-tactile-secondary'
+                        : 'bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B]'
                     }`}
                   >
                     {isAlreadyOnTeam ? (
@@ -320,10 +324,10 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
       {activeTab === 'my_team' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {teamMembers.map((member) => (
-            <div key={member.id} className="surface-card p-5 rounded-2xl flex items-center gap-4">
+            <div key={member.id} className="surface-card p-5 rounded-[8px] flex items-center gap-4">
               <Avatar src={member.avatarUrl} name={member.name} />
               <div className="space-y-1 min-w-0">
-                <h3 className="text-sm font-bold text-[#18181B] truncate">
+                <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] truncate">
                   {member.name}
                 </h3>
                 <p className="text-xs text-[#52525B] truncate">{member.primaryRole}</p>
@@ -331,7 +335,7 @@ export const TeammateFinderBoard: React.FC<TeammateFinderBoardProps> = ({
                   {member.skills.map((s) => (
                     <span
                       key={s}
-                      className="text-[11px] bg-[#F4F4F6] text-[#52525B] px-2 py-0.5 rounded-md font-medium"
+                      className="text-[11px] bg-[#F3F3F6] text-[#52525B] px-2 py-0.5 rounded-[6px] font-medium"
                     >
                       {s}
                     </span>

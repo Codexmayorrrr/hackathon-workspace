@@ -29,7 +29,7 @@ function renderInline(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1.5 py-0.5 rounded bg-[#F4F4F6] text-[0.875em] font-mono text-[#18181B]"
+          className="px-1.5 py-0.5 rounded-[6px] bg-[#F3F3F6] text-[0.875em] font-mono text-[#18181B]"
         >
           {part.slice(1, -1)}
         </code>

@@ -210,16 +210,16 @@ export const NotificationsPage: React.FC = () => {
           })}
         </div>
 
-        {/* Single Unified Reminder List Card (exact 05-reminders.png layout) */}
+        {/* Single Unified Reminder List Card (exact reminders-v2.png #FDFDFD surface) */}
         {visibleActive.length === 0 ? (
-          <div className="surface-panel p-8 text-center space-y-2">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-8 text-center space-y-2">
             <p className="text-[14px] font-semibold text-[#18181B]">All caught up</p>
             <p className="text-[13px] text-[#52525B]">
               No pending reminders match this view.
             </p>
           </div>
         ) : (
-          <div className="surface-panel px-5 divide-y divide-[#E8E8ED]">
+          <div className="bg-[#FDFDFD] rounded-[8px] px-5 divide-y divide-[#E8E8ED]">
             {visibleActive.map((rem) => {
               const dayInfo = getDayTagLabel(rem.dueDate);
               const badge = getStatusBadge(rem.tag);

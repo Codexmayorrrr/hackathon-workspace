@@ -4,7 +4,6 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ChevronDown,
   ChevronRight,
-  PanelLeftOpen,
   LayoutDashboard,
   CalendarDays,
   Inbox,
@@ -191,11 +190,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
   return (
     <aside
       aria-label="Primary Sidebar Navigation"
-      className={`hidden md:flex flex-col flex-shrink-0 min-h-[100dvh] bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
-        isCollapsed ? 'w-16' : 'w-[240px]'
+      className={`hidden md:flex flex-col flex-shrink-0 min-h-[100dvh] bg-[#FDFDFD] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
+        isCollapsed ? 'w-[80px]' : 'w-[240px]'
       }`}
     >
-      {/* 1. Brand Header (64px matching Figma 51:1014) */}
+      {/* 1. Brand Header (64px matching Figma 51:898 & 61:1965) */}
       <div className="h-16 px-3.5 flex items-center justify-between">
         {!isCollapsed ? (
           <div className="flex items-center justify-between w-full gap-2">
@@ -229,16 +228,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
             </button>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center w-full">
+          <div className="flex items-center justify-center w-full">
             <button
               type="button"
               onClick={() => setIsCollapsed(false)}
-              className="w-8 h-8 rounded-[8px] bg-[#DECAFF] hover:opacity-90 flex items-center justify-center text-[#18181B] font-semibold text-xs"
+              className="w-10 h-9 rounded-[6px] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] flex items-center justify-center transition-[background-color,color,transform] duration-150"
               title={`Expand sidebar (${workspaceLabel})`}
               aria-label="Expand sidebar"
               aria-expanded={false}
             >
-              H
+              <SidebarCollapseIcon className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -275,9 +274,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
                 title={item.label}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-[transform,background-color,color] duration-150 ${
+                className={`relative flex items-center justify-center w-10 h-8 mx-auto rounded-[6px] transition-[transform,background-color,color] duration-150 ${
                   isActive
-                    ? 'bg-[#FFFFFF] text-[#18181B]'
+                    ? 'bg-[#F2F2F2] text-[#18181B]'
                     : 'text-[#52525B] hover:bg-[#EBEBEB] hover:text-[#18181B]'
                 }`}
               >
@@ -293,7 +292,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
               aria-current={isActive ? 'page' : undefined}
               className={`group flex items-center justify-between px-2 h-[29px] rounded-[6px] font-display text-[12px] leading-[17px] font-normal transition-[transform,background-color,color] duration-150 ${
                 isActive
-                  ? 'bg-[#FFFFFF] text-[#18181B]'
+                  ? 'bg-[#F2F2F2] text-[#18181B]'
                   : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6]'
               }`}
             >
@@ -318,13 +317,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
         })}
       </nav>
 
-      {/* 3. Tools Navigation Section (8px 10px 7px padding, 4px gap, active 6px white pill vs 12px resting/hover matching 19:638 + 28:1497) */}
+      {/* 3. Tools Navigation Section (visible header even in 80px Variant3 collapsed mode matching 61:2024!) */}
       <div className="px-[10px] pt-2 pb-[7px] flex flex-col gap-1">
-        {!isCollapsed && (
-          <div className="px-3 pt-2.5 pb-1 font-sans text-[12px] leading-[16px] font-semibold text-[#63636B]">
-            Tools
-          </div>
-        )}
+        <div
+          className={`pt-2.5 pb-1 font-sans text-[12px] leading-[16px] font-semibold text-[#63636B] ${
+            isCollapsed ? 'text-center px-1' : 'px-3'
+          }`}
+        >
+          Tools
+        </div>
 
         {isOrganizerRoute ? (
           <>
@@ -334,7 +335,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
                 onClick={onOpenCreateEvent}
                 className={
                   isCollapsed
-                    ? 'flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] transition-colors duration-150'
+                    ? 'flex items-center justify-center w-10 h-8 mx-auto rounded-[6px] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] transition-colors duration-150'
                     : 'flex items-center gap-2.5 px-3 h-9 rounded-[12px] font-display text-[13px] leading-[20px] font-normal text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] text-start transition-colors duration-150'
                 }
                 title="Publish Event"
@@ -347,12 +348,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
               to="/calendar"
               className={({ isActive }) =>
                 isCollapsed
-                  ? `flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-colors duration-150 ${
-                      isActive ? 'bg-[#FFFFFF] text-[#18181B]' : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
+                  ? `flex items-center justify-center w-10 h-8 mx-auto rounded-[6px] transition-colors duration-150 ${
+                      isActive ? 'bg-[#F2F2F2] text-[#18181B]' : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
                     }`
                   : `flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
                       isActive
-                        ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                        ? 'bg-[#F2F2F2] text-[#18181B] rounded-[6px]'
                         : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] rounded-[12px]'
                     }`
               }
@@ -369,14 +370,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
               title="Reusable Vault"
               className={({ isActive }) =>
                 isCollapsed
-                  ? `flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-colors duration-150 ${
+                  ? `flex items-center justify-center w-10 h-8 mx-auto rounded-[6px] transition-colors duration-150 ${
                       isActive
-                        ? 'bg-[#FFFFFF] text-[#18181B]'
+                        ? 'bg-[#F2F2F2] text-[#18181B]'
                         : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
                     }`
                   : `flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
                       isActive
-                        ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                        ? 'bg-[#F2F2F2] text-[#18181B] rounded-[6px]'
                         : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6] rounded-[12px]'
                     }`
               }
@@ -391,14 +392,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
               title="Calendar Sync"
               className={({ isActive }) =>
                 isCollapsed
-                  ? `flex items-center justify-center w-10 h-9 mx-auto rounded-[6px] transition-colors duration-150 ${
+                  ? `flex items-center justify-center w-10 h-8 mx-auto rounded-[6px] transition-colors duration-150 ${
                       isActive
-                        ? 'bg-[#FFFFFF] text-[#18181B]'
+                        ? 'bg-[#F2F2F2] text-[#18181B]'
                         : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
                     }`
                   : `flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
                       isActive
-                        ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                        ? 'bg-[#F2F2F2] text-[#18181B] rounded-[6px]'
                         : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6] rounded-[12px]'
                     }`
               }
@@ -410,7 +411,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
         )}
       </div>
 
-      {/* 4. Collapsible Pinned Workspaces (OGARANYA 12px/16px section label, 8px radius trigger, 2px list gap, centered Variant2 empty text matching 51:1014) */}
+      {/* 4. Collapsible Pinned Workspaces (OGARANYA 12px/16px label visible in BOTH 240px & 80px collapsed mode matching 61:1965!) */}
       <div className="flex-1 px-[10px] py-2 overflow-y-auto no-scrollbar">
         {showPinned && !isCollapsed ? (
           <div className="flex flex-col gap-1">
@@ -470,7 +471,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
                           aria-current={isPinActive ? 'page' : undefined}
                           className={`group flex items-center gap-2.5 px-3 h-9 font-display text-[13px] leading-[20px] font-normal transition-colors duration-150 ${
                             isPinActive
-                              ? 'bg-[#FFFFFF] text-[#18181B] rounded-[6px]'
+                              ? 'bg-[#F2F2F2] text-[#18181B] rounded-[6px]'
                               : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] active:bg-[#E2E2E6] rounded-[12px]'
                           }`}
                         >
@@ -497,37 +498,48 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
             </AnimatePresence>
           </div>
         ) : showPinned ? (
-          <div className="flex flex-col items-center gap-2 pt-2">
-            {pinnedList.slice(0, 4).map((pin) => {
-              const isPinActive = location.pathname === pin.to;
-              const badgeStyle =
-                CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
-              return (
-                <NavLink
-                  key={pin.id}
-                  to={pin.to}
-                  title={pin.title}
-                  aria-label={pin.title}
-                  aria-current={isPinActive ? 'page' : undefined}
-                  className={`w-8 h-8 rounded-[6px] font-semibold text-xs flex items-center justify-center ${
-                    isPinActive ? 'bg-[#18181B] text-white' : badgeStyle
-                  }`}
-                >
-                  {pin.initial}
-                </NavLink>
-              );
-            })}
+          <div className="flex flex-col items-center gap-1 pt-1">
+            <div className="h-[28px] flex items-center justify-center font-display text-[12px] leading-[16px] font-normal text-[#63636B]">
+              {isOrganizerRoute ? 'Live' : 'Pinned'}
+            </div>
+            <div className="flex flex-col items-center gap-[2px]">
+              {pinnedList.slice(0, 4).map((pin) => {
+                const isPinActive = location.pathname === pin.to;
+                const badgeStyle =
+                  CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
+                return (
+                  <NavLink
+                    key={pin.id}
+                    to={pin.to}
+                    title={pin.title}
+                    aria-label={pin.title}
+                    aria-current={isPinActive ? 'page' : undefined}
+                    className={`w-11 h-9 rounded-[12px] flex items-center justify-center transition-colors duration-150 ${
+                      isPinActive ? 'bg-[#F2F2F2]' : 'hover:bg-[#EBEBEB]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-[6px] font-sans font-bold text-[10px] flex items-center justify-center ${
+                        badgeStyle
+                      }`}
+                    >
+                      {pin.initial}
+                    </span>
+                  </NavLink>
+                );
+              })}
+            </div>
           </div>
         ) : null}
       </div>
 
-      {/* 5. Footer Utility Timezone Card (#FFFFFF, 12px radius, 33px height) */}
+      {/* 5. Footer Utility Timezone Pill (#F2F2F2 matching Figma 51:898 & 61:2070) */}
       <div className="p-3">
         {!isCollapsed ? (
           <NavLink
             to="/settings"
             title={`Timezone: ${tzName} (${tzAbbr})`}
-            className="px-3 h-[33px] rounded-[12px] bg-[#FFFFFF] text-[11px] text-[#52525B] flex items-center gap-2 min-w-0 hover:bg-[#FDFDFD] transition-colors duration-150"
+            className="px-3 h-[33px] rounded-[6px] bg-[#F2F2F2] hover:bg-[#EBEBEB] text-[11px] text-[#52525B] flex items-center gap-2 min-w-0 transition-colors duration-150"
           >
             <TimezoneClockIcon className="w-3.5 h-3.5 text-[#63636B] flex-shrink-0" />
             <span className="font-semibold text-[#18181B] flex-shrink-0">{tzAbbr}</span>
@@ -535,16 +547,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenCreateEvent }) => {
             <span className="truncate text-[#52525B]">{tzName}</span>
           </NavLink>
         ) : (
-          <button
-            type="button"
-            onClick={() => setIsCollapsed(false)}
-            className="flex items-center justify-center w-10 h-10 mx-auto rounded-[8px] text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB] transition-colors duration-150"
-            title="Expand sidebar"
-            aria-label="Expand sidebar"
-            aria-expanded={false}
+          <NavLink
+            to="/settings"
+            title={`Timezone: ${tzName} (${tzAbbr})`}
+            aria-label={`Timezone settings: ${tzName} (${tzAbbr})`}
+            className="flex items-center justify-center gap-1.5 w-12 h-[33px] mx-auto rounded-[6px] bg-[#F2F2F2] hover:bg-[#EBEBEB] text-[#63636B] transition-colors duration-150"
           >
-            <PanelLeftOpen aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
-          </button>
+            <TimezoneClockIcon className="w-3.5 h-3.5 flex-shrink-0" />
+            <span aria-hidden="true" className="text-[11px]">·</span>
+          </NavLink>
         )}
       </div>
     </aside>

@@ -70,7 +70,7 @@ const SwipeableTaskRow: React.FC<SwipeableTaskRowProps> = ({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl">
+    <div className="relative overflow-hidden rounded-[8px]">
       {/* Linked Swipe Action Cues */}
       <motion.div
         aria-hidden="true"
@@ -99,7 +99,7 @@ const SwipeableTaskRow: React.FC<SwipeableTaskRowProps> = ({
         dragMomentum={false}
         onDragEnd={handleDragEnd}
         style={{ x }}
-        className={`surface-card p-4 rounded-2xl flex items-center justify-between gap-4 relative z-10 touch-pan-y ${
+        className={`surface-card p-4 rounded-[8px] flex items-center justify-between gap-4 relative z-10 touch-pan-y ${
           task.completed ? 'opacity-75' : 'surface-card-interactive'
         }`}
       >
@@ -111,7 +111,7 @@ const SwipeableTaskRow: React.FC<SwipeableTaskRowProps> = ({
             aria-checked={task.completed}
             aria-label={task.completed ? `Mark "${task.title}" incomplete` : `Mark "${task.title}" complete`}
             onClick={onToggle}
-            className="relative w-9 h-9 -m-1.5 rounded-xl flex items-center justify-center flex-shrink-0 hover:bg-[#F4F4F6] transition-colors before:content-[''] before:absolute before:-inset-1.5"
+            className="relative w-9 h-9 -m-1.5 rounded-[6px] flex items-center justify-center flex-shrink-0 hover:bg-[#EBEBEB] transition-colors before:content-[''] before:absolute before:-inset-1.5"
           >
             <span
               aria-hidden="true"
@@ -237,13 +237,13 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Overview Progress Card */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               Tasks & Milestones
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+            <p className="text-[13px] text-[#52525B] leading-relaxed">
               Track critical milestones, deliverables, and custom to-dos for this opportunity.
             </p>
           </div>
@@ -252,7 +252,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
             <button
               type="button"
               onClick={onOpenCalendarSync}
-              className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium gap-1.5 min-h-[38px]"
+              className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 transition-colors"
             >
               <CalendarSync aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
               <span>Calendar sync</span>
@@ -261,7 +261,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold gap-1.5 min-h-[38px]"
+              className="btn-tactile-primary inline-flex items-center px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5"
             >
               <Plus aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               <span>New task</span>
@@ -283,7 +283,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Workspace task completion"
-              className="w-full h-2 bg-[#F4F4F6] rounded-full overflow-hidden"
+              className="w-full h-2 bg-[#F3F3F6] rounded-full overflow-hidden"
             >
               <motion.div
                 className="h-full bg-[#18181B] rounded-full"
@@ -306,8 +306,8 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
           {milestones.map((m, idx) => (
             <div
               key={idx}
-              className={`p-4 rounded-2xl flex flex-col justify-between space-y-2 ${
-                m.isDeadline ? 'bg-[#18181B] text-white' : 'surface-card'
+              className={`p-4 rounded-[8px] flex flex-col justify-between space-y-2 ${
+                m.isDeadline ? 'bg-[#18181B] text-white' : 'surface-panel'
               }`}
             >
               <p
@@ -334,22 +334,22 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <CheckSquare aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[2]" />
-            <h3 className="text-base font-semibold text-[#18181B]">
+            <h3 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
               Workspace Tasks ({filteredTasks.length})
             </h3>
           </div>
 
-          <div className="flex items-center gap-1 bg-[#F4F4F6] p-1 rounded-xl self-start sm:self-auto" role="group" aria-label="Filter tasks">
+          <div className="flex items-center gap-1 bg-[#F3F3F6] p-1 rounded-[8px] self-start sm:self-auto" role="group" aria-label="Filter tasks">
             {(['all', 'active', 'completed'] as const).map((f) => (
               <button
                 type="button"
                 key={f}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-[transform,background-color,color] duration-150 capitalize min-h-[32px] ${
+                className={`px-3 h-[30px] rounded-[6px] text-[12px] font-medium transition-colors capitalize ${
                   filter === f
-                    ? 'bg-white text-[#18181B] font-semibold'
-                    : 'text-[#52525B] hover:text-[#18181B]'
+                    ? 'bg-[#18181B] text-white'
+                    : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
                 }`}
               >
                 {f}
@@ -366,9 +366,9 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               onSubmit={handleCreateTask}
-              className="surface-card p-5 rounded-2xl space-y-4"
+              className="surface-card p-5 rounded-[8px] space-y-4"
             >
-              <h4 className="text-sm font-semibold text-[#18181B]">
+              <h4 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
                 Create Workspace Task
               </h4>
 
@@ -384,7 +384,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="e.g., Draft 2-minute elevator pitch"
-                    className="field-surface w-full rounded-xl px-4 py-2.5 text-base sm:text-sm"
+                    className="field-surface-white w-full rounded-[8px] px-3.5 h-[42px] text-base sm:text-[13px]"
                     autoFocus
                   />
                 </div>
@@ -398,8 +398,10 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
                         key={p}
                         onClick={() => setNewPriority(p)}
                         aria-pressed={newPriority === p}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize min-h-[32px] ${
-                          newPriority === p ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary'
+                        className={`px-3 h-[32px] rounded-[6px] text-[12px] font-medium capitalize ${
+                          newPriority === p
+                            ? 'bg-[#18181B] text-white'
+                            : 'bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#52525B]'
                         }`}
                       >
                         {p}
@@ -416,7 +418,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
                       type="date"
                       value={newDueDate}
                       onChange={(e) => setNewDueDate(e.target.value)}
-                      className="field-surface rounded-lg px-2.5 py-1.5 text-xs font-mono"
+                      className="field-surface-white rounded-[8px] px-2.5 h-[32px] text-xs font-mono"
                     />
                   </div>
                 </div>
@@ -426,14 +428,14 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium min-h-[36px]"
+                  className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!newTitle.trim()}
-                  className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-40 min-h-[36px]"
+                  className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium disabled:opacity-40"
                 >
                   Add task
                 </button>
@@ -444,7 +446,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
 
         {/* Task Rows */}
         {filteredTasks.length === 0 ? (
-          <div className="surface-card p-8 sm:p-10 rounded-2xl text-center space-y-3">
+          <div className="surface-card p-8 sm:p-10 rounded-[8px] text-center space-y-3">
             <p className="text-sm font-semibold text-[#18181B]">
               {filter === 'all' ? 'No tasks yet' : `No ${filter} tasks`}
             </p>
@@ -456,7 +458,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setFilter('all')}
-                  className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium"
+                  className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-4 h-[34px] rounded-[6px] text-[12px] font-medium"
                 >
                   Show all tasks
                 </button>
@@ -464,7 +466,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAdding(true)}
-                  className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5"
                 >
                   <Plus aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                   <span>Add task</span>
@@ -478,7 +480,7 @@ export const TasksDeadlinesSection: React.FC<TasksDeadlinesSectionProps> = ({
               const priorityColors = {
                 high: 'bg-rose-100 text-rose-900',
                 medium: 'bg-amber-100 text-amber-950',
-                low: 'bg-[#F4F4F6] text-[#52525B]',
+                low: 'bg-[#F3F3F6] text-[#52525B]',
               }[task.priority];
 
               return (

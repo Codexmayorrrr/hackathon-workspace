@@ -90,7 +90,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
       ? 'text-[#065F46] bg-[#ECFDF5]'
       : deltaSeconds >= 5
       ? 'text-[#92400E] bg-[#FEF3C7]'
-      : 'text-[#18181B] bg-[#F4F4F6]';
+      : 'text-[#18181B] bg-[#F3F3F6]';
 
   useEffect(() => {
     if (isRunning && !isPausedForQA && !isFinished) {
@@ -244,15 +244,15 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
     >
       <div className="flex flex-col space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="inline-flex items-center bg-[#F4F4F6] rounded-xl p-1 text-xs" role="group" aria-label="Coach mode">
+          <div className="inline-flex items-center bg-[#F3F3F6] rounded-[8px] p-1 text-xs" role="group" aria-label="Coach mode">
             <button
               type="button"
               onClick={() => setMode('rehearsal')}
               aria-pressed={mode === 'rehearsal'}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[34px] ${
+              className={`px-3 h-[30px] rounded-[6px] font-medium transition-colors ${
                 mode === 'rehearsal'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] hover:text-[#18181B]'
+                  ? 'bg-[#18181B] text-white'
+                  : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
               }`}
             >
               Rehearsal
@@ -261,10 +261,10 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
               type="button"
               onClick={() => setMode('live')}
               aria-pressed={mode === 'live'}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[34px] ${
+              className={`px-3 h-[30px] rounded-[6px] font-medium transition-colors ${
                 mode === 'live'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] hover:text-[#18181B]'
+                  ? 'bg-[#18181B] text-white'
+                  : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
               }`}
             >
               Live stage
@@ -281,17 +281,17 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            className="p-6 sm:p-8 rounded-2xl bg-[#F4F4F6] text-center space-y-6"
+            className="p-6 sm:p-8 rounded-[8px] bg-[#F7F7F9] text-center space-y-6"
           >
             <div
               aria-hidden="true"
-              className="w-12 h-12 rounded-2xl bg-[#ECFDF5] flex items-center justify-center text-[#065F46] mx-auto"
+              className="w-11 h-11 rounded-[8px] bg-[#ECFDF5] flex items-center justify-center text-[#065F46] mx-auto"
             >
-              <CheckCircle2 className="w-6 h-6 stroke-[2]" />
+              <CheckCircle2 className="w-5 h-5 stroke-[2]" />
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-xl sm:text-2xl font-bold text-[#18181B] tracking-tight">
+              <h3 className="font-display text-[20px] sm:text-[24px] leading-[30px] font-normal text-[#18181B]">
                 Rehearsal complete
               </h3>
               <p className="text-xs sm:text-sm text-[#52525B]">
@@ -300,7 +300,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
-              <div className="surface-card p-4 rounded-xl space-y-1">
+              <div className="bg-[#FDFDFD] p-4 rounded-[8px] space-y-1">
                 <span className="text-xs text-[#63636B] font-medium">Total duration</span>
                 <p className="text-2xl font-bold font-mono text-[#18181B] tabular-nums">
                   {formatTime(elapsedSeconds)}
@@ -310,11 +310,11 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                 </span>
               </div>
 
-              <div className="surface-card p-4 rounded-xl space-y-1">
+              <div className="bg-[#FDFDFD] p-4 rounded-[8px] space-y-1">
                 <span className="text-xs text-[#63636B] font-medium">Pacing variance</span>
                 <p
                   className={`text-2xl font-bold font-mono tabular-nums ${
-                    Math.abs(deltaSeconds) <= 10 ? 'text-emerald-700' : 'text-amber-800'
+                    Math.abs(deltaSeconds) <= 10 ? 'text-[#065F46]' : 'text-[#92400E]'
                   }`}
                 >
                   {deltaSeconds > 0 ? `+${deltaSeconds}s` : `${deltaSeconds}s`}
@@ -324,12 +324,12 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                 </span>
               </div>
 
-              <div className="surface-card p-4 rounded-xl space-y-1">
+              <div className="bg-[#FDFDFD] p-4 rounded-[8px] space-y-1">
                 <span className="text-xs text-[#63636B] font-medium">Slides covered</span>
                 <p className="text-2xl font-bold font-mono text-[#18181B] tabular-nums">
                   {slides.length} / {slides.length}
                 </p>
-                <span className="text-xs text-emerald-700 font-semibold">
+                <span className="text-xs text-[#065F46] font-semibold">
                   100% covered
                 </span>
               </div>
@@ -344,7 +344,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                   const actual = slideElapsedTimes[idx] || s.allocatedSeconds;
                   const diff = actual - s.allocatedSeconds;
                   return (
-                    <div key={s.id} className="surface-card p-3 rounded-xl flex items-center justify-between text-xs">
+                    <div key={s.id} className="bg-[#FDFDFD] p-3 rounded-[8px] flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="font-mono font-bold text-[#63636B]">Slide {s.slideNumber}:</span>
                         <span className="font-semibold text-[#18181B] truncate">{s.title}</span>
@@ -352,7 +352,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                       <div className="flex items-center gap-2 font-mono tabular-nums flex-shrink-0">
                         <span className="text-[#52525B]">{actual}s</span>
                         <span
-                          className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${
+                          className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-[6px] ${
                             diff <= -2
                               ? 'bg-[#ECFDF5] text-[#065F46]'
                               : diff >= 4
@@ -373,7 +373,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
           /* ACTIVE TELEPROMPTER & SLIDE SYNCHRONIZATION VIEW */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[420px]">
             {/* Left Column: Lyrics Teleprompter */}
-            <div className="lg:col-span-7 flex flex-col justify-between bg-[#F4F4F6] rounded-2xl p-5 sm:p-6 overflow-hidden">
+            <div className="lg:col-span-7 flex flex-col justify-between bg-[#F7F7F9] rounded-[8px] p-5 sm:p-6 overflow-hidden">
               <div className="flex items-center justify-between gap-2 pb-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   <span
@@ -462,7 +462,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
 
             {/* Right Column: Synchronized Mini Slide & Next Slide Preview */}
             <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
-              <div className="bg-[#EFEFF2] aspect-[16/9] w-full rounded-2xl p-5 flex flex-col justify-between">
+              <div className="bg-[#EFEFF2] aspect-[16/9] w-full rounded-[8px] p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-[11px] text-[#63636B]">
                   <span className="font-semibold">
                     {mode === 'live' ? 'Audience View' : 'Active Slide'}
@@ -473,7 +473,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                 </div>
 
                 <div className="my-auto space-y-2">
-                  <h3 className="text-base sm:text-lg font-bold text-[#18181B] leading-snug">
+                  <h3 className="font-display text-[17px] leading-[24px] font-normal text-[#18181B]">
                     {currentSlide.title}
                   </h3>
                   <p className="text-xs text-[#52525B] line-clamp-2 leading-relaxed">
@@ -495,7 +495,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
               </div>
 
               {nextSlide ? (
-                <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-1">
+                <div className="p-4 rounded-[8px] bg-[#F7F7F9] space-y-1">
                   <div className="flex items-center justify-between text-xs text-[#63636B]">
                     <span className="font-semibold">Up next</span>
                     <span className="font-mono tabular-nums">Slide {nextSlide.slideNumber}</span>
@@ -508,12 +508,12 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-[#F4F4F6] text-xs text-[#52525B] text-center">
+                <div className="p-4 rounded-[8px] bg-[#F7F7F9] text-xs text-[#52525B] text-center">
                   Final slide (Conclusion & Q&A)
                 </div>
               )}
 
-              <div className="p-4 rounded-xl bg-[#F4F4F6] space-y-2.5">
+              <div className="p-4 rounded-[8px] bg-[#F7F7F9] space-y-2.5">
                 <span className="text-xs font-semibold text-[#18181B] block">
                   Stage controls
                 </span>
@@ -525,10 +525,10 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                       toast.info(isPausedForQA ? 'Resuming script sync' : 'Paused for Q&A');
                     }}
                     aria-pressed={isPausedForQA}
-                    className={`p-2.5 rounded-xl font-semibold text-center transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[38px] ${
+                    className={`h-[34px] rounded-[6px] font-medium text-center transition-colors ${
                       isPausedForQA
                         ? 'bg-[#92400E] text-white'
-                        : 'btn-tactile-secondary bg-white'
+                        : 'bg-white hover:bg-[#EBEBEB] text-[#18181B]'
                     }`}
                   >
                     {isPausedForQA ? 'Resume script' : 'Pause for Q&A'}
@@ -540,7 +540,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                       handleAdvanceLine();
                       toast('Advanced slide');
                     }}
-                    className="btn-tactile-secondary bg-white p-2.5 rounded-xl font-medium text-center min-h-[38px]"
+                    className="bg-white hover:bg-[#EBEBEB] text-[#18181B] h-[34px] rounded-[6px] font-medium text-center transition-colors"
                   >
                     Next cue
                   </button>

@@ -4,6 +4,7 @@ import { useWorkspaceStore } from '../store/useWorkspaceStore';
 import { VaultCategory, VaultItem, VaultKind } from '../types';
 import { AccessibleModal } from '../components/ui/AccessibleModal';
 import { StateSwap } from '../components/ui/StateSwap';
+import { SearchIcon } from '../components/ui/FigmaIcons';
 import { toast } from 'sonner';
 
 type VaultFilter = 'all' | VaultKind;
@@ -17,9 +18,9 @@ function resolveVaultKind(item: VaultItem): VaultKind {
 }
 
 const KIND_META: Record<VaultKind, { label: string; colorClass: string }> = {
-  answer: { label: 'ANSWER', colorClass: 'text-[#5B21B6]' },
-  document: { label: 'DOCUMENT', colorClass: 'text-[#5B21B6]' },
-  link: { label: 'LINK', colorClass: 'text-[#5B21B6]' },
+  answer: { label: 'Answer', colorClass: 'text-[#7E22CE]' },
+  document: { label: 'Document', colorClass: 'text-[#7E22CE]' },
+  link: { label: 'Link', colorClass: 'text-[#7E22CE]' },
 };
 
 export const ReusableVaultPage: React.FC = () => {
@@ -136,27 +137,22 @@ export const ReusableVaultPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Search + Count + Add Bar */}
+      {/* Search + Add Bar matching vault-v2.png (356px search with magnifying glass) */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="w-40">
-              <label htmlFor="vault-page-search" className="sr-only">
-                Search your vault
-              </label>
-              <input
-                id="vault-page-search"
-                type="search"
-                placeholder="Search your vault..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="field-surface w-full rounded-[6px] px-3 h-[34px] text-base sm:text-[12px] font-medium placeholder:text-[#18181B]"
-              />
-            </div>
-
-            <span className="text-[12px] text-[#52525B] tabular-nums">
-              {vaultItems.length} item{vaultItems.length === 1 ? '' : 's'}
-            </span>
+          <div className="relative w-full sm:w-[356px]">
+            <label htmlFor="vault-page-search" className="sr-only">
+              Search your vault for saved templates
+            </label>
+            <SearchIcon className="w-3.5 h-3.5 text-[#8C8C95] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="vault-page-search"
+              type="search"
+              placeholder="Search your vault for saved templates"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="field-surface w-full rounded-[6px] ps-8 pe-3 h-[34px] text-base sm:text-[12px] font-medium placeholder:text-[#8C8C95]"
+            />
           </div>
 
           <button
@@ -223,7 +219,7 @@ export const ReusableVaultPage: React.FC = () => {
         </div>
 
         {filteredItems.length === 0 ? (
-          <div className="surface-panel p-10 text-center space-y-2">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-10 text-center space-y-2">
             <p className="text-[14px] font-semibold text-[#18181B]">No matching Vault snippets</p>
             <p className="text-[13px] text-[#52525B]">
               Try clearing your filter or add a reusable answer block.
@@ -237,12 +233,12 @@ export const ReusableVaultPage: React.FC = () => {
               return (
                 <article
                   key={item.id}
-                  className="group surface-panel p-5 flex flex-col justify-between gap-3 min-w-0"
+                  className="group bg-[#FDFDFD] surface-article-interactive rounded-[8px] p-5 flex flex-col justify-between gap-3 min-w-0 transition-colors duration-150"
                 >
                   <div className="space-y-2 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`text-[11px] font-medium uppercase tracking-[0.04em] ${meta.colorClass}`}
+                        className={`text-[10px] font-semibold leading-[15px] ${meta.colorClass}`}
                       >
                         {meta.label}
                       </span>
@@ -288,8 +284,8 @@ export const ReusableVaultPage: React.FC = () => {
         )}
       </div>
 
-      {/* Bottom #F5F0FB Callout matching 08-vault.png (no extra dark button) */}
-      <section className="callout-lavender p-5 space-y-1.5">
+      {/* Bottom #FDFDFD Callout matching vault-v2.png */}
+      <section className="bg-[#FDFDFD] rounded-[8px] p-5 space-y-1.5">
         <h2 className="font-display text-[17px] leading-[26px] font-normal text-[#18181B]">
           Reuse the foundation. Tailor the story.
         </h2>

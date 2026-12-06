@@ -21,8 +21,9 @@
     /* Surface & Ink tokens matching Figma redesign */
     --bg-canvas: #FFFFFF;
     --bg-shell: #F3F3F6;
-    --bg-sidebar: #EAEAEF;
-    --bg-card: #F7F7F9;
+    --bg-sidebar: #FDFDFD;
+    --bg-card: #FDFDFD;
+    --bg-panel: #F7F7F9;
     --bg-card-elevated: #FDFDFD;
     --bg-subtle: #F3F3F6;
     --bg-control: #EFEFF2;
@@ -263,10 +264,11 @@
 /* Flat Planar Paper Surface Cards (shadowless hierarchy) */
 .surface-card {
   background-color: var(--bg-card);
+  border-radius: 8px;
   transition: background-color 150ms ease;
 }
 .surface-panel {
-  background-color: #F7F7F9;
+  background-color: var(--bg-panel);
   border-radius: 8px;
 }
 .surface-article {
@@ -279,7 +281,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .surface-card-interactive:hover {
-    background-color: #FAFAFC;
+    background-color: #F7F7F9;
   }
   .surface-article-interactive:hover {
     background-color: #F7F7F9;

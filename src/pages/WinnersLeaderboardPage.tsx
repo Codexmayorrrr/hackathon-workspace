@@ -201,8 +201,8 @@ export const WinnersLeaderboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* COMMUNITY SPOTLIGHT Hero matching 06-winners.png */}
-      <section className="surface-panel p-7">
+      {/* COMMUNITY SPOTLIGHT Hero matching winners-v2.png (#FDFDFD surface) */}
+      <section className="bg-[#FDFDFD] rounded-[8px] p-7">
         <div className="grid grid-cols-1 lg:grid-cols-[408px_minmax(0,1fr)] gap-6 items-start">
           {/* Left Narrative */}
           <div className="space-y-3">
@@ -268,7 +268,7 @@ export const WinnersLeaderboardPage: React.FC = () => {
         </h2>
 
         {filteredPlaybooks.length === 0 ? (
-          <div className="surface-panel p-8 text-center space-y-2">
+          <div className="bg-[#FDFDFD] rounded-[8px] p-8 text-center space-y-2">
             <p className="text-[14px] font-semibold text-[#18181B]">No matching playbooks</p>
             <button
               type="button"
@@ -277,7 +277,7 @@ export const WinnersLeaderboardPage: React.FC = () => {
                 setSelectedTrack('All tracks');
                 setProgramFilter('all');
               }}
-              className="px-4 h-[34px] rounded-[6px] bg-white text-[12px] font-medium text-[#18181B]"
+              className="px-4 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[12px] font-medium text-[#18181B]"
             >
               Reset filters
             </button>

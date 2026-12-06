@@ -198,7 +198,7 @@ export const CreateOpportunityModal: React.FC<CreateOpportunityModalProps> = ({
           <h3 className="text-sm font-semibold text-[#18181B]">
             Live banner preview
           </h3>
-          <div className="rounded-xl overflow-hidden bg-[#F4F4F6]">
+          <div className="rounded-[8px] overflow-hidden bg-[#F7F7F9]">
             <EventBanner
               title={title.trim() || 'West Africa AI Buildathon 2026'}
               type={type}
@@ -220,10 +220,10 @@ export const CreateOpportunityModal: React.FC<CreateOpportunityModalProps> = ({
                   type="button"
                   onClick={() => setBannerTheme(themeKey)}
                   aria-pressed={isSelected}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs transition-colors min-h-[38px] active:scale-[0.96] ${
+                  className={`flex items-center gap-2 px-3 h-[38px] rounded-[6px] text-[12px] transition-colors active:scale-[0.96] ${
                     isSelected
                       ? 'bg-[#18181B] text-white font-semibold'
-                      : 'bg-[#F4F4F6] text-[#18181B] font-medium hover:bg-[#EAEAEF]'
+                      : 'bg-[#F3F3F6] text-[#18181B] font-medium hover:bg-[#EBEBEB]'
                   }`}
                 >
                   <span
@@ -246,10 +246,10 @@ export const CreateOpportunityModal: React.FC<CreateOpportunityModalProps> = ({
                   type="button"
                   onClick={() => setBannerUrl(preset.url)}
                   aria-pressed={isSelected}
-                  className={`px-3 py-1.5 rounded-xl text-xs transition-colors min-h-[34px] active:scale-[0.96] ${
+                  className={`px-3 h-[34px] rounded-[6px] text-[12px] transition-colors active:scale-[0.96] ${
                     isSelected
-                      ? 'bg-[#EFE6FF] text-[#3B0764] font-semibold'
-                      : 'bg-[#F4F4F6] text-[#52525B] font-medium hover:text-[#18181B]'
+                      ? 'bg-[#F3E8FF] text-[#3B0764] font-semibold'
+                      : 'bg-[#F3F3F6] text-[#52525B] font-medium hover:bg-[#EBEBEB] hover:text-[#18181B]'
                   }`}
                 >
                   {preset.label}
@@ -424,10 +424,10 @@ export const CreateOpportunityModal: React.FC<CreateOpportunityModalProps> = ({
                   type="button"
                   onClick={() => handleToggleTag(tag)}
                   aria-pressed={isSelected}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-colors min-h-[34px] active:scale-[0.96] ${
+                  className={`inline-flex items-center gap-1.5 px-3 h-[34px] rounded-[12px] text-[12px] transition-colors active:scale-[0.96] ${
                     isSelected
                       ? 'bg-[#18181B] text-white font-semibold'
-                      : 'bg-[#F4F4F6] text-[#52525B] font-medium hover:text-[#18181B]'
+                      : 'bg-[#F3F3F6] text-[#52525B] font-medium hover:bg-[#EBEBEB] hover:text-[#18181B]'
                   }`}
                 >
                   {isSelected && <Check aria-hidden="true" className="w-3 h-3 stroke-[2.2]" />}
@@ -439,7 +439,7 @@ export const CreateOpportunityModal: React.FC<CreateOpportunityModalProps> = ({
         </section>
 
         {/* Required Deliverables Builder */}
-        <section className="space-y-3 bg-[#F4F4F6] p-4 rounded-2xl">
+        <section className="space-y-3 bg-[#F7F7F9] p-4 rounded-[8px]">
           <h3 className="text-sm font-semibold text-[#18181B] tabular-nums">
             Required builder deliverables ({requirements.length})
           </h3>
@@ -447,7 +447,7 @@ export const CreateOpportunityModal: React.FC<CreateOpportunityModalProps> = ({
             {requirements.map((req) => (
               <span
                 key={req.id}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFFFF] text-xs font-medium text-[#18181B]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#FFFFFF] text-xs font-medium text-[#18181B]"
               >
                 <span>{req.title}</span>
                 {requirements.length > 1 && (
@@ -478,12 +478,12 @@ export const CreateOpportunityModal: React.FC<CreateOpportunityModalProps> = ({
                 }
               }}
               placeholder="Figma prototype link"
-              className="field-surface bg-white flex-1 min-w-0 px-3 py-2 rounded-xl text-base sm:text-xs"
+              className="field-surface-white flex-1 min-w-0 px-3 h-[34px] rounded-[6px] text-base sm:text-xs"
             />
             <button
               type="button"
               onClick={handleAddRequirement}
-              className="btn-tactile-secondary bg-white px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[38px] flex-shrink-0"
+              className="bg-white hover:bg-[#EBEBEB] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 flex-shrink-0 transition-colors"
             >
               <Plus aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               <span>Add deliverable</span>

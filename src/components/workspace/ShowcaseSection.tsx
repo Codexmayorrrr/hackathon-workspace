@@ -35,13 +35,13 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Header Card */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               Showcase & Public Submissions
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+            <p className="text-[13px] text-[#52525B] leading-relaxed">
               Pre-flight verification, submission links, and community voting announcements.
             </p>
           </div>
@@ -50,7 +50,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
             href={opportunity.externalPortalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-tactile-primary px-4 py-2.5 rounded-xl text-xs font-semibold gap-1.5 self-start sm:self-auto min-h-[40px]"
+            className="btn-tactile-primary inline-flex items-center px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 self-start sm:self-auto"
           >
             <span>Open portal submission</span>
             <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
@@ -59,17 +59,17 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
       </div>
 
       {/* PRE-FLIGHT VERIFICATION CHECKLIST */}
-      <div className="surface-card p-6 rounded-2xl space-y-4">
-        <h3 className="text-base font-semibold text-[#18181B] flex items-center gap-2">
+      <div className="surface-card p-6 rounded-[8px] space-y-4">
+        <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] flex items-center gap-2">
           <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-[#18181B] stroke-[1.75]" />
           <span>Pre-Flight Readiness</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="p-4 rounded-xl bg-[#F4F4F6] flex items-start gap-3">
+          <div className="p-4 rounded-[8px] bg-[#F7F7F9] flex items-start gap-3">
             <div
               aria-hidden="true"
-              className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 ${
+              className={`w-5 h-5 rounded-[6px] flex items-center justify-center flex-shrink-0 mt-0.5 ${
                 workspace?.githubRepoUrl ? 'bg-[#18181B] text-white' : 'bg-[#FEF3C7] text-[#92400E]'
               }`}
             >
@@ -83,10 +83,10 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F4F4F6] flex items-start gap-3">
+          <div className="p-4 rounded-[8px] bg-[#F7F7F9] flex items-start gap-3">
             <div
               aria-hidden="true"
-              className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 ${
+              className={`w-5 h-5 rounded-[6px] flex items-center justify-center flex-shrink-0 mt-0.5 ${
                 isSubmissionReady ? 'bg-[#18181B] text-white' : 'bg-[#FEF3C7] text-[#92400E]'
               }`}
             >
@@ -100,8 +100,8 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F4F4F6] flex items-start gap-3">
-            <div aria-hidden="true" className="w-5 h-5 rounded-md bg-[#18181B] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="p-4 rounded-[8px] bg-[#F7F7F9] flex items-start gap-3">
+            <div aria-hidden="true" className="w-5 h-5 rounded-[6px] bg-[#18181B] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
             </div>
             <div className="min-w-0 space-y-0.5">
@@ -112,8 +112,8 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F4F4F6] flex items-start gap-3">
-            <div aria-hidden="true" className="w-5 h-5 rounded-md bg-[#18181B] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="p-4 rounded-[8px] bg-[#F7F7F9] flex items-start gap-3">
+            <div aria-hidden="true" className="w-5 h-5 rounded-[6px] bg-[#18181B] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
             </div>
             <div className="min-w-0 space-y-0.5">
@@ -127,10 +127,10 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
       </div>
 
       {/* COMMUNITY VOTING & SHARE CARD */}
-      <div className="surface-card p-6 rounded-2xl space-y-4">
+      <div className="surface-card p-6 rounded-[8px] space-y-4">
         <div className="flex items-center gap-2">
           <Radio aria-hidden="true" className="w-4 h-4 text-[#18181B] stroke-[1.75]" />
-          <h3 className="text-base font-semibold text-[#18181B]">
+          <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
             Community Voting & Announcement
           </h3>
         </div>
@@ -144,7 +144,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
             <button
               type="button"
               onClick={handleCopyShare}
-              className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs font-medium gap-1.5 justify-center min-h-[40px]"
+              className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 justify-center transition-colors"
             >
               {copiedShare ? (
                 <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2.25]" />

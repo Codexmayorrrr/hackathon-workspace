@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 interface OpportunityCardProps {
   opportunity: Opportunity;
   isMatched?: boolean;
+  variant?: 'default' | 'compact';
 }
 
 const FORMAT_BADGE_MAP: Record<string, string> = {
@@ -23,6 +24,7 @@ const FORMAT_BADGE_MAP: Record<string, string> = {
 export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   opportunity,
   isMatched = false,
+  variant = 'default',
 }) => {
   const navigate = useNavigate();
   const isSaved = useWorkspaceStore((state) => state.isSaved(opportunity.id));
@@ -118,73 +120,79 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           </p>
         </div>
 
-        {/* Unboxed Prize Pool & Location (Pin on LEFT matching 01-discover-a.png) */}
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-[12px] leading-[16px] font-semibold text-[#18181B] tabular-nums truncate">
-            {opportunity.prizePool}
-          </div>
-          <div
-            title={locationText}
-            className="flex items-center gap-1 text-[11px] leading-[16px] text-[#52525B] min-w-0"
-          >
-            <CardLocationIcon className="w-3 h-3 text-[#63636B] flex-shrink-0" />
-            <span className="truncate">{locationText}</span>
-          </div>
-        </div>
+        {variant === 'default' && (
+          <>
+            {/* Unboxed Prize Pool & Location (Pin on LEFT matching 01-discover-a.png) */}
+            <div className="space-y-1.5 min-w-0">
+              <div className="text-[12px] leading-[16px] font-semibold text-[#18181B] tabular-nums truncate">
+                {opportunity.prizePool}
+              </div>
+              <div
+                title={locationText}
+                className="flex items-center gap-1 text-[11px] leading-[16px] text-[#52525B] min-w-0"
+              >
+                <CardLocationIcon className="w-3 h-3 text-[#63636B] flex-shrink-0" />
+                <span className="truncate">{locationText}</span>
+              </div>
+            </div>
 
-        {/* Domain Tags */}
-        <div className="pt-1 flex items-center gap-1.5 flex-wrap">
-          {opportunity.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="text-[11px] leading-[17px] text-[#63636B] font-medium px-2 py-0.5 rounded-[6px] bg-[#F4F4F6]/80"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
+            {/* Domain Tags */}
+            <div className="pt-1 flex items-center gap-1.5 flex-wrap">
+              {opportunity.tags.slice(0, 3).map((tag) => (
+                <span
+                  key={tag}
+                  className="text-[11px] leading-[17px] text-[#63636B] font-medium px-2 py-0.5 rounded-[6px] bg-[#F4F4F6]/80"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Footer Action Bar: [Bookmark] Save (#EFEFF2 / #DECAFF) + Preview -> (#EFEFF2) */}
-      <div className="flex items-center justify-between gap-2.5 flex-wrap">
-        <button
-          type="button"
-          onClick={handleSaveToggle}
-          aria-pressed={isSaved}
-          aria-label={
-            isSaved
-              ? `Remove ${opportunity.title} from Saved`
-              : `Save ${opportunity.title} to Workspace`
-          }
-          className={`inline-flex items-center justify-center px-3.5 py-2 rounded-[12px] text-[12px] font-medium min-h-[36px] min-w-[75px] transition-[transform,background-color] duration-150 ${
-            isSaved
-              ? 'bg-[#DECAFF] text-[#18181B] hover:bg-[#D3BCFF]'
-              : 'bg-[#EFEFF2] text-[#18181B] hover:bg-[#E5E5EA]'
-          }`}
-        >
-          <StateSwap stateKey={isSaved ? 'saved' : 'save'}>
-            {isSaved ? (
-              <>
-                <CardSaveIcon filled className="w-3.5 h-3.5 text-[#18181B]" />
-                <span>Saved</span>
-              </>
-            ) : (
-              <>
-                <CardSaveIcon className="w-3.5 h-3.5 text-[#18181B]" />
-                <span>Save</span>
-              </>
-            )}
-          </StateSwap>
-        </button>
+      {variant === 'default' && (
+        <div className="flex items-center justify-between gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={handleSaveToggle}
+            aria-pressed={isSaved}
+            aria-label={
+              isSaved
+                ? `Remove ${opportunity.title} from Saved`
+                : `Save ${opportunity.title} to Workspace`
+            }
+            className={`inline-flex items-center justify-center px-3.5 py-2 rounded-[12px] text-[12px] font-medium min-h-[36px] min-w-[75px] transition-[transform,background-color] duration-150 ${
+              isSaved
+                ? 'bg-[#DECAFF] text-[#18181B] hover:bg-[#D3BCFF]'
+                : 'bg-[#EFEFF2] text-[#18181B] hover:bg-[#E5E5EA]'
+            }`}
+          >
+            <StateSwap stateKey={isSaved ? 'saved' : 'save'}>
+              {isSaved ? (
+                <>
+                  <CardSaveIcon filled className="w-3.5 h-3.5 text-[#18181B]" />
+                  <span>Saved</span>
+                </>
+              ) : (
+                <>
+                  <CardSaveIcon className="w-3.5 h-3.5 text-[#18181B]" />
+                  <span>Save</span>
+                </>
+              )}
+            </StateSwap>
+          </button>
 
-        <Link
-          to={isSaved ? `/workspaces/${opportunity.id}` : `/opportunities/${opportunity.slug}`}
-          className="bg-[#EFEFF2] hover:bg-[#E5E5EA] text-[#18181B] ps-4 pe-3.5 py-2 rounded-[12px] text-[12px] font-medium inline-flex items-center gap-1.5 min-h-[36px] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] group/btn"
-        >
-          <span>Preview</span>
-          <CardArrowRightIcon className="w-3.5 h-3.5 text-[#18181B] rtl:-scale-x-100 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/btn:translate-x-0.5" />
-        </Link>
-      </div>
+          <Link
+            to={isSaved ? `/workspaces/${opportunity.id}` : `/opportunities/${opportunity.slug}`}
+            className="bg-[#EFEFF2] hover:bg-[#E5E5EA] text-[#18181B] ps-4 pe-3.5 py-2 rounded-[12px] text-[12px] font-medium inline-flex items-center gap-1.5 min-h-[36px] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] group/btn"
+          >
+            <span>Preview</span>
+            <CardArrowRightIcon className="w-3.5 h-3.5 text-[#18181B] rtl:-scale-x-100 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/btn:translate-x-0.5" />
+          </Link>
+        </div>
+      )}
     </article>
   );
 };

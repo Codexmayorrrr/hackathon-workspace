@@ -82,13 +82,13 @@ export const NotesSection: React.FC<NotesSectionProps> = ({ opportunity }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-5">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               Workspace Notes & Scratchpad
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+            <p className="text-[13px] text-[#52525B] leading-relaxed">
               Capture meeting takeaways, evaluator feedback, and architecture decisions in one persistent scratchpad.
             </p>
           </div>
@@ -103,10 +103,10 @@ export const NotesSection: React.FC<NotesSectionProps> = ({ opportunity }) => {
               type="button"
               onClick={handleCopy}
               disabled={!notes}
-              className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium disabled:opacity-40 gap-1.5 min-h-[38px]"
+              className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium disabled:opacity-40 gap-1.5 transition-colors"
             >
               {copySuccess ? (
-                <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2.25]" />
+                <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#065F46] stroke-[2.25]" />
               ) : (
                 <Copy aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
               )}
@@ -126,7 +126,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({ opportunity }) => {
                 key={tmpl.name}
                 type="button"
                 onClick={() => handleInsertTemplate(tmpl.content, tmpl.name)}
-                className="btn-tactile-secondary px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 min-h-[34px]"
+                className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 transition-colors"
               >
                 <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
                 <span>{tmpl.name}</span>
@@ -137,7 +137,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({ opportunity }) => {
       </div>
 
       {/* Persistent Scratchpad Area */}
-      <div className="surface-card p-6 rounded-2xl space-y-3">
+      <div className="surface-card p-6 rounded-[8px] space-y-3">
         <div className="flex items-center justify-between text-xs text-[#52525B]">
           <label
             htmlFor="workspace-notes-scratchpad"
@@ -155,7 +155,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({ opportunity }) => {
           onChange={handleChange}
           rows={14}
           placeholder="Type or paste notes here... All edits auto-save to this opportunity workspace."
-          className="field-surface w-full rounded-xl p-4 text-base sm:text-sm leading-relaxed font-sans"
+          className="field-surface-white w-full rounded-[8px] p-4 text-base sm:text-[14px] leading-[21px] font-sans"
         />
 
         <p className="text-xs text-[#52525B] leading-relaxed">

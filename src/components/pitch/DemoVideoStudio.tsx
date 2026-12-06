@@ -105,17 +105,17 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#F4F4F6] space-y-4">
+      <div className="p-5 sm:p-6 rounded-[8px] bg-[#F7F7F9] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div
               aria-hidden="true"
-              className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#18181B] flex-shrink-0"
+              className="w-9 h-9 rounded-[6px] bg-white flex items-center justify-center text-[#18181B] flex-shrink-0"
             >
-              <Video className="w-5 h-5 stroke-[1.75]" />
+              <Video className="w-4 h-4 stroke-[1.75]" />
             </div>
             <div>
-              <h4 className="text-base font-bold text-[#18181B] tracking-tight">
+              <h4 className="font-display text-[17px] leading-[25px] font-normal text-[#18181B]">
                 Demo Video Studio
               </h4>
               <p className="text-xs text-[#52525B] mt-0.5 max-w-[60ch]">
@@ -127,7 +127,7 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
           <button
             type="button"
             onClick={() => toast.success('Prepared MP4 (1080p) storyboard export')}
-            className="btn-tactile-primary px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto min-h-[40px]"
+            className="btn-tactile-primary inline-flex items-center px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 self-start sm:self-auto"
           >
             <Download aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
             <span>Export video</span>
@@ -150,8 +150,10 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
                 toast.info(`Selected narrator: ${v.label.split('—')[0].trim()}`);
               }}
               aria-pressed={voicePersona === v.id}
-              className={`px-3 py-1.5 rounded-xl font-medium min-h-[34px] ${
-                voicePersona === v.id ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary bg-white'
+              className={`px-3 h-[32px] rounded-[6px] text-[12px] font-medium transition-colors ${
+                voicePersona === v.id
+                  ? 'bg-[#18181B] text-white'
+                  : 'bg-white hover:bg-[#EBEBEB] text-[#18181B]'
               }`}
             >
               {v.label}
@@ -164,9 +166,9 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: 16:9 Video Simulation Screen */}
         <div className="lg:col-span-7 flex flex-col justify-between space-y-4">
-          <div className="aspect-[16/9] w-full bg-[#18181B] rounded-2xl p-5 sm:p-8 flex flex-col justify-between text-white relative overflow-hidden">
+          <div className="aspect-[16/9] w-full bg-[#18181B] rounded-[8px] p-5 sm:p-8 flex flex-col justify-between text-white relative overflow-hidden">
             <div className="flex items-center justify-between text-xs text-neutral-300">
-              <span className="font-mono text-[11px] bg-white/10 px-2.5 py-0.5 rounded">
+              <span className="font-mono text-[11px] bg-white/10 px-2.5 py-0.5 rounded-[6px]">
                 1080p · 60fps preview
               </span>
               <span className="font-mono text-xs tabular-nums text-white font-bold">
@@ -178,12 +180,12 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
               <span className="text-xs font-mono font-semibold text-amber-300">
                 {activeScene.title}
               </span>
-              <h5 className="text-base sm:text-xl font-bold tracking-tight leading-snug text-white">
+              <h5 className="font-display text-[18px] sm:text-[22px] leading-[28px] font-normal text-white">
                 {activeScene.visualCue}
               </h5>
             </div>
 
-            <div className="bg-black/65 backdrop-blur-md p-3.5 rounded-xl space-y-1">
+            <div className="bg-black/65 backdrop-blur-md p-3.5 rounded-[8px] space-y-1">
               <div className="flex items-center gap-2 text-[11px] text-amber-300 font-mono">
                 <Volume2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                 <span>Voiceover stream:</span>
@@ -195,13 +197,13 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
           </div>
 
           {/* Scrubber & Controls */}
-          <div className="p-4 rounded-2xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-[8px] bg-[#F7F7F9] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setIsPlaying(!isPlaying)}
                 aria-label={isPlaying ? 'Pause preview playback' : 'Play preview playback'}
-                className="w-10 h-10 rounded-xl btn-tactile-primary flex items-center justify-center"
+                className="w-9 h-9 rounded-[6px] btn-tactile-primary flex items-center justify-center"
               >
                 {isPlaying ? (
                   <Pause aria-hidden="true" className="w-4 h-4 fill-white" />
@@ -216,7 +218,7 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
                   setCurrentSec(0);
                   setActiveSceneIndex(0);
                 }}
-                className="w-10 h-10 rounded-xl btn-tactile-secondary bg-white flex items-center justify-center"
+                className="w-9 h-9 rounded-[6px] bg-white hover:bg-[#EBEBEB] text-[#18181B] flex items-center justify-center transition-colors"
                 title="Restart playback"
                 aria-label="Restart playback"
               >
@@ -234,8 +236,10 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
                   key={s.id}
                   onClick={() => handleSeekScene(idx)}
                   aria-current={activeSceneIndex === idx ? 'step' : undefined}
-                  className={`px-2.5 py-1.5 rounded-lg font-mono text-xs min-h-[32px] ${
-                    activeSceneIndex === idx ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary bg-white'
+                  className={`px-2.5 h-[30px] rounded-[6px] font-mono text-xs transition-colors ${
+                    activeSceneIndex === idx
+                      ? 'bg-[#18181B] text-white font-semibold'
+                      : 'bg-white hover:bg-[#EBEBEB] text-[#18181B]'
                   }`}
                 >
                   Scene {idx + 1}
@@ -260,10 +264,10 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
                 key={scene.id}
                 onClick={() => handleSeekScene(idx)}
                 aria-current={isActive ? 'step' : undefined}
-                className={`w-full text-start p-4 rounded-xl transition-[transform,background-color] duration-150 active:scale-[0.98] space-y-2 ${
+                className={`w-full text-start p-4 rounded-[8px] transition-colors space-y-2 ${
                   isActive
-                    ? 'bg-[#EFE6FF]'
-                    : 'bg-[#F4F4F6] hover:bg-[#EBECEF]'
+                    ? 'bg-[#F3E8FF]'
+                    : 'bg-[#F7F7F9] hover:bg-[#EBEBEB]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">

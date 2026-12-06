@@ -82,7 +82,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   };
 
   return (
-    <div className="bg-[#F7F7F9] p-1.5 rounded-[8px] max-w-full min-w-0">
+    <div className="bg-[#F3F3F6] p-1 rounded-[8px] max-w-full min-w-0">
       <div
         role="tablist"
         aria-label="Opportunity groups"

@@ -7,6 +7,7 @@ import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
 import { AccessibleModal } from '../ui/AccessibleModal';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import {
   NavHomeIcon,
   NavSavedIcon,
@@ -114,15 +115,15 @@ export const AppShell: React.FC = () => {
         <Sidebar onOpenCreateEvent={() => setCreateEventModalOpen(true)} />
 
         <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#FFFFFF]">
-          {/* Mobile Header (< 768px) */}
-          <header className="md:hidden flex items-center justify-between gap-2 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30 border-b border-[#E8E8ED]">
+          {/* Mobile Header (< 768px) — aligned with Figma v2 #FDFDFD navigation chrome */}
+          <header className="md:hidden flex items-center justify-between gap-2 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] bg-[#FDFDFD]/95 backdrop-blur-xl sticky top-0 z-30 border-b border-[#E4E4E7]">
             <NavLink
               to="/discover"
-              className="flex items-center gap-2 min-w-0 rounded-[8px] py-1 active:scale-[0.96] transition-transform duration-150"
+              className="flex items-center gap-2 min-w-0 rounded-[6px] py-1 active:scale-[0.96] transition-transform duration-150"
             >
               <div
                 aria-hidden="true"
-                className="w-6 h-6 rounded-[5px] bg-[#DECAFF] flex items-center justify-center text-[#18181B] font-bold text-xs flex-shrink-0"
+                className="w-6 h-6 rounded-[4px] bg-[#DECAFF] flex items-center justify-center text-[#18181B] font-bold text-xs flex-shrink-0"
               >
                 H
               </div>
@@ -137,7 +138,7 @@ export const AppShell: React.FC = () => {
                   type="button"
                   onClick={() => setCreateEventModalOpen(true)}
                   aria-label="Publish new event"
-                  className="w-9 h-9 rounded-[10px] btn-tactile-primary flex items-center justify-center"
+                  className="w-9 h-9 rounded-[6px] btn-tactile-primary flex items-center justify-center"
                 >
                   <Plus aria-hidden="true" className="w-4 h-4" />
                 </button>
@@ -145,14 +146,14 @@ export const AppShell: React.FC = () => {
               <NavLink
                 to="/vault"
                 aria-label="Reusable Vault"
-                className="w-9 h-9 rounded-[10px] bg-[#F7F7F9] text-[#18181B] flex items-center justify-center hover:bg-[#EFEFF2] transition-colors"
+                className="w-9 h-9 rounded-[6px] bg-[#F3F3F6] text-[#18181B] flex items-center justify-center hover:bg-[#EBEBEB] transition-colors"
               >
                 <ToolVaultIcon className="w-4 h-4" />
               </NavLink>
               <NavLink
                 to="/calendar"
                 aria-label="Calendar Sync"
-                className="w-9 h-9 rounded-[10px] bg-[#F7F7F9] text-[#18181B] flex items-center justify-center hover:bg-[#EFEFF2] transition-colors"
+                className="w-9 h-9 rounded-[6px] bg-[#F3F3F6] text-[#18181B] flex items-center justify-center hover:bg-[#EBEBEB] transition-colors"
               >
                 <ToolCalendarIcon className="w-4 h-4" />
               </NavLink>
@@ -169,10 +170,10 @@ export const AppShell: React.FC = () => {
           </main>
         </div>
 
-        {/* Mobile Bottom Nav (< 768px) */}
+        {/* Mobile Bottom Nav (< 768px) — aligned with Figma v2 Sidebar (#FDFDFD, #F2F2F2 active, #EBEBEB hover) */}
         <nav
           aria-label="Primary mobile navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-[#E8E8ED] ps-[max(0.5rem,env(safe-area-inset-left))] pe-[max(0.5rem,env(safe-area-inset-right))] pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FDFDFD]/95 backdrop-blur-xl border-t border-[#E4E4E7] ps-[max(0.5rem,env(safe-area-inset-left))] pe-[max(0.5rem,env(safe-area-inset-right))] pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
         >
           {mobileNavLinks.map((item) => {
             const Icon = item.icon;
@@ -188,10 +189,10 @@ export const AppShell: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[10px] transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
+                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[6px] transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
                   isActive
-                    ? 'text-[#18181B] font-semibold bg-[#F7F7F9]'
-                    : 'text-[#52525B] hover:text-[#18181B]'
+                    ? 'text-[#18181B] font-medium bg-[#F2F2F2]'
+                    : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
                 }`}
               >
                 <div className="relative">
@@ -201,12 +202,12 @@ export const AppShell: React.FC = () => {
                     }`}
                   />
                   {item.badge !== undefined && (
-                    <span className="absolute -top-1.5 -end-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#18181B] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    <span className="absolute -top-1.5 -end-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#DECAFF] text-[#18181B] text-[10px] font-bold flex items-center justify-center tabular-nums">
                       {item.badge}
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] leading-tight tracking-tight truncate max-w-full">
+                <span className="font-display text-[11px] leading-tight tracking-tight truncate max-w-full">
                   {item.label}
                 </span>
               </NavLink>
@@ -217,53 +218,92 @@ export const AppShell: React.FC = () => {
             type="button"
             onClick={() => setMobileMoreOpen(true)}
             aria-label="Open full workspace menu"
-            className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[10px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
+            className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[6px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
               ['/templates', '/winners', '/vault', '/calendar', '/settings'].includes(
                 location.pathname
               )
-                ? 'text-[#18181B] font-semibold bg-[#F7F7F9]'
-                : 'text-[#52525B]'
+                ? 'text-[#18181B] font-medium bg-[#F2F2F2]'
+                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
             }`}
           >
             <Menu aria-hidden="true" className="w-[18px] h-[18px]" />
-            <span className="text-[11px] leading-tight tracking-tight">More</span>
+            <span className="font-display text-[11px] leading-tight tracking-tight">More</span>
           </button>
         </nav>
       </div>
 
-      {/* Mobile Full Navigation Drawer */}
+      {/* Mobile Full Navigation Drawer — mirrors Desktop Sidebar v2 hierarchy */}
       <AccessibleModal
         isOpen={mobileMoreOpen}
         onClose={() => setMobileMoreOpen(false)}
         title="Workspace Menu"
         size="sm"
       >
-        <div className="flex flex-col gap-1.5">
-          {mobileDrawerLinks.map((entry) => {
-            const Icon = entry.icon;
-            const active = location.pathname === entry.path;
-            return (
-              <NavLink
-                key={entry.path}
-                to={entry.path}
-                onClick={() => setMobileMoreOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-3 rounded-[10px] text-[14px] ${
-                  active
-                    ? 'bg-[#EFE6FF] text-[#3B0764] font-semibold'
-                    : 'bg-[#F7F7F9] text-[#18181B] font-medium hover:bg-[#EFEFF2]'
-                }`}
-              >
-                <Icon className="w-4 h-4 flex-shrink-0" />
-                <span>{entry.label}</span>
-              </NavLink>
-            );
-          })}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            {mobileDrawerLinks.map((entry) => {
+              const Icon = entry.icon;
+              const active = location.pathname === entry.path;
+              return (
+                <NavLink
+                  key={entry.path}
+                  to={entry.path}
+                  onClick={() => setMobileMoreOpen(false)}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[6px] font-display text-[13px] transition-colors ${
+                    active
+                      ? 'bg-[#F2F2F2] text-[#18181B]'
+                      : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  <span>{entry.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
 
-          <div className="pt-2 mt-2 border-t border-[#E8E8ED]">
+          {Object.keys(savedWorkspaces).length > 0 && (
+            <div className="pt-2 border-t border-[#E8E8ED] space-y-1">
+              <div className="px-3 py-1 text-[12px] font-semibold text-[#63636B]">
+                Pinned
+              </div>
+              {allOpportunities
+                .filter((o) => savedWorkspaces[o.id])
+                .slice(0, 4)
+                .map((pin) => {
+                  const targetPath = `/workspaces/${pin.id}`;
+                  const isPinActive = location.pathname === targetPath;
+                  const badgeStyle =
+                    CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
+                  return (
+                    <NavLink
+                      key={pin.id}
+                      to={targetPath}
+                      onClick={() => setMobileMoreOpen(false)}
+                      className={`flex items-center gap-2.5 px-3 py-2 rounded-[6px] font-display text-[13px] transition-colors ${
+                        isPinActive
+                          ? 'bg-[#F2F2F2] text-[#18181B]'
+                          : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`w-5 h-5 rounded-[6px] ${badgeStyle} font-sans font-bold text-[10px] flex items-center justify-center flex-shrink-0`}
+                      >
+                        {pin.title.trim().charAt(0).toUpperCase()}
+                      </span>
+                      <span className="truncate">{pin.title}</span>
+                    </NavLink>
+                  );
+                })}
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-[#E8E8ED]">
             <NavLink
               to="/organizer"
               onClick={() => setMobileMoreOpen(false)}
-              className="flex items-center justify-between px-3.5 py-3 rounded-[10px] bg-[#F7F7F9] text-[13px] font-medium text-[#52525B] hover:text-[#18181B]"
+              className="flex items-center justify-between px-3 py-2.5 rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[13px] font-medium text-[#18181B] transition-colors"
             >
               <span>Switch to Organizer Studio</span>
               <X aria-hidden="true" className="hidden" />

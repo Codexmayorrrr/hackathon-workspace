@@ -145,12 +145,12 @@ export const CalendarSyncPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Connected Calendar Providers */}
+      {/* Connected Calendar Providers matching calendar-v2.png (#3B0764 Google, #065F46 Outlook) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="surface-panel p-5 flex items-center justify-between gap-4">
+        <div className="bg-[#3B0764] rounded-[8px] p-5 flex items-center justify-between gap-4">
           <div className="space-y-0.5 min-w-0">
-            <div className="font-display text-[17px] leading-[26px] font-normal text-[#18181B]">Google Calendar</div>
-            <div className="text-[12px] text-[#52525B]">
+            <div className="font-display text-[17px] leading-[26px] font-normal text-[#FFFFFF]">Google Calendar</div>
+            <div className="text-[12px] text-[#D4D4D6]">
               {calendarIntegrations?.googleConnected ? 'Connected' : 'Not connected'}
             </div>
           </div>
@@ -164,20 +164,16 @@ export const CalendarSyncPage: React.FC = () => {
                 next ? 'Google Calendar connected' : 'Google Calendar disconnected'
               );
             }}
-            className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex-shrink-0 ${
-              calendarIntegrations?.googleConnected
-                ? 'bg-white text-[#18181B] hover:bg-[#EFEFF2]'
-                : 'bg-[#F3F3F6] text-[#18181B] hover:bg-[#E5E5EA]'
-            }`}
+            className="px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex-shrink-0 bg-[#F3E8FF] hover:bg-[#E9D5FF] text-[#3B0764] transition-colors"
           >
             {calendarIntegrations?.googleConnected ? 'Disconnect' : 'Connect'}
           </button>
         </div>
 
-        <div className="surface-panel p-5 flex items-center justify-between gap-4">
+        <div className="bg-[#065F46] rounded-[8px] p-5 flex items-center justify-between gap-4">
           <div className="space-y-0.5 min-w-0">
-            <div className="font-display text-[17px] leading-[26px] font-normal text-[#18181B]">Outlook Calendar</div>
-            <div className="text-[12px] text-[#52525B]">
+            <div className="font-display text-[17px] leading-[26px] font-normal text-[#FFFFFF]">Outlook Calendar</div>
+            <div className="text-[12px] text-[#D4D4D6]">
               {calendarIntegrations?.outlookConnected ? 'Connected' : 'Not connected'}
             </div>
           </div>
@@ -191,11 +187,7 @@ export const CalendarSyncPage: React.FC = () => {
                 next ? 'Outlook Calendar connected' : 'Outlook Calendar disconnected'
               );
             }}
-            className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex-shrink-0 ${
-              calendarIntegrations?.outlookConnected
-                ? 'bg-white text-[#18181B] hover:bg-[#EFEFF2]'
-                : 'bg-[#F3F3F6] text-[#18181B] hover:bg-[#E5E5EA]'
-            }`}
+            className="px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex-shrink-0 bg-[#D1FAE5] hover:bg-[#A7F3D0] text-[#065F46] transition-colors"
           >
             {calendarIntegrations?.outlookConnected ? 'Disconnect' : 'Connect'}
           </button>
@@ -204,7 +196,7 @@ export const CalendarSyncPage: React.FC = () => {
 
       {/* Month Controls + Calendar Lattice Grid */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[20px] leading-[30px] font-normal text-[#18181B]">
             {monthLabel}
           </h2>
@@ -212,16 +204,23 @@ export const CalendarSyncPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={handleExportIcs}
+              className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] text-[12px] font-medium inline-flex items-center transition-colors"
+            >
+              Export (.ics)
+            </button>
+            <button
+              type="button"
               onClick={handlePrevMonth}
               aria-label="Previous month"
-              className="w-[29px] h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] flex items-center justify-center text-[#18181B] text-[12px] font-medium"
+              className="w-[29px] h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] flex items-center justify-center text-[#18181B] text-[12px] font-medium transition-colors"
             >
               ‹
             </button>
             <button
               type="button"
               onClick={handleToday}
-              className="px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
+              className="px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B] text-[12px] font-medium transition-colors"
             >
               Today
             </button>
@@ -229,7 +228,7 @@ export const CalendarSyncPage: React.FC = () => {
               type="button"
               onClick={handleNextMonth}
               aria-label="Next month"
-              className="w-[29px] h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] flex items-center justify-center text-[#18181B] text-[12px] font-medium"
+              className="w-[29px] h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] flex items-center justify-center text-[#18181B] text-[12px] font-medium transition-colors"
             >
               ›
             </button>
@@ -298,7 +297,7 @@ export const CalendarSyncPage: React.FC = () => {
         </div>
 
         {/* Mobile Chronological Fallback (< 640px) */}
-        <div className="sm:hidden surface-panel divide-y divide-[#E8E8ED]">
+        <div className="sm:hidden bg-[#FDFDFD] rounded-[8px] divide-y divide-[#E8E8ED]">
           {monthEventsOnly.length === 0 ? (
             <div className="p-5 text-[13px] text-[#52525B] text-center">
               No scheduled deadlines in {monthLabel}.
@@ -331,24 +330,14 @@ export const CalendarSyncPage: React.FC = () => {
         </p>
       </div>
 
-      {/* Bottom #F5F0FB Callout Banner matching 09-calendar.png */}
-      <section className="callout-lavender p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
-            Your plans, without the double entry.
-          </h2>
-          <p className="text-[13px] text-[#52525B]">
-            Choose a calendar above to sync saved deadlines and personal reminders. You can disconnect at any time.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleExportIcs}
-          className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium self-start sm:self-center flex-shrink-0"
-        >
-          Export calendar (.ics)
-        </button>
+      {/* Bottom #F3F3F6 Callout Banner matching calendar-v2.png (28:2431) */}
+      <section className="bg-[#F3F3F6] rounded-[8px] p-6 space-y-1.5">
+        <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+          Your plans, without the double entry.
+        </h2>
+        <p className="text-[13px] leading-[20px] text-[#52525B]">
+          Choose a calendar above to sync saved deadlines and personal reminders. You can disconnect at any time.
+        </p>
       </section>
     </div>
   );

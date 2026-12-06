@@ -76,13 +76,13 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Header Card */}
-      <div className="surface-card p-6 sm:p-8 rounded-2xl space-y-4">
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
+            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
               Build & Technical Development
             </h2>
-            <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+            <p className="text-[13px] text-[#52525B] leading-relaxed">
               Connect your codebase repository, define your technology stack, and prepare your walkthrough demo.
             </p>
           </div>
@@ -91,25 +91,25 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
             type="button"
             onClick={() => setShowVideoStudio(!showVideoStudio)}
             aria-expanded={showVideoStudio}
-            className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold gap-1.5 self-start sm:self-auto min-h-[38px]"
+            className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 self-start sm:self-auto"
           >
-            <Video aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+            <Video aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
             <span>{showVideoStudio ? 'Hide video studio' : 'Demo video studio'}</span>
           </button>
         </div>
       </div>
 
       {/* GITHUB REPO INTEGRATION CARD */}
-      <div className="surface-card p-6 rounded-2xl space-y-4">
+      <div className="surface-card p-6 rounded-[8px] space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Github aria-hidden="true" className="w-4 h-4 text-[#18181B] stroke-[1.75]" />
-            <h3 className="text-base font-semibold text-[#18181B]">
+            <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
               Connected Source Repository
             </h3>
           </div>
           {repoUrl && (
-            <span className="inline-flex items-center gap-1.5 text-xs bg-[#ECFDF5] text-[#065F46] px-2.5 py-0.5 rounded-md font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-xs bg-[#ECFDF5] text-[#065F46] px-2.5 py-0.5 rounded-[6px] font-semibold">
               <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
               <span>Linked</span>
             </span>
@@ -133,14 +133,14 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
               onChange={(e) => setRepoUrl(e.target.value)}
               onBlur={handleRepoBlur}
               placeholder="https://github.com/organization/project-name"
-              className="field-surface flex-1 rounded-xl px-4 py-2.5 text-base sm:text-sm font-mono"
+              className="field-surface-white flex-1 rounded-[8px] px-3.5 h-[42px] text-base sm:text-[13px] font-mono"
             />
             {repoUrl && (
               <a
                 href={repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs font-medium gap-1.5 justify-center min-h-[40px]"
+                className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-4 h-[42px] rounded-[6px] text-[12px] font-medium gap-1.5 justify-center transition-colors"
               >
                 <span>View on GitHub</span>
                 <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
@@ -154,10 +154,10 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
       </div>
 
       {/* TECH STACK SELECTOR */}
-      <div className="surface-card p-6 rounded-2xl space-y-4">
+      <div className="surface-card p-6 rounded-[8px] space-y-4">
         <div className="flex items-center gap-2">
           <Layers aria-hidden="true" className="w-4 h-4 text-[#18181B] stroke-[1.75]" />
-          <h3 className="text-base font-semibold text-[#18181B]">
+          <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B]">
             Architecture & Tech Stack
           </h3>
         </div>
@@ -176,8 +176,10 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
                   key={tech}
                   onClick={() => toggleTech(tech)}
                   aria-pressed={isSelected}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 min-h-[34px] ${
-                    isSelected ? 'btn-tactile-primary font-semibold' : 'btn-tactile-secondary'
+                  className={`px-3 h-[34px] rounded-[12px] text-[12px] font-medium flex items-center gap-1.5 transition-colors ${
+                    isSelected
+                      ? 'bg-[#18181B] text-white'
+                      : 'bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B]'
                   }`}
                 >
                   {isSelected && <Check aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.25]" />}
@@ -200,12 +202,12 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
               value={customTech}
               onChange={(e) => setCustomTech(e.target.value)}
               placeholder="Add custom library or protocol..."
-              className="field-surface flex-1 rounded-xl px-3.5 py-2 text-base sm:text-xs"
+              className="field-surface-white flex-1 rounded-[8px] px-3.5 h-[34px] text-base sm:text-xs"
             />
             <button
               type="submit"
               disabled={!customTech.trim()}
-              className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium disabled:opacity-40 min-h-[36px]"
+              className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium disabled:opacity-40 transition-colors"
             >
               Add
             </button>
@@ -214,10 +216,10 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
       </div>
 
       {/* DEMO VIDEO CALLOUT & STUDIO EMBED */}
-      <div className="surface-card p-6 rounded-2xl space-y-4">
+      <div className="surface-card p-6 rounded-[8px] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <h3 className="text-base font-semibold text-[#18181B] flex items-center gap-2">
+            <h3 className="font-display text-[16px] leading-[24px] font-normal text-[#18181B] flex items-center gap-2">
               <Play aria-hidden="true" className="w-4 h-4 text-[#52525B] stroke-[1.75]" />
               <span>Walkthrough Video Studio</span>
             </h3>
@@ -230,7 +232,7 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
             type="button"
             onClick={() => setShowVideoStudio(!showVideoStudio)}
             aria-expanded={showVideoStudio}
-            className="btn-tactile-secondary px-4 py-2 rounded-xl text-xs font-medium gap-1.5 self-start sm:self-auto min-h-[38px]"
+            className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 self-start sm:self-auto transition-colors"
           >
             <span>{showVideoStudio ? 'Hide video studio' : 'Open video studio'}</span>
           </button>
