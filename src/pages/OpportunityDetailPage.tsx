@@ -59,15 +59,21 @@ export const OpportunityDetailPage: React.FC = () => {
   const handleSaveToggle = () => {
     if (isSaved) {
       unsaveOpportunity(opportunity.id);
-      toast('Removed from Saved Queue', {
+      toast('Removed from Saved', {
+        id: 'saved-toggle',
         description: opportunity.title,
+        action: {
+          label: 'Undo',
+          onClick: () => saveOpportunity(opportunity.id),
+        },
       });
     } else {
       saveOpportunity(opportunity.id);
       toast.success('Saved to workspace', {
-        description: 'Interactive checklist and draft editors created.',
+        id: 'saved-toggle',
+        description: 'Checklist and draft editors created.',
         action: {
-          label: 'Open Workspace',
+          label: 'Open workspace',
           onClick: () => navigate(`/workspaces/${opportunity.id}`),
         },
       });

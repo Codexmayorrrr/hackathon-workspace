@@ -196,7 +196,21 @@ export const TemplatesPage: React.FC = () => {
                       type="button"
                       onClick={() => {
                         deleteCustomTemplate(tpl.id);
-                        toast('Deleted custom template');
+                        toast('Template removed', {
+                          id: 'template-delete',
+                          description: tpl.title,
+                          action: {
+                            label: 'Undo',
+                            onClick: () =>
+                              addCustomTemplate({
+                                title: tpl.title,
+                                subtitle: tpl.subtitle,
+                                category: tpl.category,
+                                previewSections: tpl.previewSections,
+                                body: tpl.body,
+                              }),
+                          },
+                        });
                       }}
                       aria-label={`Delete ${tpl.title}`}
                       className="p-0.5 text-[#63636B] hover:text-rose-600 rounded"

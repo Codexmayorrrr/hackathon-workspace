@@ -28,14 +28,14 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
   const handleCopy = () => {
     navigator.clipboard.writeText(icsUrl);
     setIsCopied(true);
-    toast.success('Calendar feed URL copied');
+    toast.success('Calendar feed URL copied', { id: 'calendar-copy' });
     setTimeout(() => setIsCopied(false), 2000);
   };
 
   const handleRegenerateToken = () => {
     const newToken = 'feed-' + Math.random().toString(36).substring(2, 10);
     setCalendarToken(newToken);
-    toast.info('Generated new private calendar link');
+    toast.info('Generated new private calendar link', { id: 'calendar-link' });
   };
 
   return (
@@ -95,7 +95,10 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
                 onClick={() => {
                   const next = !isGoogleSynced;
                   onToggleGoogleSync?.(next);
-                  toast.success(next ? 'Synced deadline to Google Calendar' : 'Removed from Google Calendar');
+                  toast.success(
+                    next ? 'Synced deadline to Google Calendar' : 'Removed from Google Calendar',
+                    { id: 'calendar-provider' }
+                  );
                 }}
                 aria-pressed={isGoogleSynced}
                 className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium w-full sm:w-auto text-center justify-center transition-colors flex-shrink-0 ${
@@ -111,7 +114,7 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
                 type="button"
                 onClick={() => {
                   setGoogleConnected(true);
-                  toast.success('Connected Google Calendar');
+                  toast.success('Connected Google Calendar', { id: 'calendar-provider' });
                 }}
                 className="bg-[#F3E8FF] hover:bg-[#E9D5FF] text-[#3B0764] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium w-full sm:w-auto text-center justify-center flex-shrink-0"
               >

@@ -132,9 +132,6 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
   const handleStartRehearsal = () => {
     setIsRunning(true);
     setIsFinished(false);
-    toast.success('Teleprompter started', {
-      description: 'Speak at your natural cadence.',
-    });
   };
 
   const handlePauseToggle = () => {
@@ -522,7 +519,9 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
                     type="button"
                     onClick={() => {
                       setIsPausedForQA((prev) => !prev);
-                      toast.info(isPausedForQA ? 'Resuming script sync' : 'Paused for Q&A');
+                      toast.info(isPausedForQA ? 'Resuming script sync' : 'Paused for Q&A', {
+                        id: 'coach-qa-status',
+                      });
                     }}
                     aria-pressed={isPausedForQA}
                     className={`h-[34px] rounded-[6px] font-medium text-center transition-colors ${
@@ -536,10 +535,7 @@ export const PresentationCoach: React.FC<PresentationCoachProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => {
-                      handleAdvanceLine();
-                      toast('Advanced slide');
-                    }}
+                    onClick={() => handleAdvanceLine()}
                     className="bg-white hover:bg-[#EBEBEB] text-[#18181B] h-[34px] rounded-[6px] font-medium text-center transition-colors"
                   >
                     Next cue

@@ -48,7 +48,7 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
   const handleRepoBlur = () => {
     if (repoUrl !== workspace?.githubRepoUrl) {
       updateWorkspaceRepo(opportunity.id, repoUrl);
-      toast.success('GitHub repository updated');
+      toast.success('GitHub repository updated', { id: 'build-repo' });
     }
   };
 
@@ -68,7 +68,7 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
       const next = [...selectedStack, item];
       setSelectedStack(next);
       updateWorkspaceTechStack(opportunity.id, next);
-      toast.success(`Added ${item} to tech stack`);
+      toast.success(`Added ${item} to tech stack`, { id: 'build-stack' });
     }
     setCustomTech('');
   };

@@ -40,27 +40,27 @@ export const ResultsSection: React.FC<ResultsSectionProps> = ({ opportunity }) =
   const handleOutcomeChange = (newOutcome: ResultOutcome) => {
     setOutcome(newOutcome);
     updateWorkspaceResults(opportunity.id, { outcome: newOutcome });
-    toast.success('Result status updated');
+    toast.success('Result status updated', { id: 'workspace-results-save' });
   };
 
   const handlePrizeBlur = () => {
     if (prizeWon !== workspace?.results?.prizeWon) {
       updateWorkspaceResults(opportunity.id, { prizeWon });
-      toast.success('Award details saved');
+      toast.success('Award details saved', { id: 'workspace-results-save' });
     }
   };
 
   const handleFeedbackBlur = () => {
     if (feedback !== workspace?.results?.feedbackNotes) {
       updateWorkspaceResults(opportunity.id, { feedbackNotes: feedback });
-      toast.success('Evaluator feedback saved');
+      toast.success('Evaluator feedback saved', { id: 'workspace-results-save' });
     }
   };
 
   const handleRetrospectiveBlur = () => {
     if (retrospective !== workspace?.results?.retrospective) {
       updateWorkspaceResults(opportunity.id, { retrospective });
-      toast.success('Retrospective notes saved');
+      toast.success('Retrospective notes saved', { id: 'workspace-results-save' });
     }
   };
 

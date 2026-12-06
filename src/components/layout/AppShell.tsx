@@ -164,72 +164,104 @@ export const AppShell: React.FC = () => {
           <main
             id="main"
             tabIndex={-1}
-            className="flex-1 w-full min-w-0 max-w-[1040px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none"
+            className="flex-1 w-full min-w-0 max-w-[1040px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none"
           >
             <Outlet />
           </main>
         </div>
 
-        {/* Mobile Bottom Nav (< 768px) — aligned with Figma v2 Sidebar (#FDFDFD, #F2F2F2 active, #EBEBEB hover) */}
-        <nav
-          aria-label="Primary mobile navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FDFDFD]/95 backdrop-blur-xl border-t border-[#E4E4E7] ps-[max(0.5rem,env(safe-area-inset-left))] pe-[max(0.5rem,env(safe-area-inset-right))] pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
-        >
-          {mobileNavLinks.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              item.path === '/reminders'
-                ? location.pathname === '/reminders' || location.pathname === '/notifications'
-                : item.exact
-                ? location.pathname === item.path
-                : location.pathname.startsWith(item.path);
+        {/* Soft bottom scroll-edge fade behind floating iOS pill (< 768px) */}
+        <div
+          aria-hidden="true"
+          className="md:hidden fixed bottom-0 inset-x-0 h-[calc(2.5rem+env(safe-area-inset-bottom,0px))] bg-gradient-to-t from-[#FFFFFF] from-35% via-[#FFFFFF]/85 to-transparent pointer-events-none z-30"
+        />
 
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                aria-current={isActive ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[6px] transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
-                  isActive
-                    ? 'text-[#18181B] font-medium bg-[#F2F2F2]'
-                    : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
-                }`}
-              >
-                <div className="relative">
-                  <Icon
+        {/* Mobile Bottom Nav (< 768px) — iOS-styled floating rounded capsule dock */}
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none flex justify-center ps-[max(0.875rem,env(safe-area-inset-left))] pe-[max(0.875rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <nav
+            aria-label="Primary mobile navigation"
+            className="ios-tabbar pointer-events-auto w-full max-w-[368px] rounded-full border border-[#E4E4E7] p-1.5 flex items-center gap-1"
+          >
+            {mobileNavLinks.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.path === '/reminders'
+                  ? location.pathname === '/reminders' || location.pathname === '/notifications'
+                  : item.exact
+                  ? location.pathname === item.path
+                  : location.pathname.startsWith(item.path);
+
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] relative active:scale-[0.94] ${
+                    isActive
+                      ? 'text-[#18181B] bg-[#EFEFF2]'
+                      : 'text-[#63636B] hover:text-[#18181B] hover:bg-[#F5F5F7] active:bg-[#EFEFF2]'
+                  }`}
+                >
+                  <div className="relative">
+                    <Icon
+                      className={`w-[18px] h-[18px] ${
+                        isActive ? 'text-[#18181B]' : 'text-[#63636B]'
+                      }`}
+                    />
+                    {item.badge !== undefined && (
+                      <span className="absolute -top-1.5 -end-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DECAFF] border-[1.5px] border-[#FDFDFD] text-[#18181B] text-[10px] font-bold flex items-center justify-center tabular-nums leading-none">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`font-sans text-[10.5px] leading-[13px] tracking-[-0.01em] truncate max-w-full ${
+                      isActive ? 'font-semibold' : 'font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </NavLink>
+              );
+            })}
+
+            {(() => {
+              const isMoreActive =
+                mobileMoreOpen ||
+                ['/templates', '/winners', '/vault', '/calendar', '/settings'].includes(
+                  location.pathname
+                ) ||
+                location.pathname.startsWith('/organizer');
+              return (
+                <button
+                  type="button"
+                  onClick={() => setMobileMoreOpen(true)}
+                  aria-label="Open full workspace menu"
+                  aria-expanded={mobileMoreOpen}
+                  className={`flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.94] ${
+                    isMoreActive
+                      ? 'text-[#18181B] bg-[#EFEFF2]'
+                      : 'text-[#63636B] hover:text-[#18181B] hover:bg-[#F5F5F7] active:bg-[#EFEFF2]'
+                  }`}
+                >
+                  <Menu
+                    aria-hidden="true"
                     className={`w-[18px] h-[18px] ${
-                      isActive ? 'text-[#18181B]' : 'text-[#52525B]'
+                      isMoreActive ? 'text-[#18181B]' : 'text-[#63636B]'
                     }`}
                   />
-                  {item.badge !== undefined && (
-                    <span className="absolute -top-1.5 -end-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#DECAFF] text-[#18181B] text-[10px] font-bold flex items-center justify-center tabular-nums">
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
-                <span className="font-display text-[11px] leading-tight tracking-tight truncate max-w-full">
-                  {item.label}
-                </span>
-              </NavLink>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => setMobileMoreOpen(true)}
-            aria-label="Open full workspace menu"
-            className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-[6px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
-              ['/templates', '/winners', '/vault', '/calendar', '/settings'].includes(
-                location.pathname
-              )
-                ? 'text-[#18181B] font-medium bg-[#F2F2F2]'
-                : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
-            }`}
-          >
-            <Menu aria-hidden="true" className="w-[18px] h-[18px]" />
-            <span className="font-display text-[11px] leading-tight tracking-tight">More</span>
-          </button>
-        </nav>
+                  <span
+                    className={`font-sans text-[10.5px] leading-[13px] tracking-[-0.01em] ${
+                      isMoreActive ? 'font-semibold' : 'font-medium'
+                    }`}
+                  >
+                    More
+                  </span>
+                </button>
+              );
+            })()}
+          </nav>
+        </div>
       </div>
 
       {/* Mobile Full Navigation Drawer — mirrors Desktop Sidebar v2 hierarchy */}

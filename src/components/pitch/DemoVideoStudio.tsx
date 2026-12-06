@@ -147,7 +147,9 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
               key={v.id}
               onClick={() => {
                 setVoicePersona(v.id as any);
-                toast.info(`Selected narrator: ${v.label.split('—')[0].trim()}`);
+                toast.info(`Selected narrator: ${v.label.split('—')[0].trim()}`, {
+                  id: 'demo-narrator',
+                });
               }}
               aria-pressed={voicePersona === v.id}
               className={`px-3 h-[32px] rounded-[6px] text-[12px] font-medium transition-colors ${

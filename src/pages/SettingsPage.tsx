@@ -76,7 +76,7 @@ export const SettingsPage: React.FC = () => {
       location: location.trim() || 'Lagos, Nigeria',
       timezone,
     });
-    toast.success('Profile settings saved');
+    toast.success('Profile settings saved', { id: 'settings-profile' });
   };
 
   const handleExportBackup = () => {
@@ -238,7 +238,7 @@ export const SettingsPage: React.FC = () => {
                     updateWorkspacePrefs({
                       defaultPage: e.target.value as WorkspacePreferences['defaultPage'],
                     });
-                    toast.success('Updated default page');
+                    toast.success('Updated default page', { id: 'settings-pref' });
                   }}
                   className="field-surface-white rounded-[8px] px-3.5 h-[46px] w-full text-base sm:text-[13px]"
                 >
@@ -260,7 +260,7 @@ export const SettingsPage: React.FC = () => {
                     updateWorkspacePrefs({
                       appearance: e.target.value as WorkspacePreferences['appearance'],
                     });
-                    toast.success('Updated appearance mode');
+                    toast.success('Updated appearance mode', { id: 'settings-pref' });
                   }}
                   className="field-surface-white rounded-[8px] px-3.5 h-[46px] w-full text-base sm:text-[13px]"
                 >
@@ -277,7 +277,9 @@ export const SettingsPage: React.FC = () => {
               checked={workspacePrefs?.showPinned ?? true}
               onChange={(next) => {
                 updateWorkspacePrefs({ showPinned: next });
-                toast.success(next ? 'Pinned sidebar list shown' : 'Pinned sidebar list hidden');
+                toast.success(next ? 'Pinned sidebar list shown' : 'Pinned sidebar list hidden', {
+                  id: 'settings-pref',
+                });
               }}
             />
           </div>

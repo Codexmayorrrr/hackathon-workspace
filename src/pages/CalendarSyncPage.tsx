@@ -128,7 +128,10 @@ export const CalendarSyncPage: React.FC = () => {
     a.download = 'hackworkspace-deadlines.ics';
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Downloaded hackworkspace-deadlines.ics');
+    toast.success('Calendar file exported', {
+      description: 'hackworkspace-deadlines.ics',
+      id: 'calendar-export',
+    });
   };
 
   const monthEventsOnly = calendarEvents.filter((ev) => ev.month === month && ev.year === year);
@@ -161,7 +164,8 @@ export const CalendarSyncPage: React.FC = () => {
               const next = !calendarIntegrations?.googleConnected;
               setCalendarIntegration('google', next);
               toast.success(
-                next ? 'Google Calendar connected' : 'Google Calendar disconnected'
+                next ? 'Google Calendar connected' : 'Google Calendar disconnected',
+                { id: 'calendar-provider' }
               );
             }}
             className="px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex-shrink-0 bg-[#F3E8FF] hover:bg-[#E9D5FF] text-[#3B0764] transition-colors"
@@ -184,7 +188,8 @@ export const CalendarSyncPage: React.FC = () => {
               const next = !calendarIntegrations?.outlookConnected;
               setCalendarIntegration('outlook', next);
               toast.success(
-                next ? 'Outlook Calendar connected' : 'Outlook Calendar disconnected'
+                next ? 'Outlook Calendar connected' : 'Outlook Calendar disconnected',
+                { id: 'calendar-provider' }
               );
             }}
             className="px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex-shrink-0 bg-[#D1FAE5] hover:bg-[#A7F3D0] text-[#065F46] transition-colors"

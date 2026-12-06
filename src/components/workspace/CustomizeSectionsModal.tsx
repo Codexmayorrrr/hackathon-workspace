@@ -51,13 +51,14 @@ export const CustomizeSectionsModal: React.FC<CustomizeSectionsModalProps> = ({
     const willBeEnabled = !currentSections[id];
     toggleWorkspaceSection(opportunity.id, id);
     toast.success(
-      willBeEnabled ? `Shown “${ALL_SECTIONS_META[id].label}”` : `Hidden “${ALL_SECTIONS_META[id].label}”`
+      willBeEnabled ? `Shown “${ALL_SECTIONS_META[id].label}”` : `Hidden “${ALL_SECTIONS_META[id].label}”`,
+      { id: 'workspace-sections-toggle' }
     );
   };
 
   const handleReset = () => {
     resetWorkspaceSections(opportunity.id);
-    toast.success('Reset navigation to category defaults');
+    toast.success('Reset navigation to category defaults', { id: 'workspace-sections-toggle' });
   };
 
   return (

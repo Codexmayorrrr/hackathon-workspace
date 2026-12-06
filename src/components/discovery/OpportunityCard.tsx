@@ -39,15 +39,21 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
 
     if (isSaved) {
       unsaveOpportunity(opportunity.id);
-      toast('Removed from Saved opportunities', {
+      toast('Removed from Saved', {
+        id: 'saved-toggle',
         description: opportunity.title,
+        action: {
+          label: 'Undo',
+          onClick: () => saveOpportunity(opportunity.id),
+        },
       });
     } else {
       saveOpportunity(opportunity.id);
       toast.success('Saved to workspace', {
+        id: 'saved-toggle',
         description: 'Ready in Saved opportunities and Pinned sidebar.',
         action: {
-          label: 'Open Workspace',
+          label: 'Open workspace',
           onClick: () => navigate(`/workspaces/${opportunity.id}`),
         },
       });

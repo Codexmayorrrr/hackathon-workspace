@@ -113,7 +113,9 @@ export const InPersonLogistics: React.FC<InPersonLogisticsProps> = ({
                 key={item.id}
                 onClick={() => {
                   toggleLogisticsItemPacked(workspaceId, item.id);
-                  toast.success(item.packed ? `Unchecked ${item.item}` : `Packed: ${item.item}`);
+                  toast.success(item.packed ? `Unchecked ${item.item}` : `Packed: ${item.item}`, {
+                    id: 'logistics-pack',
+                  });
                 }}
                 className={`w-full p-3.5 rounded-[8px] flex items-center justify-between gap-3 text-start transition-colors ${
                   item.packed

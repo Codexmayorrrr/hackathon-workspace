@@ -324,15 +324,29 @@
   border-color: #18181B;
 }
 
-/* Keep toast overlays clear of sticky mobile header, notched status bars, and bottom home indicators */
-[data-sonner-toaster] {
-  top: max(16px, env(safe-area-inset-top)) !important;
-  right: max(16px, env(safe-area-inset-right)) !important;
+/* Shadowless paper toast integration (matches Figma v2 8px #FDFDFD surface) */
+[data-sonner-toast] {
+  box-shadow: none !important;
 }
-@media (max-width: 767px) {
-  [data-sonner-toaster] {
-    top: calc(4.25rem + env(safe-area-inset-top, 0px)) !important;
-    left: max(12px, env(safe-area-inset-left)) !important;
-    right: max(12px, env(safe-area-inset-right)) !important;
+[data-sonner-toast]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+[data-sonner-toast][data-expanded='false'][data-front='false'] > * {
+  opacity: 0;
+}
+
+/* iOS-styled floating translucent pill bottom navigation */
+.ios-tabbar {
+  background-color: rgba(253, 253, 253, 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ios-tabbar {
+    background-color: #FDFDFD;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
