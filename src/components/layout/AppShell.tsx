@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, Plus, X } from 'lucide-react';
+import { Menu, Plus, LayoutDashboard, CalendarDays, Inbox, ArrowLeft } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
 import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
 import { AccessibleModal } from '../ui/AccessibleModal';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
-import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import {
   NavHomeIcon,
   NavSavedIcon,
@@ -102,13 +101,17 @@ export const AppShell: React.FC = () => {
     },
   ];
 
-  const mobileDrawerLinks = [
-    { label: 'Templates', path: '/templates', icon: NavTemplatesIcon },
-    { label: 'Winners & Playbooks', path: '/winners', icon: NavWinnersIcon },
-    { label: 'Reusable Vault', path: '/vault', icon: ToolVaultIcon },
-    { label: 'Calendar Sync', path: '/calendar', icon: ToolCalendarIcon },
-    { label: 'Settings', path: '/settings', icon: NavSettingsIcon },
-  ];
+  const mobileDrawerLinks = isOrganizerRoute
+    ? [
+        { label: 'Overview', path: '/organizer', icon: LayoutDashboard },
+        { label: 'Hosted Events', path: '/organizer/events', icon: CalendarDays },
+        { label: 'Submissions', path: '/organizer/submissions', icon: Inbox },
+      ]
+    : [
+        { label: 'Templates', path: '/templates', icon: NavTemplatesIcon },
+        { label: 'Winners', path: '/winners', icon: NavWinnersIcon },
+        { label: 'Settings', path: '/settings', icon: NavSettingsIcon },
+      ];
 
   return (
     <>
@@ -158,14 +161,24 @@ export const AppShell: React.FC = () => {
               <NavLink
                 to="/vault"
                 aria-label="Reusable Vault"
-                className="w-9 h-9 rounded-[6px] bg-[#F3F3F6] text-[#18181B] flex items-center justify-center hover:bg-[#EBEBEB] transition-colors"
+                aria-current={location.pathname === '/vault' ? 'page' : undefined}
+                className={`w-9 h-9 rounded-[6px] flex items-center justify-center transition-colors ${
+                  location.pathname === '/vault'
+                    ? 'bg-[#DECAFF] text-[#18181B]'
+                    : 'bg-[#F3F3F6] text-[#18181B] hover:bg-[#EBEBEB]'
+                }`}
               >
                 <ToolVaultIcon className="w-4 h-4" />
               </NavLink>
               <NavLink
                 to="/calendar"
                 aria-label="Calendar Sync"
-                className="w-9 h-9 rounded-[6px] bg-[#F3F3F6] text-[#18181B] flex items-center justify-center hover:bg-[#EBEBEB] transition-colors"
+                aria-current={location.pathname === '/calendar' ? 'page' : undefined}
+                className={`w-9 h-9 rounded-[6px] flex items-center justify-center transition-colors ${
+                  location.pathname === '/calendar'
+                    ? 'bg-[#DECAFF] text-[#18181B]'
+                    : 'bg-[#F3F3F6] text-[#18181B] hover:bg-[#EBEBEB]'
+                }`}
               >
                 <ToolCalendarIcon className="w-4 h-4" />
               </NavLink>
@@ -244,10 +257,8 @@ export const AppShell: React.FC = () => {
             {(() => {
               const isMoreActive =
                 mobileMoreOpen ||
-                ['/templates', '/winners', '/vault', '/calendar', '/settings'].includes(
-                  location.pathname
-                ) ||
-                location.pathname.startsWith('/organizer');
+                ['/templates', '/winners', '/settings'].includes(location.pathname) ||
+                isOrganizerRoute;
               return (
                 <button
                   type="button"
@@ -280,83 +291,46 @@ export const AppShell: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Full Navigation Drawer — mirrors Desktop Sidebar v2 hierarchy */}
+      {/* Streamlined Mobile More Sheet */}
       <AccessibleModal
         isOpen={mobileMoreOpen}
         onClose={() => setMobileMoreOpen(false)}
-        title="Workspace Menu"
+        title="More"
         size="sm"
       >
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            {mobileDrawerLinks.map((entry) => {
-              const Icon = entry.icon;
-              const active = location.pathname === entry.path;
-              return (
-                <NavLink
-                  key={entry.path}
-                  to={entry.path}
-                  onClick={() => setMobileMoreOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[6px] font-display text-[13px] transition-colors ${
-                    active
-                      ? 'bg-[#F2F2F2] text-[#18181B]'
-                      : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
-                  <span>{entry.label}</span>
-                </NavLink>
-              );
-            })}
-          </div>
+        <div className="flex flex-col gap-1">
+          {mobileDrawerLinks.map((entry) => {
+            const Icon = entry.icon;
+            const active = location.pathname === entry.path;
+            return (
+              <NavLink
+                key={entry.path}
+                to={entry.path}
+                onClick={() => setMobileMoreOpen(false)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-[8px] font-sans text-[14px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#F3F3F6] text-[#18181B] font-semibold'
+                    : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F7F7F9]'
+                }`}
+              >
+                <Icon className="w-4 h-4 flex-shrink-0" />
+                <span>{entry.label}</span>
+              </NavLink>
+            );
+          })}
 
-          {Object.keys(savedWorkspaces).length > 0 && (
-            <div className="pt-2 border-t border-[#E8E8ED] space-y-1">
-              <div className="px-3 py-1 text-[12px] font-semibold text-[#63636B]">
-                Pinned
-              </div>
-              {allOpportunities
-                .filter((o) => savedWorkspaces[o.id])
-                .slice(0, 4)
-                .map((pin) => {
-                  const targetPath = `/workspaces/${pin.id}`;
-                  const isPinActive = location.pathname === targetPath;
-                  const badgeStyle =
-                    CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
-                  return (
-                    <NavLink
-                      key={pin.id}
-                      to={targetPath}
-                      onClick={() => setMobileMoreOpen(false)}
-                      className={`flex items-center gap-2.5 px-3 py-2 rounded-[6px] font-display text-[13px] transition-colors ${
-                        isPinActive
-                          ? 'bg-[#F2F2F2] text-[#18181B]'
-                          : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#EBEBEB]'
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`w-5 h-5 rounded-[6px] ${badgeStyle} font-sans font-bold text-[10px] flex items-center justify-center flex-shrink-0`}
-                      >
-                        {pin.title.trim().charAt(0).toUpperCase()}
-                      </span>
-                      <span className="truncate">{pin.title}</span>
-                    </NavLink>
-                  );
-                })}
+          {isOrganizerRoute && (
+            <div className="mt-2 pt-2 border-t border-[#E8E8ED]">
+              <NavLink
+                to="/discover"
+                onClick={() => setMobileMoreOpen(false)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-[8px] font-sans text-[14px] font-medium text-[#52525B] hover:text-[#18181B] hover:bg-[#F7F7F9] transition-colors"
+              >
+                <ArrowLeft aria-hidden="true" className="w-4 h-4 flex-shrink-0" />
+                <span>Back to {workspaceLabel}</span>
+              </NavLink>
             </div>
           )}
-
-          <div className="pt-2 border-t border-[#E8E8ED]">
-            <NavLink
-              to="/organizer"
-              onClick={() => setMobileMoreOpen(false)}
-              className="flex items-center justify-between px-3 py-2.5 rounded-[6px] bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[13px] font-medium text-[#18181B] transition-colors"
-            >
-              <span>Switch to Organizer Studio</span>
-              <X aria-hidden="true" className="hidden" />
-            </NavLink>
-          </div>
         </div>
       </AccessibleModal>
 
