@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, Plus, X } from 'lucide-react';
 import { Sidebar } from './Sidebar';
@@ -24,11 +24,19 @@ export const AppShell: React.FC = () => {
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [createEventModalOpen, setCreateEventModalOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const mobileScrollRef = useRef<HTMLDivElement | null>(null);
 
   const location = useLocation();
   const allOpportunities = useAllOpportunities();
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
   const profile = useWorkspaceStore((state) => state.profile);
+
+  useEffect(() => {
+    if (mobileScrollRef.current) {
+      mobileScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   const activeSavedCount = Object.values(savedWorkspaces).filter(
     (w) => w.stage === 'saved' || w.stage === 'preparing'
@@ -110,11 +118,15 @@ export const AppShell: React.FC = () => {
 
       <div
         id="app-shell-root"
-        className="min-h-[100dvh] text-[#18181B] flex flex-col md:flex-row antialiased bg-[#FFFFFF]"
+        className="max-md:h-[100dvh] max-md:overflow-hidden md:min-h-[100dvh] text-[#18181B] flex flex-col md:flex-row antialiased bg-[#FFFFFF]"
       >
         <Sidebar onOpenCreateEvent={() => setCreateEventModalOpen(true)} />
 
-        <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#FFFFFF]">
+        <div
+          id="mobile-scroll-region"
+          ref={mobileScrollRef}
+          className="flex-1 flex flex-col min-w-0 min-h-0 max-md:overflow-y-auto max-md:overscroll-y-contain md:min-h-[100dvh] md:overflow-visible bg-[#FFFFFF]"
+        >
           {/* Mobile Header (< 768px) — aligned with Figma v2 #FDFDFD navigation chrome */}
           <header className="md:hidden flex items-center justify-between gap-2 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] bg-[#FDFDFD]/95 backdrop-blur-xl sticky top-0 z-30 border-b border-[#E4E4E7]">
             <NavLink
@@ -164,7 +176,7 @@ export const AppShell: React.FC = () => {
           <main
             id="main"
             tabIndex={-1}
-            className="flex-1 w-full min-w-0 max-w-[1040px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none"
+            className="max-md:flex-none md:flex-1 w-full min-w-0 max-w-[1040px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none"
           >
             <Outlet />
           </main>
@@ -173,14 +185,14 @@ export const AppShell: React.FC = () => {
         {/* Soft bottom scroll-edge fade behind floating iOS pill (< 768px) */}
         <div
           aria-hidden="true"
-          className="md:hidden fixed bottom-0 inset-x-0 h-[calc(2.5rem+env(safe-area-inset-bottom,0px))] bg-gradient-to-t from-[#FFFFFF] from-35% via-[#FFFFFF]/85 to-transparent pointer-events-none z-30"
+          className="md:hidden fixed bottom-0 inset-x-0 h-[calc(2.5rem+env(safe-area-inset-bottom,0px))] bg-gradient-to-t from-[#FFFFFF] from-35% via-[#FFFFFF]/85 to-transparent pointer-events-none z-30 [transform:translateZ(0)]"
         />
 
         {/* Mobile Bottom Nav (< 768px) — iOS-styled floating rounded capsule dock */}
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none flex justify-center ps-[max(0.875rem,env(safe-area-inset-left))] pe-[max(0.875rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none flex justify-center ps-[max(0.875rem,env(safe-area-inset-left))] pe-[max(0.875rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] [transform:translateZ(0)]">
           <nav
             aria-label="Primary mobile navigation"
-            className="ios-tabbar pointer-events-auto w-full max-w-[368px] rounded-full border border-[#E4E4E7] p-1.5 flex items-center gap-1"
+            className="ios-tabbar pointer-events-auto w-full max-w-[368px] rounded-full p-1.5 flex items-center gap-1"
           >
             {mobileNavLinks.map((item) => {
               const Icon = item.icon;
@@ -198,18 +210,22 @@ export const AppShell: React.FC = () => {
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] relative active:scale-[0.94] ${
                     isActive
-                      ? 'text-[#18181B] bg-[#EFEFF2]'
-                      : 'text-[#63636B] hover:text-[#18181B] hover:bg-[#F5F5F7] active:bg-[#EFEFF2]'
+                      ? 'text-[#18181B] bg-[#FFFFFF]'
+                      : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#FFFFFF]/60 active:bg-[#FFFFFF]/80'
                   }`}
                 >
                   <div className="relative">
                     <Icon
                       className={`w-[18px] h-[18px] ${
-                        isActive ? 'text-[#18181B]' : 'text-[#63636B]'
+                        isActive ? 'text-[#18181B]' : 'text-[#52525B]'
                       }`}
                     />
                     {item.badge !== undefined && (
-                      <span className="absolute -top-1.5 -end-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DECAFF] border-[1.5px] border-[#FDFDFD] text-[#18181B] text-[10px] font-bold flex items-center justify-center tabular-nums leading-none">
+                      <span
+                        className={`absolute -top-1.5 -end-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DECAFF] border-[1.5px] ${
+                          isActive ? 'border-[#FFFFFF]' : 'border-[#F3F3F6]'
+                        } text-[#18181B] text-[10px] font-bold flex items-center justify-center tabular-nums leading-none`}
+                      >
                         {item.badge}
                       </span>
                     )}
@@ -240,14 +256,14 @@ export const AppShell: React.FC = () => {
                   aria-expanded={mobileMoreOpen}
                   className={`flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.94] ${
                     isMoreActive
-                      ? 'text-[#18181B] bg-[#EFEFF2]'
-                      : 'text-[#63636B] hover:text-[#18181B] hover:bg-[#F5F5F7] active:bg-[#EFEFF2]'
+                      ? 'text-[#18181B] bg-[#FFFFFF]'
+                      : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#FFFFFF]/60 active:bg-[#FFFFFF]/80'
                   }`}
                 >
                   <Menu
                     aria-hidden="true"
                     className={`w-[18px] h-[18px] ${
-                      isMoreActive ? 'text-[#18181B]' : 'text-[#63636B]'
+                      isMoreActive ? 'text-[#18181B]' : 'text-[#52525B]'
                     }`}
                   />
                   <span

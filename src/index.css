@@ -137,6 +137,19 @@
     -webkit-touch-callout: none;
   }
 
+  /* Mobile (< 768px): lock outer document to 100dvh so fixed bottom nav never scrolls with page content */
+  @media (max-width: 767px) {
+    html,
+    body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    #mobile-scroll-region {
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
   /* Prevent iOS Safari zoom on touch inputs */
   @media (pointer: coarse) {
     input, textarea, select {
@@ -337,15 +350,15 @@
   opacity: 0;
 }
 
-/* iOS-styled floating translucent pill bottom navigation */
+/* iOS-styled floating translucent pill bottom navigation (borderless Figma v2 tonal hierarchy) */
 .ios-tabbar {
-  background-color: rgba(253, 253, 253, 0.86);
+  background-color: rgba(243, 243, 246, 0.88);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
 }
 @media (prefers-reduced-transparency: reduce) {
   .ios-tabbar {
-    background-color: #FDFDFD;
+    background-color: #F3F3F6;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
