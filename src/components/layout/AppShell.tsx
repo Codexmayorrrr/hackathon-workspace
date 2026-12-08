@@ -295,10 +295,10 @@ export const AppShell: React.FC = () => {
       <AccessibleModal
         isOpen={mobileMoreOpen}
         onClose={() => setMobileMoreOpen(false)}
-        title="More"
+        ariaLabel="More navigation options"
         size="sm"
       >
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 pt-1">
           {mobileDrawerLinks.map((entry) => {
             const Icon = entry.icon;
             const active = location.pathname === entry.path;

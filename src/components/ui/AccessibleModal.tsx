@@ -21,6 +21,7 @@ interface AccessibleModalProps {
   size?: 'sm' | 'md' | 'lg';
   /** Optional structured chrome props keeping header & actions pinned cleanly. */
   title?: React.ReactNode;
+  ariaLabel?: string;
   description?: React.ReactNode;
   subtitle?: React.ReactNode;
   icon?: React.ReactNode;
@@ -47,6 +48,7 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
   maxWidthClass,
   size = 'md',
   title,
+  ariaLabel,
   description,
   subtitle,
   icon,
@@ -228,7 +230,8 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
               ref={panelRef}
               role="dialog"
               aria-modal="true"
-              aria-labelledby={titleId}
+              aria-label={!title && !explicitTitleId ? ariaLabel : undefined}
+              aria-labelledby={title || explicitTitleId ? titleId : undefined}
               aria-describedby={descriptionId}
               tabIndex={-1}
               initial={
