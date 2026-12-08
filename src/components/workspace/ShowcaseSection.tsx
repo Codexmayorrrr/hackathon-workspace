@@ -147,7 +147,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
               className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 justify-center transition-colors"
             >
               {copiedShare ? (
-                <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-700 stroke-[2.25]" />
+                <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#065F46] stroke-[2.25]" />
               ) : (
                 <Share2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
               )}
@@ -160,7 +160,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ opportunity })
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="btn-tactile-secondary px-4 py-2.5 rounded-xl text-xs font-medium gap-1.5 justify-center min-h-[40px]"
+              className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] inline-flex items-center px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 justify-center transition-colors"
             >
               <span>Share on X</span>
               <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />

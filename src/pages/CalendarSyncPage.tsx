@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
+import { getTimezoneAbbreviation, getUserTimezone } from '../utils/dateUtils';
 import { toast } from 'sonner';
 
 interface CalendarEventItem {
@@ -27,8 +28,12 @@ export const CalendarSyncPage: React.FC = () => {
   const allOpportunities = useAllOpportunities();
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
   const reminders = useWorkspaceStore((state) => state.reminders || []);
+  const profile = useWorkspaceStore((state) => state.profile);
   const calendarIntegrations = useWorkspaceStore((state) => state.calendarIntegrations);
   const setCalendarIntegration = useWorkspaceStore((state) => state.setCalendarIntegration);
+
+  const tzName = profile?.timezone || getUserTimezone();
+  const tzAbbr = getTimezoneAbbreviation();
 
   const [viewDate, setViewDate] = useState<Date>(() => new Date());
 
@@ -120,6 +125,20 @@ export const CalendarSyncPage: React.FC = () => {
         'END:VEVENT'
       );
     });
+    reminders
+      .filter((r) => !r.completed)
+      .forEach((rem) => {
+        const stamp =
+          new Date(rem.dueDate).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${rem.id}@hackworkspace.app`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART:${stamp}`,
+          `SUMMARY:${rem.title}`,
+          'END:VEVENT'
+        );
+      });
     lines.push('END:VCALENDAR');
     const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -331,17 +350,17 @@ export const CalendarSyncPage: React.FC = () => {
         </div>
 
         <p className="text-[12px] text-[#52525B]">
-          Planning preview · Africa/Lagos (GMT+1). Connect a calendar to sync your reminders.
+          {tzName} ({tzAbbr}) · Export an .ics feed or connect Google or Outlook above.
         </p>
       </div>
 
       {/* Bottom #F3F3F6 Callout Banner matching calendar-v2.png (28:2431) */}
       <section className="bg-[#F3F3F6] rounded-[8px] p-6 space-y-1.5">
         <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
-          Your plans, without the double entry.
+          Keep deadlines in one schedule
         </h2>
         <p className="text-[13px] leading-[20px] text-[#52525B]">
-          Choose a calendar above to sync saved deadlines and personal reminders. You can disconnect at any time.
+          Saved cutoffs and personal reminders update automatically across synced calendars.
         </p>
       </section>
     </div>

@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Github } from 'lucide-react';
 import { AccessibleModal } from '../components/ui/AccessibleModal';
 
 type ProgramFilter = 'all' | 'hackathon' | 'grant' | 'accelerator';
@@ -15,8 +14,6 @@ interface PlaybookEntry {
   playbookTag: string;
   whyTheyWon: string;
   architectureHighlights: string[];
-  repoUrl?: string;
-  demoUrl?: string;
 }
 
 const PLAYBOOKS: PlaybookEntry[] = [
@@ -36,8 +33,6 @@ const PLAYBOOKS: PlaybookEntry[] = [
       'Offline USSD fallback queue with SMS receipt verification',
       'Public Postman collection and load test metrics included in README',
     ],
-    repoUrl: 'https://github.com/korapay-demo/settlement-core',
-    demoUrl: 'https://youtube.com',
   },
   {
     id: 'gridwise',
@@ -55,8 +50,6 @@ const PLAYBOOKS: PlaybookEntry[] = [
       'Batched rollup proofs reducing verification overhead by 94%',
       'Milestone budget tied strictly to verifiable pilot deployments',
     ],
-    repoUrl: 'https://github.com/gridwise-energy/telemetry-node',
-    demoUrl: 'https://youtube.com',
   },
   {
     id: 'carebridge',
@@ -74,8 +67,6 @@ const PLAYBOOKS: PlaybookEntry[] = [
       'Automated batch expiry alerts reducing wasted cold-chain stock by 38%',
       'Focused 90-day pilot wedge across two urban clinic clusters',
     ],
-    repoUrl: 'https://github.com/carebridge-health/pilot-stack',
-    demoUrl: 'https://youtube.com',
   },
 ];
 
@@ -150,9 +141,6 @@ export const WinnersLeaderboardPage: React.FC = () => {
                 className="field-surface w-full rounded-[6px] px-3 h-[34px] text-base sm:text-[12px] font-medium placeholder:text-[#18181B]"
               />
             </div>
-            <span className="text-[12px] text-[#52525B]">
-              Browse the ideas behind the outcomes
-            </span>
           </div>
 
           <div>
@@ -165,7 +153,7 @@ export const WinnersLeaderboardPage: React.FC = () => {
               onChange={(e) => setSelectedTrack(e.target.value)}
               className="field-surface rounded-[6px] px-3 h-[34px] text-base sm:text-[12px] font-medium text-[#18181B]"
             >
-              <option value="All tracks">All tracks ▾</option>
+              <option value="All tracks">All tracks</option>
               <option value="Fintech">Fintech</option>
               <option value="Climate & Energy">Climate & Energy</option>
               <option value="Healthtech">Healthtech</option>
@@ -208,7 +196,7 @@ export const WinnersLeaderboardPage: React.FC = () => {
           <div className="space-y-3">
             <div>
               <span className="inline-flex items-center px-3 h-[34px] rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[11px] font-semibold uppercase tracking-[0.04em]">
-                COMMUNITY SPOTLIGHT
+                Spotlight
               </span>
             </div>
 
@@ -318,7 +306,7 @@ export const WinnersLeaderboardPage: React.FC = () => {
       </section>
 
       <p className="text-[11px] text-[#71717A]">
-        Showcase preview: these project stories are illustrative examples, not verified competition results.
+        Illustrative case studies for reference.
       </p>
 
       {/* Playbook Breakdown Modal */}
@@ -355,31 +343,6 @@ export const WinnersLeaderboardPage: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </div>
-
-            <div className="flex items-center gap-3 pt-2 flex-wrap">
-              {activePlaybook.repoUrl && (
-                <a
-                  href={activePlaybook.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] text-[#18181B] text-[12px] font-medium"
-                >
-                  <Github aria-hidden="true" className="w-3.5 h-3.5" />
-                  <span>Inspect repo</span>
-                </a>
-              )}
-              {activePlaybook.demoUrl && (
-                <a
-                  href={activePlaybook.demoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] text-[#18181B] text-[12px] font-medium"
-                >
-                  <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
-                  <span>Watch demo</span>
-                </a>
-              )}
             </div>
           </div>
         )}

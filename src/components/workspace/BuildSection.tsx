@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Github,
   ExternalLink,
-  Video,
   Layers,
   Check,
   Play,
@@ -76,27 +75,13 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
   return (
     <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Header Card */}
-      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
-              Build & Technical Development
-            </h2>
-            <p className="text-[13px] text-[#52525B] leading-relaxed">
-              Connect your codebase repository, define your technology stack, and prepare your walkthrough demo.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowVideoStudio(!showVideoStudio)}
-            aria-expanded={showVideoStudio}
-            className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 self-start sm:self-auto"
-          >
-            <Video aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-            <span>{showVideoStudio ? 'Hide video studio' : 'Demo video studio'}</span>
-          </button>
-        </div>
+      <div className="surface-card p-6 sm:p-8 rounded-[8px] space-y-2">
+        <h2 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B]">
+          Build & Technical Development
+        </h2>
+        <p className="text-[13px] text-[#52525B] leading-relaxed">
+          Link your repository, select your stack, and structure your walkthrough demo.
+        </p>
       </div>
 
       {/* GITHUB REPO INTEGRATION CARD */}
@@ -110,7 +95,7 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
           </div>
           {repoUrl && (
             <span className="inline-flex items-center gap-1.5 text-xs bg-[#ECFDF5] text-[#065F46] px-2.5 py-0.5 rounded-[6px] font-semibold">
-              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#065F46]" />
               <span>Linked</span>
             </span>
           )}
@@ -176,7 +161,7 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
                   key={tech}
                   onClick={() => toggleTech(tech)}
                   aria-pressed={isSelected}
-                  className={`px-3 h-[34px] rounded-[12px] text-[12px] font-medium flex items-center gap-1.5 transition-colors ${
+                  className={`px-3 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 transition-colors ${
                     isSelected
                       ? 'bg-[#18181B] text-white'
                       : 'bg-[#F3F3F6] hover:bg-[#EBEBEB] text-[#18181B]'

@@ -116,8 +116,19 @@ The system employs an event-driven decoupled architecture:
   const handleCopy = () => {
     navigator.clipboard.writeText(doc.content);
     setIsCopied(true);
-    toast.success('Markdown copied to clipboard');
+    toast.success('Markdown copied to clipboard', { id: 'doc-copy' });
     setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  const handleDownloadMarkdown = () => {
+    const blob = new Blob([doc.content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${docType}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Downloaded Markdown draft', { id: 'doc-export' });
   };
 
   return (
@@ -157,11 +168,11 @@ The system employs an event-driven decoupled architecture:
             </button>
             <button
               type="button"
-              onClick={() => toast.success('Prepared document PDF')}
+              onClick={handleDownloadMarkdown}
               className="btn-tactile-primary px-4 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5"
             >
               <Download aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-              <span>Export PDF</span>
+              <span>Download .md</span>
             </button>
           </div>
         </div>

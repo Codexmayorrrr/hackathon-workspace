@@ -102,6 +102,23 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
     setCurrentSec(scenes[idx].startSec);
   };
 
+  const handleExportStoryboard = () => {
+    const content = scenes
+      .map(
+        (s) =>
+          `## ${s.title} (${formatTime(s.startSec)} – ${formatTime(s.endSec)})\nVisual: ${s.visualCue}\nVoiceover (${voicePersona}): ${s.voiceoverText}\n`
+      )
+      .join('\n');
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'demo-storyboard.md';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Storyboard script exported (.md)', { id: 'demo-export' });
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -119,18 +136,18 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
                 Demo Video Studio
               </h4>
               <p className="text-xs text-[#52525B] mt-0.5 max-w-[60ch]">
-                Coordinate scene visuals, script cadence, and voiceover timing on one storyboard.
+                Align scene visuals, script cadence, and voiceover timing in one storyboard.
               </p>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={() => toast.success('Prepared MP4 (1080p) storyboard export')}
+            onClick={handleExportStoryboard}
             className="btn-tactile-primary inline-flex items-center px-4 h-[34px] rounded-[6px] text-[12px] font-medium gap-1.5 self-start sm:self-auto"
           >
             <Download aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-            <span>Export video</span>
+            <span>Export script (.md)</span>
           </button>
         </div>
 
@@ -171,7 +188,7 @@ export const DemoVideoStudio: React.FC<DemoVideoStudioProps> = () => {
           <div className="aspect-[16/9] w-full bg-[#18181B] rounded-[8px] p-5 sm:p-8 flex flex-col justify-between text-white relative overflow-hidden">
             <div className="flex items-center justify-between text-xs text-neutral-300">
               <span className="font-mono text-[11px] bg-white/10 px-2.5 py-0.5 rounded-[6px]">
-                1080p · 60fps preview
+                Storyboard preview
               </span>
               <span className="font-mono text-xs tabular-nums text-white font-bold">
                 {formatTime(currentSec)} / 1:30

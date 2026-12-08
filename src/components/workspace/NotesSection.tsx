@@ -48,14 +48,14 @@ export const NotesSection: React.FC<NotesSectionProps> = ({ opportunity }) => {
       : templateContent;
     setNotes(updated);
     updateWorkspaceNotes(opportunity.id, updated);
-    toast.success(`Inserted ${templateName} template`);
+    toast.success(`Inserted ${templateName}`, { id: 'notes-template' });
   };
 
   const handleCopy = () => {
     if (!notes) return;
     navigator.clipboard.writeText(notes);
     setCopySuccess(true);
-    toast.success('Notes copied to clipboard');
+    toast.success('Notes copied to clipboard', { id: 'notes-copy' });
     setTimeout(() => setCopySuccess(false), 2000);
   };
 

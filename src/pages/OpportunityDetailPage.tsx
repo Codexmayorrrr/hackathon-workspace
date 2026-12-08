@@ -177,7 +177,7 @@ export const OpportunityDetailPage: React.FC = () => {
                 to={`/workspaces/${opportunity.id}`}
                 className="btn-tactile-primary px-4 h-9 rounded-[12px] text-[12px] font-medium inline-flex items-center gap-2"
               >
-                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-emerald-300 stroke-[2]" />
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-[#A7F3D0] stroke-[2]" />
                 <span>Open Workspace</span>
               </Link>
             ) : (
@@ -197,7 +197,7 @@ export const OpportunityDetailPage: React.FC = () => {
               rel="noopener noreferrer"
               className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[36px] rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>Portal</span>
+              <span>Organizer site</span>
               <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
             </a>
           </div>
@@ -248,7 +248,7 @@ export const OpportunityDetailPage: React.FC = () => {
 
           {isSaved && (
             <Link
-              to={`/workspaces/${opportunity.id}?tab=application`}
+              to={`/workspaces/${opportunity.id}?tab=preparation`}
               className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] ps-3.5 pe-3 h-[34px] rounded-[6px] inline-flex items-center gap-1.5 text-[12px] font-medium self-start sm:self-auto transition-colors"
             >
               <span>Go to checklist</span>
@@ -317,8 +317,8 @@ export const OpportunityDetailPage: React.FC = () => {
             </h3>
             <p className="text-[13px] text-[#52525B] max-w-[60ch]">
               {isSaved
-                ? 'Your interactive draft checklist, deliverable links, and countdown timers are ready.'
-                : 'Save this opportunity to unlock the interactive draft editor with live word counters.'}
+                ? 'Checklist, application drafts, and reminders are ready.'
+                : 'Save this opportunity to start drafting answers and tracking deadlines.'}
             </p>
           </div>
 

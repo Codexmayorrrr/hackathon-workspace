@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 import { AccessibleModal } from '../components/ui/AccessibleModal';
 import { toast } from 'sonner';
@@ -12,6 +12,8 @@ export const NotificationsPage: React.FC = () => {
   const reminders = useWorkspaceStore((state) => state.reminders || []);
   const addReminder = useWorkspaceStore((state) => state.addReminder);
   const toggleReminderCompleted = useWorkspaceStore((state) => state.toggleReminderCompleted);
+  const deleteReminder = useWorkspaceStore((state) => state.deleteReminder);
+  const restoreReminder = useWorkspaceStore((state) => state.restoreReminder);
 
   const [filterTab, setFilterTab] = useState<ReminderFilterTab>('all');
   const [addOpen, setAddOpen] = useState(false);
@@ -64,6 +66,10 @@ export const NotificationsPage: React.FC = () => {
 
   const dueTodayCount = activeReminders.filter((r) => isSameCalendarDay(r.dueDate)).length;
   const comingUpCount = Math.max(0, activeReminders.length - dueTodayCount);
+  const thisWeekCount = useMemo(() => {
+    const nextWeek = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    return activeReminders.filter((r) => new Date(r.dueDate).getTime() <= nextWeek).length;
+  }, [activeReminders]);
 
   const visibleActive = useMemo(() => {
     if (filterTab === 'today') {
@@ -75,6 +81,18 @@ export const NotificationsPage: React.FC = () => {
     }
     return activeReminders;
   }, [activeReminders, filterTab]);
+
+  const handleDeleteReminder = (rem: typeof reminders[number]) => {
+    deleteReminder(rem.id);
+    toast('Reminder deleted', {
+      id: 'reminder-delete',
+      description: rem.title,
+      action: {
+        label: 'Undo',
+        onClick: () => restoreReminder(rem),
+      },
+    });
+  };
 
   const handleToggleDone = (id: string, title: string, wasCompleted: boolean) => {
     toggleReminderCompleted(id);
@@ -114,12 +132,10 @@ export const NotificationsPage: React.FC = () => {
 
   const getDayTagLabel = (iso: string) => {
     const d = new Date(iso);
-    const monthDay = d
-      .toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-      .toUpperCase();
-    if (isSameCalendarDay(iso)) return { text: `TODAY · ${monthDay}`, isToday: true };
-    if (isTomorrow(iso)) return { text: `TOMORROW · ${monthDay}`, isToday: false };
-    const weekday = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+    const monthDay = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (isSameCalendarDay(iso)) return { text: `Today · ${monthDay}`, isToday: true };
+    if (isTomorrow(iso)) return { text: `Tomorrow · ${monthDay}`, isToday: false };
+    const weekday = d.toLocaleDateString('en-US', { weekday: 'short' });
     return { text: `${weekday} · ${monthDay}`, isToday: false };
   };
 
@@ -141,7 +157,7 @@ export const NotificationsPage: React.FC = () => {
           Reminders
         </h1>
         <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
-          Stay ahead of deadlines, milestones, and the small things that matter.
+          Track submission deadlines and upcoming preparation tasks.
         </p>
       </div>
 
@@ -188,7 +204,7 @@ export const NotificationsPage: React.FC = () => {
             [
               { id: 'all', label: 'All', count: activeReminders.length },
               { id: 'today', label: 'Today', count: dueTodayCount },
-              { id: 'week', label: 'This week', count: activeReminders.length },
+              { id: 'week', label: 'This week', count: thisWeekCount },
             ] as const
           ).map((pill) => {
             const active = filterTab === pill.id;
@@ -260,7 +276,7 @@ export const NotificationsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Right Status Pill & Done Button */}
+                  {/* Right Status Pill, Done & Remove */}
                   <div className="flex items-center gap-2 self-start sm:self-center flex-shrink-0">
                     <span
                       className={`inline-flex items-center justify-center px-3 h-[34px] rounded-[6px] text-[12px] font-medium ${badge.classes}`}
@@ -273,6 +289,14 @@ export const NotificationsPage: React.FC = () => {
                       className="px-3.5 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
                     >
                       Done
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteReminder(rem)}
+                      aria-label={`Delete reminder "${rem.title}"`}
+                      className="w-[34px] h-[34px] rounded-[6px] text-[#71717A] hover:text-rose-700 hover:bg-rose-50 inline-flex items-center justify-center transition-colors"
+                    >
+                      <Trash2 aria-hidden="true" className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>

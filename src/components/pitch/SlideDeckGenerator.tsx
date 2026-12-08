@@ -46,9 +46,7 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
   const updateWorkspaceRepo = useWorkspaceStore((state) => state.updateWorkspaceRepo);
   const updateWorkspaceSlideDeck = useWorkspaceStore((state) => state.updateWorkspaceSlideDeck);
 
-  const [repoUrl, setRepoUrl] = useState(
-    workspace?.githubRepoUrl || 'https://github.com/developer/paypulse-core'
-  );
+  const [repoUrl, setRepoUrl] = useState(workspace?.githubRepoUrl || '');
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
@@ -175,7 +173,38 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
 
   const repoDisplay =
     (slideDeck.repoUrl || repoUrl).replace(/^https?:\/\//, '').replace(/\/$/, '') ||
-    'github.com/developer/paypulse-core';
+    'Link repository above';
+
+  const handleExportDeckMarkdown = () => {
+    const md = [
+      `# ${slideDeck.title}`,
+      `Target: ${slideDeck.targetTimeMinutes} min · ${slides.length} slides`,
+      repoUrl ? `Repo: ${repoUrl}` : null,
+      '',
+      ...slides.map((s) =>
+        [
+          `## Slide ${s.slideNumber}: ${s.title} (${s.allocatedSeconds}s)`,
+          s.subtitle,
+          ...s.bullets.map((b) => `- ${b}`),
+          '',
+          `Speaker script:`,
+          ...s.scriptLines.map((l) => `> ${l}`),
+          '',
+        ].join('\n')
+      ),
+    ]
+      .filter((x) => x !== null)
+      .join('\n');
+
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${workspaceId}-pitch-deck.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Deck outline exported (.md)', { id: 'deck-export' });
+  };
 
   return (
     <div className="space-y-6">
@@ -520,11 +549,11 @@ export const SlideDeckGenerator: React.FC<SlideDeckGeneratorProps> = ({
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
-              onClick={() => toast.success(`Prepared PDF / PPTX export for "${slideDeck.title}"`)}
+              onClick={handleExportDeckMarkdown}
               className="bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium flex items-center gap-2 transition-colors"
             >
               <Download aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-              <span>Export PDF / PPTX</span>
+              <span>Export deck (.md)</span>
             </button>
 
             {onLaunchCoach && (

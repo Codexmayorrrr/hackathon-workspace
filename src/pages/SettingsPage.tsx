@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download } from 'lucide-react';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -68,6 +68,13 @@ export const SettingsPage: React.FC = () => {
   const [location, setLocation] = useState(profile?.location || 'Lagos, Nigeria');
   const [timezone, setTimezone] = useState(profile?.timezone || 'Africa/Lagos');
 
+  useEffect(() => {
+    setDisplayName(profile?.displayName || 'Diya');
+    setWorkspaceName(profile?.workspaceName || "Diya's Space");
+    setLocation(profile?.location || 'Lagos, Nigeria');
+    setTimezone(profile?.timezone || 'Africa/Lagos');
+  }, [profile]);
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     updateProfile({
@@ -105,7 +112,7 @@ export const SettingsPage: React.FC = () => {
           Settings
         </h1>
         <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
-          Make this workspace yours. Manage your profile, preferences, and notifications.
+          Manage your profile details, default landing view, and reminder preferences.
         </p>
       </div>
 
@@ -226,48 +233,26 @@ export const SettingsPage: React.FC = () => {
           </h2>
 
           <div className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="space-y-1.5">
-                <label htmlFor="pref-default-page" className="text-[12px] font-medium text-[#18181B] block">
-                  Default page
-                </label>
-                <select
-                  id="pref-default-page"
-                  value={workspacePrefs?.defaultPage || 'home'}
-                  onChange={(e) => {
-                    updateWorkspacePrefs({
-                      defaultPage: e.target.value as WorkspacePreferences['defaultPage'],
-                    });
-                    toast.success('Updated default page', { id: 'settings-pref' });
-                  }}
-                  className="field-surface-white rounded-[8px] px-3.5 h-[46px] w-full text-base sm:text-[13px]"
-                >
-                  <option value="home">Discover opportunities</option>
-                  <option value="saved">Saved opportunities</option>
-                  <option value="templates">Templates</option>
-                  <option value="reminders">Reminders</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="pref-appearance" className="text-[12px] font-medium text-[#18181B] block">
-                  Appearance
-                </label>
-                <select
-                  id="pref-appearance"
-                  value={workspacePrefs?.appearance || 'light'}
-                  onChange={(e) => {
-                    updateWorkspacePrefs({
-                      appearance: e.target.value as WorkspacePreferences['appearance'],
-                    });
-                    toast.success('Updated appearance mode', { id: 'settings-pref' });
-                  }}
-                  className="field-surface-white rounded-[8px] px-3.5 h-[46px] w-full text-base sm:text-[13px]"
-                >
-                  <option value="light">Light</option>
-                  <option value="system">System</option>
-                </select>
-              </div>
+            <div className="space-y-1.5 max-w-sm">
+              <label htmlFor="pref-default-page" className="text-[12px] font-medium text-[#18181B] block">
+                Default landing page
+              </label>
+              <select
+                id="pref-default-page"
+                value={workspacePrefs?.defaultPage || 'home'}
+                onChange={(e) => {
+                  updateWorkspacePrefs({
+                    defaultPage: e.target.value as WorkspacePreferences['defaultPage'],
+                  });
+                  toast.success('Updated default page', { id: 'settings-pref' });
+                }}
+                className="field-surface-white rounded-[8px] px-3.5 h-[46px] w-full text-base sm:text-[13px]"
+              >
+                <option value="home">Discover opportunities</option>
+                <option value="saved">Saved opportunities</option>
+                <option value="templates">Templates</option>
+                <option value="reminders">Reminders</option>
+              </select>
             </div>
 
             <ToggleSwitch
@@ -318,10 +303,6 @@ export const SettingsPage: React.FC = () => {
               onChange={(next) => updateNotificationPrefs({ weeklyDigest: next })}
             />
           </div>
-
-          <p className="text-[12px] text-[#52525B]">
-            Notification preferences apply to this workspace. Changes are saved automatically.
-          </p>
         </section>
       )}
 

@@ -24,7 +24,7 @@ const SECTIONS: SectionConfig[] = [
     type: 'event',
     title: 'Tech Events & Conferences',
     viewAllLabel: 'View all Events',
-    description: 'Demo days, summits and developer conference with pitch competition',
+    description: 'Demo days, summits, and developer conferences.',
   },
   {
     type: 'grant',
@@ -94,7 +94,7 @@ export const DiscoverPage: React.FC = () => {
           Discover Opportunities
         </h1>
         <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[607px]">
-          Inspect application questions upfront, verify sponsor judging criteria, and organize your preparation inside a persistent workspace.
+          Inspect requirements, sponsor criteria, and deadlines before applying.
         </p>
 
         <InterestBoostBar />

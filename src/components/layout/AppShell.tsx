@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, Plus, LayoutDashboard, CalendarDays, Inbox, ArrowLeft } from 'lucide-react';
 import { Sidebar } from './Sidebar';
-import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
-import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
 import { AccessibleModal } from '../ui/AccessibleModal';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
@@ -19,8 +17,6 @@ import {
 } from '../ui/FigmaIcons';
 
 export const AppShell: React.FC = () => {
-  const [calendarModalOpen, setCalendarModalOpen] = useState(false);
-  const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [createEventModalOpen, setCreateEventModalOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const mobileScrollRef = useRef<HTMLDivElement | null>(null);
@@ -333,16 +329,6 @@ export const AppShell: React.FC = () => {
           )}
         </div>
       </AccessibleModal>
-
-      <CalendarSyncModal
-        isOpen={calendarModalOpen}
-        onClose={() => setCalendarModalOpen(false)}
-      />
-
-      <ReusableVaultModal
-        isOpen={vaultModalOpen}
-        onClose={() => setVaultModalOpen(false)}
-      />
 
       <CreateOpportunityModal
         isOpen={createEventModalOpen}

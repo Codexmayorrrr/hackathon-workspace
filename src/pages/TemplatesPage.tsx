@@ -17,6 +17,7 @@ export const TemplatesPage: React.FC = () => {
   const addVaultItem = useWorkspaceStore((state) => state.addVaultItem);
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
   const updateWorkspaceProposalDraft = useWorkspaceStore((state) => state.updateWorkspaceProposalDraft);
+  const updateItemDraft = useWorkspaceStore((state) => state.updateItemDraft);
   const allOpportunities = useAllOpportunities();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -102,8 +103,13 @@ export const TemplatesPage: React.FC = () => {
 
   const handleInsertIntoWorkspace = (tpl: WorkspaceTemplate) => {
     if (!targetWorkspaceId) return;
-    updateWorkspaceProposalDraft(targetWorkspaceId, tpl.body);
     const opp = allOpportunities.find((o) => o.id === targetWorkspaceId);
+    const firstPrompt =
+      opp?.requirements.find((r) => r.type === 'text_prompt') || opp?.requirements[0];
+    updateWorkspaceProposalDraft(targetWorkspaceId, tpl.body);
+    if (firstPrompt) {
+      updateItemDraft(targetWorkspaceId, firstPrompt.id, tpl.body);
+    }
     toast.success('Applied template to workspace', {
       description: opp?.title || targetWorkspaceId,
     });
@@ -228,9 +234,7 @@ export const TemplatesPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-2.5 border-t border-[#E8E8ED] text-[11px] text-[#71717A]">
-                A clear starting point, made yours.
-              </div>
+
             </div>
 
             {/* BOTTOM: Template Title, Meta & Compact Button */}

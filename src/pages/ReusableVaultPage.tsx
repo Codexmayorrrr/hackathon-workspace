@@ -211,7 +211,7 @@ export const ReusableVaultPage: React.FC = () => {
               onChange={(e) => setSortBy(e.target.value as VaultSort)}
               className="field-surface rounded-[6px] px-3 h-[34px] text-base sm:text-[12px] font-medium text-[#18181B]"
             >
-              <option value="recent">Recently updated ▾</option>
+              <option value="recent">Recently updated</option>
               <option value="used">Most used</option>
               <option value="alpha">Alphabetical</option>
             </select>
@@ -287,10 +287,10 @@ export const ReusableVaultPage: React.FC = () => {
       {/* Bottom #FDFDFD Callout matching vault-v2.png */}
       <section className="bg-[#FDFDFD] rounded-[8px] p-5 space-y-1.5">
         <h2 className="font-display text-[17px] leading-[26px] font-normal text-[#18181B]">
-          Reuse the foundation. Tailor the story.
+          Reuse saved wording across applications
         </h2>
         <p className="text-[13px] leading-[20px] text-[#52525B]">
-          Bring a saved answer into any workspace, then adapt it to the opportunity’s exact questions and criteria.
+          Insert stored items into any workspace draft or copy them from here.
         </p>
       </section>
 

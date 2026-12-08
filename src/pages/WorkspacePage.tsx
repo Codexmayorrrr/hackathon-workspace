@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
-import { WorkspaceStage, ApplicationRequirement, VaultCategory } from '../types';
+import { WorkspaceStage, ApplicationRequirement } from '../types';
 import { BUILT_IN_TEMPLATES } from '../data/builtInTemplates';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 import { EventBanner } from '../components/ui/EventBanner';
@@ -9,7 +9,6 @@ import { formatEventDate, generateReminderCheckpoints } from '../utils/dateUtils
 import { buildDeckFromTemplate, getDefaultTemplateIdForOpportunity } from '../utils/deckTemplates';
 import { MarkdownContent } from '../components/ui/MarkdownContent';
 import { ReminderTimeline } from '../components/workspace/ReminderTimeline';
-import { ApplicationHelperModal } from '../components/workspace/ApplicationHelperModal';
 import { ReusableVaultModal } from '../components/vault/ReusableVaultModal';
 import { IdeaSuggestionsEngine } from '../components/workspace/IdeaSuggestionsEngine';
 import { PresentationCoach } from '../components/pitch/PresentationCoach';
@@ -31,6 +30,7 @@ type ResourceSubTab = 'intel' | 'pitch' | 'build' | 'team' | 'logistics' | 'resu
 
 export const WorkspacePage: React.FC = () => {
   const { workspaceId } = useParams<{ workspaceId: string }>();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const allOpportunities = useAllOpportunities();
@@ -45,15 +45,8 @@ export const WorkspacePage: React.FC = () => {
   const updateItemDraft = useWorkspaceStore((state) => state.updateItemDraft);
   const toggleReminders = useWorkspaceStore((state) => state.toggleReminders);
 
-  const [helperModalOpen, setHelperModalOpen] = useState(false);
-  const [activeHelperReq, setActiveHelperReq] = useState<ApplicationRequirement | null>(null);
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [targetVaultReq, setTargetVaultReq] = useState<ApplicationRequirement | null>(null);
-  const [initialVaultForm, setInitialVaultForm] = useState<{
-    title: string;
-    category: VaultCategory;
-    content: string;
-  } | null>(null);
   const [templatePickerReq, setTemplatePickerReq] = useState<ApplicationRequirement | null>(null);
   const [coachModalOpen, setCoachModalOpen] = useState(false);
   const [activeResourceSub, setActiveResourceSub] = useState<ResourceSubTab>('intel');
@@ -62,6 +55,7 @@ export const WorkspacePage: React.FC = () => {
   let activeTab: WorkspacePrimaryTab = 'preparation';
   if (rawTab === 'overview') activeTab = 'overview';
   else if (rawTab === 'notes') activeTab = 'notes';
+  else if (rawTab === 'application' || rawTab === 'preparation') activeTab = 'preparation';
   else if (
     rawTab === 'resources' ||
     rawTab === 'intel' ||
@@ -88,28 +82,26 @@ export const WorkspacePage: React.FC = () => {
     [customTemplates]
   );
 
-  // Interactive local states synced with Zustand drafts for Prompt 1 & Prompt 2
+  // Sync draft editors per opportunity without retaining stale state across switches
   const firstPrompt = opportunity?.requirements.find((r) => r.type === 'text_prompt') || opportunity?.requirements[0];
   const secondPrompt = opportunity?.requirements.filter((r) => r.type === 'text_prompt')[1] || opportunity?.requirements[1];
 
-  const [problemDraft, setProblemDraft] = useState(
-    'Small businesses need a simpler way to receive cross-border payments without navigating multiple services. We are exploring a stablecoin settlement flow that makes transaction status, fees, and delivery clear from the start.'
-  );
-  const [solutionDraft, setSolutionDraft] = useState(
-    'A focused prototype: create a payment request, settle it through a stablecoin rail, and show both parties a transparent receipt.'
-  );
+  const [problemDraft, setProblemDraft] = useState('');
+  const [solutionDraft, setSolutionDraft] = useState('');
 
   useEffect(() => {
-    if (!workspace || !firstPrompt) return;
-    const saved = workspace.items[firstPrompt.id]?.draftText;
-    if (saved) setProblemDraft(saved);
-  }, [workspace, firstPrompt?.id]);
+    setActiveResourceSub('intel');
+  }, [workspaceId]);
 
   useEffect(() => {
-    if (!workspace || !secondPrompt) return;
-    const saved = workspace.items[secondPrompt.id]?.draftText;
-    if (saved) setSolutionDraft(saved);
-  }, [workspace, secondPrompt?.id]);
+    const savedFirst = firstPrompt ? workspace?.items[firstPrompt.id]?.draftText : undefined;
+    setProblemDraft(savedFirst ?? workspace?.proposalDraft ?? '');
+  }, [workspaceId, firstPrompt?.id, workspace?.items, workspace?.proposalDraft]);
+
+  useEffect(() => {
+    const savedSecond = secondPrompt ? workspace?.items[secondPrompt.id]?.draftText : undefined;
+    setSolutionDraft(savedSecond ?? '');
+  }, [workspaceId, secondPrompt?.id, workspace?.items]);
 
   if (!opportunity) {
     return (
@@ -150,11 +142,14 @@ export const WorkspacePage: React.FC = () => {
   const handleSaveAllDrafts = () => {
     if (firstPrompt) updateItemDraft(opportunity.id, firstPrompt.id, problemDraft);
     if (secondPrompt) updateItemDraft(opportunity.id, secondPrompt.id, solutionDraft);
-    toast.success('Draft saved');
+    toast.success('Draft saved', { id: 'workspace-draft-save' });
   };
 
   const wordCountProblem = problemDraft.trim()
     ? problemDraft.trim().split(/\s+/).filter(Boolean).length
+    : 0;
+  const wordCountSolution = solutionDraft.trim()
+    ? solutionDraft.trim().split(/\s+/).filter(Boolean).length
     : 0;
 
   // Build 5-task checklist matching specs/readiness.txt ("Your preparation")
@@ -195,25 +190,18 @@ export const WorkspacePage: React.FC = () => {
     },
   ];
 
-  const getAutoCategory = (title: string): VaultCategory => {
-    const t = title.toLowerCase();
-    if (t.includes('bio') || t.includes('founder') || t.includes('team')) return 'bio';
-    if (t.includes('problem') || t.includes('why')) return 'problem_statement';
-    if (t.includes('market') || t.includes('tam')) return 'tam_model';
-    if (t.includes('story')) return 'personal_story';
-    if (t.includes('architecture') || t.includes('tech')) return 'tech_architecture';
-    return 'general';
-  };
+  const hasPhysicalLogistics =
+    opportunity.format !== 'Online' || Boolean(effectiveWorkspace.logistics);
 
   return (
     <div className="space-y-8 pb-20 min-w-0">
-      {/* Top Heading matching 10-workspace.png */}
+      {/* Top Heading */}
       <div className="space-y-2">
         <h1 className="font-display text-[30px] leading-[36px] font-normal text-[#18181B]">
           Opportunity workspace
         </h1>
         <p className="text-[14px] leading-[21px] text-[#52525B] max-w-[65ch]">
-          Inspect the brief, prepare your answers, and build a submission you are proud of.
+          Review requirements, draft answers, and track submission readiness.
         </p>
       </div>
 
@@ -331,7 +319,11 @@ export const WorkspacePage: React.FC = () => {
               </div>
             </div>
 
-            <TasksDeadlinesSection opportunity={opportunity} onOpenCalendarSync={() => {}} />
+            <TasksDeadlinesSection
+              key={`tasks-${opportunity.id}`}
+              opportunity={opportunity}
+              onOpenCalendarSync={() => navigate('/calendar')}
+            />
           </div>
 
           <div className="space-y-4">
@@ -347,10 +339,10 @@ export const WorkspacePage: React.FC = () => {
         </div>
       )}
 
-      {/* 2. PREPARATION TAB (Exact Figma 10-workspace.png Layout) */}
+      {/* 2. PREPARATION TAB */}
       {activeTab === 'preparation' && (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 items-start">
-          {/* Left 640px Editor Stack */}
+          {/* Left Editor Stack */}
           <div className="space-y-4 min-w-0">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-0.5">
@@ -358,7 +350,7 @@ export const WorkspacePage: React.FC = () => {
                   Application preparation
                 </h2>
                 <p className="text-[12px] text-[#52525B]">
-                  Personal preparation notes · confirm the final questions on the organizer’s site.
+                  Drafts save locally. Submit final responses on the organizer’s site.
                 </p>
               </div>
 
@@ -371,77 +363,98 @@ export const WorkspacePage: React.FC = () => {
               </button>
             </div>
 
-            {/* Prompt 1 Card (#FDFDFD matching 28:2476 — zero stroke/shadow) */}
+            {/* Prompt 1 Card */}
             <article className="bg-[#FDFDFD] rounded-[8px] p-6 space-y-3">
-              <div>
+              <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center px-2 h-[26px] rounded-[6px] bg-[#F3E8FF] text-[#3B0764] text-[12px] font-medium">
                   Draft
                 </span>
+                {firstPrompt?.maxWords && (
+                  <span className="text-[11px] text-[#63636B] tabular-nums">
+                    Max {firstPrompt.maxWords} words
+                  </span>
+                )}
               </div>
 
               <label
                 htmlFor="prep-problem-textarea"
                 className="font-display text-[18px] leading-[27px] font-normal text-[#18181B] block"
               >
-                What problem are you solving?
+                {firstPrompt?.title || 'What problem are you solving?'}
               </label>
 
               <textarea
                 id="prep-problem-textarea"
                 value={problemDraft}
                 onChange={(e) => setProblemDraft(e.target.value)}
+                onBlur={() => {
+                  if (firstPrompt) updateItemDraft(opportunity.id, firstPrompt.id, problemDraft);
+                }}
+                placeholder="Write your response or insert a reusable snippet..."
                 rows={4}
-                className="bg-[#FEFEFE] hover:bg-white rounded-[8px] p-4 w-full resize-none text-base sm:text-[14px] leading-[21px] text-[#52525B] focus:text-[#18181B] focus-visible:outline-2 transition-colors"
+                className="bg-[#FEFEFE] hover:bg-white rounded-[8px] p-4 w-full resize-none text-base sm:text-[14px] leading-[21px] text-[#52525B] focus:text-[#18181B] placeholder:text-[#8C8C95] focus-visible:outline-2 transition-colors"
               />
 
               <div className="text-[11px] leading-[17px] text-[#71717A] tabular-nums">
-                {wordCountProblem} words · Personal draft
+                {wordCountProblem} {wordCountProblem === 1 ? 'word' : 'words'} · Saved locally
               </div>
             </article>
 
-            {/* Prompt 2 Card (#FEFEFE matching 28:2483 — zero stroke/shadow) */}
+            {/* Prompt 2 Card */}
             <article className="bg-[#FEFEFE] rounded-[8px] p-6 space-y-2.5">
-              <label
-                htmlFor="prep-solution-textarea"
-                className="font-display text-[18px] leading-[27px] font-normal text-[#18181B] block"
-              >
-                How will your solution work?
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="prep-solution-textarea"
+                  className="font-display text-[18px] leading-[27px] font-normal text-[#18181B] block"
+                >
+                  {secondPrompt?.title || 'How will your solution work?'}
+                </label>
+                {secondPrompt?.maxWords && (
+                  <span className="text-[11px] text-[#63636B] tabular-nums flex-shrink-0">
+                    Max {secondPrompt.maxWords} words
+                  </span>
+                )}
+              </div>
 
               <textarea
                 id="prep-solution-textarea"
                 value={solutionDraft}
                 onChange={(e) => setSolutionDraft(e.target.value)}
+                onBlur={() => {
+                  if (secondPrompt) updateItemDraft(opportunity.id, secondPrompt.id, solutionDraft);
+                }}
+                placeholder="Outline your technical approach, team strengths, or milestones..."
                 rows={3}
-                className="bg-transparent rounded-[6px] p-0 w-full resize-none text-base sm:text-[14px] leading-[21px] text-[#52525B] focus:text-[#18181B] focus-visible:outline-2"
+                className="bg-transparent rounded-[6px] p-0 w-full resize-none text-base sm:text-[14px] leading-[21px] text-[#52525B] focus:text-[#18181B] placeholder:text-[#8C8C95] focus-visible:outline-2"
               />
 
-              <div className="flex items-center gap-2 flex-wrap pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTargetVaultReq(secondPrompt || firstPrompt || null);
-                    setInitialVaultForm(null);
-                    setVaultModalOpen(true);
-                  }}
-                  className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
-                >
-                  Insert from Vault
-                </button>
+              <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTargetVaultReq(secondPrompt || firstPrompt || null);
+                      setVaultModalOpen(true);
+                    }}
+                    className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
+                  >
+                    Insert from Vault
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => setTemplatePickerReq(secondPrompt || firstPrompt || null)}
-                  className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
-                >
-                  Use a template
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setTemplatePickerReq(secondPrompt || firstPrompt || null)}
+                    className="px-3 h-[34px] rounded-[6px] bg-[#F3F3F6] hover:bg-[#E5E5EA] text-[#18181B] text-[12px] font-medium"
+                  >
+                    Use a template
+                  </button>
+                </div>
+
+                <span className="text-[11px] text-[#71717A] tabular-nums">
+                  {wordCountSolution} {wordCountSolution === 1 ? 'word' : 'words'}
+                </span>
               </div>
             </article>
-
-            <p className="text-[11px] text-[#71717A]">
-              Drafts are for preparation. Submit your final application on the organizer’s site.
-            </p>
           </div>
 
           {/* Right Rail (280px): Your preparation + Before you submit */}
@@ -474,14 +487,14 @@ export const WorkspacePage: React.FC = () => {
                 { id: 'pitch', label: 'Pitch Deck & Coach' },
                 { id: 'build', label: 'Build & Ideas' },
                 { id: 'team', label: 'Teammates' },
-                { id: 'logistics', label: 'Logistics' },
+                ...(hasPhysicalLogistics ? [{ id: 'logistics', label: 'Logistics' }] : []),
                 { id: 'results', label: 'Showcase & Results' },
               ] as const
             ).map((sub) => (
               <button
                 key={sub.id}
                 type="button"
-                onClick={() => setActiveResourceSub(sub.id)}
+                onClick={() => setActiveResourceSub(sub.id as ResourceSubTab)}
                 className={`px-3.5 h-[34px] rounded-[6px] text-[12px] font-medium transition-colors ${
                   activeResourceSub === sub.id
                     ? 'bg-[#18181B] text-white'
@@ -494,78 +507,59 @@ export const WorkspacePage: React.FC = () => {
           </div>
 
           {activeResourceSub === 'intel' && (
-            <IntelSection opportunity={opportunity} highlightedJudgeId={null} />
+            <IntelSection key={`intel-${opportunity.id}`} opportunity={opportunity} highlightedJudgeId={null} />
           )}
           {activeResourceSub === 'pitch' && (
             <PitchDocumentsSection
+              key={`pitch-${opportunity.id}`}
               opportunity={opportunity}
               onLaunchCoach={() => setCoachModalOpen(true)}
             />
           )}
           {activeResourceSub === 'build' && (
             <div className="space-y-6">
-              <IdeaSuggestionsEngine opportunity={opportunity} workspaceId={opportunity.id} />
-              <BuildSection opportunity={opportunity} />
+              <IdeaSuggestionsEngine
+                key={`ideas-${opportunity.id}`}
+                opportunity={opportunity}
+                workspaceId={opportunity.id}
+              />
+              <BuildSection key={`build-${opportunity.id}`} opportunity={opportunity} />
             </div>
           )}
           {activeResourceSub === 'team' && (
-            <TeammateFinderBoard workspaceId={opportunity.id} opportunityTitle={opportunity.title} />
+            <TeammateFinderBoard
+              key={`team-${opportunity.id}`}
+              workspaceId={opportunity.id}
+              opportunityTitle={opportunity.title}
+            />
           )}
-          {activeResourceSub === 'logistics' && (
-            <InPersonLogistics workspaceId={opportunity.id} opportunityTitle={opportunity.title} />
+          {activeResourceSub === 'logistics' && hasPhysicalLogistics && (
+            <InPersonLogistics
+              key={`logistics-${opportunity.id}`}
+              workspaceId={opportunity.id}
+              opportunityTitle={opportunity.title}
+            />
           )}
           {activeResourceSub === 'results' && (
             <div className="space-y-6">
-              <ShowcaseSection opportunity={opportunity} />
-              <ResultsSection opportunity={opportunity} />
+              <ShowcaseSection key={`showcase-${opportunity.id}`} opportunity={opportunity} />
+              <ResultsSection key={`results-${opportunity.id}`} opportunity={opportunity} />
             </div>
           )}
         </div>
       )}
 
       {/* 4. NOTES TAB */}
-      {activeTab === 'notes' && <NotesSection opportunity={opportunity} />}
+      {activeTab === 'notes' && <NotesSection key={`notes-${opportunity.id}`} opportunity={opportunity} />}
 
       {/* Modals */}
-      {helperModalOpen && activeHelperReq && (
-        <ApplicationHelperModal
-          isOpen={helperModalOpen}
-          onClose={() => {
-            setHelperModalOpen(false);
-            setActiveHelperReq(null);
-          }}
-          requirement={activeHelperReq}
-          opportunity={opportunity}
-          currentDraft={effectiveWorkspace.items[activeHelperReq.id]?.draftText || ''}
-          onApplyDraft={(text) => updateItemDraft(opportunity.id, activeHelperReq.id, text)}
-          onOpenVault={() => {
-            setTargetVaultReq(activeHelperReq);
-            setInitialVaultForm(null);
-            setHelperModalOpen(false);
-            setVaultModalOpen(true);
-          }}
-          onSaveToVault={(text) => {
-            setTargetVaultReq(null);
-            setInitialVaultForm({
-              title: `${activeHelperReq.title} snippet`,
-              category: getAutoCategory(activeHelperReq.title),
-              content: text,
-            });
-            setHelperModalOpen(false);
-            setVaultModalOpen(true);
-          }}
-        />
-      )}
-
       <ReusableVaultModal
         isOpen={vaultModalOpen}
         onClose={() => {
           setVaultModalOpen(false);
           setTargetVaultReq(null);
-          setInitialVaultForm(null);
         }}
-        targetRequirement={targetVaultReq || activeHelperReq}
-        initialFormState={initialVaultForm}
+        targetRequirement={targetVaultReq}
         onInsertSnippet={(text) => {
           if (targetVaultReq?.id === firstPrompt?.id) {
             setProblemDraft(text);
@@ -601,7 +595,11 @@ export const WorkspacePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setSolutionDraft(tpl.body);
+                  if (templatePickerReq?.id === firstPrompt?.id) {
+                    setProblemDraft(tpl.body);
+                  } else {
+                    setSolutionDraft(tpl.body);
+                  }
                   if (templatePickerReq) {
                     updateItemDraft(opportunity.id, templatePickerReq.id, tpl.body);
                   }
